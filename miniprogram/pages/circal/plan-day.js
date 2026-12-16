@@ -1,5 +1,6 @@
 // 作者：DBAA-LCT｜时钟表盘当日计划逻辑
-const { getPlanProjects, getPlanEvents, getPlanCheckins } = require('../../api/schedule')
+const { getPlanProjects, getPlanEvents } = require('../../api/schedule')
+const { getMonthlyRecords } = require('../../api/checkins')
 const { calendarColumns } = require('../calendar-timeline/layout')
 const { PlanTimeMode, CheckinState, isCheckinResolved } = require('../../models/plan-item')
 
@@ -36,7 +37,7 @@ async function readPlanDay(app, date, today) {
   const [projects, events, checkins] = await Promise.allSettled([
     getPlanProjects({ includeExpired: true }),
     getPlanEvents(id, date, date),
-    getPlanCheckins(month)
+    getMonthlyRecords(month)
   ])
   const [column] = calendarColumns([date], today, checkins.value || [], projects.value || [],
     events.value || events.reason?.legacyEvents || [], new Set(checkins.status === 'rejected' ? [month] : []))

@@ -1,6 +1,6 @@
 // 作者：DBAA-LCT｜今日动态逻辑
 const projectApi = require('../api/project-paths')
-const api = require('../api/request')
+const { getProjectPosts } = require('../api/checkins')
 const { readyPath, listedAvatar } = require('../storage/media-cache')
 const { beijingTodayKey, checkinTimeRange } = require('./habit-calendar')
 const { chronologicalPosts } = require('./moment-order')
@@ -45,8 +45,7 @@ function topicNoteDraftKey(projectId, date) {
 }
 
 async function loadTodayPosts(project, day, media, includeTopicNotes = true) {
-  const posts = await api.request(projectApi.projectPath(project.id, '/checkins?day=') + day +
-    '&include_deleted_posts=true' + (includeTopicNotes ? '&include_topic_notes=true' : ''))
+  const posts = await getProjectPosts(project.id, day, { includeTopicNotes })
   const byAuthor = new Map()
   const topicNotes = []
   for (const post of chronologicalPosts(posts)) {

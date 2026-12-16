@@ -1,5 +1,6 @@
 // 作者：DBAA-LCT｜动态卡片交互逻辑
 const api = require('../../api/request')
+const { setReaction } = require('../../api/checkins')
 const { SAVED_REACTIONS } = require('../emoji-reactions/options')
 const { saveGuideReaction } = require('../../utils/checkin-guide')
 
@@ -35,10 +36,9 @@ Component({
       this.closeActions()
       this.setData({ busy: true })
       try {
-        const path = `/checkins/${post.id}/reaction`
         const result = post.guideUserId
           ? saveGuideReaction(post.guideUserId, post.id, emoji)
-          : emoji ? await api.request(path, 'PUT', { emoji }) : await api.request(path, 'DELETE')
+          : await setReaction(post.id, emoji)
         if (this.alive === false || this.data.post.id !== post.id) return
         this.setData({ reaction: { mine: result.my_reaction, counts: result.reaction_counts } })
         this.triggerEvent('reactionchange', { id: post.id, ...result })

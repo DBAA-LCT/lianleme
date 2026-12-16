@@ -24,5 +24,28 @@ export default [
       'no-empty': ['error', { allowEmptyCatch: true }],
       'no-unused-vars': ['error', { caughtErrors: 'none', argsIgnorePattern: '^_' }]
     }
+  },
+  {
+    files: ['miniprogram/models/**/*.js'],
+    rules: {
+      'no-restricted-globals': ['error', 'wx', 'getApp', 'getCurrentPages', 'Page', 'Component'],
+      'no-restricted-modules': [
+        'error',
+        { patterns: ['**/api/**', '**/storage/**', '**/services/**'] }
+      ]
+    }
+  },
+  {
+    files: ['miniprogram/**/*.js'],
+    ignores: ['miniprogram/api/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...['Literal[value', 'TemplateElement[value.raw'].map(attribute => ({
+          selector: attribute + '=/^\\/(me\\/checkins|checkins|auth\\/web)([/?]|$)/]',
+          message: '请复用 api/checkins.js 或 api/web-login.js 中的接口。'
+        }))
+      ]
+    }
   }
 ]

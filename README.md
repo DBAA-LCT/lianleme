@@ -46,14 +46,15 @@
 
 本仓库提供微信小程序源码。[Web 客户端](https://github.com/DBAA-LCT/lianleme-web) 独立维护。两端通过 HTTPS 访问同一套私有服务。登录、同步和提醒需要可用的服务端。
 
-使用 [.nvmrc](.nvmrc) 指定的 Node.js 版本，在仓库根目录运行以下命令。自动化测试无需部署后端。
+先读[开发与评审规范](AGENTS.md)。使用 [.nvmrc](.nvmrc) 指定的 Node.js 版本，在仓库根目录运行以下命令。自动化测试无需部署后端。
 
 ```sh
 npm ci
-npm run lint
-npm run format:check
-npm test
+python scripts/check_conventions.py
+npm run check
 ```
+
+打卡记录、个人历史和动态请求统一从 [api/checkins.js](miniprogram/api/checkins.js) 调用。打卡流程可从[页面反馈](miniprogram/pages/spider-track-preview/checkin-feedback.js) 追踪到[参数和状态规则](miniprogram/models/checkin.js)、[提交服务](miniprogram/services/checkin.js)和[重试存储](miniprogram/storage/checkin-retries.js)。网页登录接口见 [api/web-login.js](miniprogram/api/web-login.js)。
 
 在微信开发者工具中导入 [miniprogram/](miniprogram/)，使用自己的测试 AppID。[配置文件](miniprogram/config.js) 默认连接线上服务。联调时请使用自己的兼容接口，避免向生产环境写入测试数据。接口调用见 [api](miniprogram/api/)。[static](static/) 保存线上图片的副本，用于资源校验，不打入小程序包。新增资源应先完成服务端发布。
 

@@ -2,6 +2,7 @@
 const projectApi = require('../../api/project-paths')
 const { tabIndexFor, syncPageTab } = require('../../utils/tab-gestures')
 const api = require('../../api/request')
+const { getMonthlyRecords, getDayRecords } = require('../../api/checkins')
 const { cachedDownload, readyPath, observeVisibleMedia } = require('../../storage/media-cache')
 const { chronologicalPosts } = require('../../utils/moment-order')
 const { historyPostActions } = require('../../services/history-posts')
@@ -239,7 +240,7 @@ const statisticsPage = {
     return this.calendarCache
   },
   requestMonth(month) {
-    return cachedRequest(this.calendarSession().requests, month, () => api.request(`/me/checkins?month=${month}`))
+    return cachedRequest(this.calendarSession().requests, month, () => getMonthlyRecords(month))
   },
   async loadYearStats() {
     const source = this.statsSource
@@ -428,7 +429,7 @@ const statisticsPage = {
     try {
       const records = this.entries.filter(entry => entry.date === date)
       const feed = records.length ? await cachedRequest(cache.days, date,
-        () => api.request(`/me/checkins/day?day=${date}`)) : []
+        () => getDayRecords(date)) : []
       if (version !== this.dayVersion || this.data.selectedDate !== date) return
       if (cache !== this.calendarSession()) return this.load(date)
       const postsById = new Map(feed.filter(post => !post.post_deleted).map(post => [post.id, post]))

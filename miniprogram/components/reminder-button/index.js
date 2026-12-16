@@ -121,7 +121,7 @@ Component({
     async saveChoice(enabled) {
       this.setData({ saving: true, error: '' })
       try {
-        await api.request(projectApi.projectPath(this.data.projectId, '/reminder-choice'), 'PUT', { enabled })
+        await api.request(projectApi.reminderChoicePath(this.data.projectId), 'PUT', { enabled })
         if (!enabled) {
           this.acceptedIntent = null
           try { wx.removeStorageSync(this.key()) } catch (_) {}

@@ -9,14 +9,21 @@ function networkError(error, kind) {
   return new Error('连接不到服务，请检查网络或服务地址')
 }
 
-function renewLogin(app, token) {
+async function retryAfterLogin(app, token, version, retry) {
   // 并发请求可能已完成重新登录，只清除本次请求使用的旧令牌。
   if (app.globalData.token === token) {
     app.globalData.token = ''
     app.globalData.user = null
-    wx.removeStorageSync('token:' + config.API_BASE)
+    try {
+      wx.removeStorageSync('token:' + config.API_BASE)
+    } catch {
+      // 本次请求已清空内存令牌，重新登录会覆盖本地缓存。
+    }
   }
-  return app.ensureLogin()
+  await app.ensureLogin()
+  // 请求发出后可能已注销或切换账号，旧写入不得借用新会话。
+  if (version !== app.sessionVersion) throw new Error('登录已失效')
+  return retry()
 }
 
 function request(
@@ -45,9 +52,9 @@ function request(
           retryOnUnauthorized &&
           version === app.sessionVersion
         ) {
-          renewLogin(app, token)
-            .then(() => request(path, method, data, authenticated, false, apiBase))
-            .then(resolve, reject)
+          retryAfterLogin(app, token, version, () =>
+            request(path, method, data, authenticated, false, apiBase)
+          ).then(resolve, reject)
         } else {
           const detail = res.data?.detail
           const error = new Error(
@@ -79,9 +86,7 @@ function upload(path, retryOnUnauthorized = true) {
       header: token ? { Authorization: 'Bearer ' + token } : {},
       success(res) {
         if (res.statusCode === 401 && retryOnUnauthorized && version === app.sessionVersion) {
-          renewLogin(app, token)
-            .then(() => upload(path, false))
-            .then(resolve, reject)
+          retryAfterLogin(app, token, version, () => upload(path, false)).then(resolve, reject)
           return
         }
         let body = {}

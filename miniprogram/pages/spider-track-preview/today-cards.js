@@ -1,4 +1,8 @@
 // 作者：DBAA-LCT｜今日清单排序、卡片生成与完成反馈
+const api = require('../../api/request')
+const projectApi = require('../../api/project-paths')
+const { ownTodayNote, todayMedia } = require('../../utils/today-posts')
+const { listedAvatar, cachedDownload } = require('../../storage/media-cache')
 const { HOME_TAB_PATH, tabIndexFor, syncPageTab } = require('../../utils/tab-gestures')
 const { timeText } = require('../../utils/reminders')
 const { beijingTimeText, checkinTimeRange } = require('../../utils/habit-calendar')
@@ -68,6 +72,89 @@ function buildTodayCard(item, presentation, timing, selectionDate) {
 }
 
 module.exports = {
+  loadCardAvatars(card) {
+    if (!card || card.isGuide || this.visible === false) return
+    const media = todayMedia(this)
+    const version = this.loadVersion
+    for (const person of card.visibleUsers || []) {
+      const url = person.avatar_url
+      if (!url?.startsWith('/images/files/') || media.thumbnails.get(url) === person.avatar)
+        continue
+      cachedDownload(media.thumbnails, url, api.downloadThumbnail)
+        .then(path => {
+          if (
+            this.visible === false ||
+            version !== this.loadVersion ||
+            todayMedia(this) !== media ||
+            this.data.activeId !== card.id ||
+            this.data.selectionDate !== media.day
+          )
+            return
+          const users = this.data.activeCard[0]?.visibleUsers || []
+          const index = users.findIndex(user => user.id === person.id && user.avatar_url === url)
+          if (index >= 0 && users[index].avatar !== path) {
+            this.setData({ [`activeCard[0].visibleUsers[${index}].avatar`]: path })
+          }
+        })
+        .catch(() => {})
+    }
+  },
+  presentProject(item) {
+    const title = item.title || ''
+    const note = ownTodayNote(item)
+    const cardNote = note?.content || ''
+    const users = item.today_users || []
+    const names = users
+      .slice(0, 2)
+      .map(person => person.nickname || '微信用户')
+      .join('、')
+    const whoChecked = users.length
+      ? names + (users.length > 2 ? '等 ' + users.length + ' 人' : '') + '已打卡'
+      : '今天还没人打卡'
+    const reminder = item.isGuide
+      ? { reminderId: item.my_checkin && item.reminderChecked ? 'guide-reminder' : '' }
+      : this.reminderRenewals?.cardState?.(item.id, getApp().globalData?.user?.id)
+    const media = todayMedia(this)
+    const visibleUsers = item.isGuide
+      ? item.visibleUsers
+      : users.slice(0, 3).map(person => ({
+          ...person,
+          avatar: listedAvatar(person, media)
+        }))
+    return {
+      ...item,
+      ...reminder,
+      title,
+      today_users: users,
+      whoChecked,
+      visibleUsers,
+      can_manage_invite: item.can_manage_invite ?? item.can_invite,
+      actionLabel: title.endsWith('么') ? title.slice(0, -1) : title,
+      noteCheckinId: note?.id || '',
+      noteActionLabel: cardNote.trim() || note?.image_urls?.length ? '编辑随笔' : '补写随笔',
+      cardNote: cardNote.length > 72 ? cardNote.slice(0, 72) + '…' : cardNote
+    }
+  },
+  async toggleFavorite(event) {
+    if (this.data.favoriteBusyId) return
+    const id = (event.detail && event.detail.id) || event.currentTarget.dataset.id
+    const current = this.data.projects.find(item => item.id === id)
+    if (!current) return
+    this.setData({ favoriteBusyId: id })
+    try {
+      await api.request(projectApi.favoritePath(id), current.favorite ? 'DELETE' : 'POST')
+      this.projectMutationVersion = (this.projectMutationVersion || 0) + 1
+      this.showProjects(
+        this.data.projects.map(item =>
+          item.id === id ? { ...item, favorite: !item.favorite } : item
+        )
+      )
+    } catch (error) {
+      api.errorToast(error)
+    } finally {
+      this.setData({ favoriteBusyId: '' })
+    }
+  },
   showProjects(
     items,
     selectionDate = this.data.selectionDate,

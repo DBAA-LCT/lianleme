@@ -1,4 +1,7 @@
 // 作者：DBAA-LCT｜今日随笔编辑与打卡记录管理
+const { sessionFor } = require('./checkin-session')
+const { deleteCheckin } = require('../../api/checkins')
+const { clearNoteDraft } = require('../../storage/note-drafts')
 const { ownTopicCheckin } = require('./feed')
 const { HOME_TAB_PATH, tabIndexFor, syncPageTab } = require('../../utils/tab-gestures')
 const api = require('../../api/request')
@@ -7,6 +10,49 @@ const { ownTodayCheckin, ownTodayNote } = require('../../utils/today-posts')
 
 const tabIndex = tabIndexFor(HOME_TAB_PATH)
 module.exports = {
+  async cancelTodayCheckin(project, checkin = project.my_checkin) {
+    const session = sessionFor(this)
+    if (this.data.selectionDate && this.data.selectionDate !== beijingTodayKey()) {
+      await this.load()
+      throw new Error('日期已更新，请查看今天的记录')
+    }
+    if (project.isGuide) this.clearGuideCheckin()
+    else await deleteCheckin(checkin.id)
+    if (!session.current()) return
+    clearNoteDraft(session.userId, checkin.id)
+    if (this.modalDrafts) delete this.modalDrafts[checkin.id]
+    const current = this.data.projects.find(item => item.id === project.id) || project
+    const records = current.my_checkins || (current.my_checkin ? [current.my_checkin] : [])
+    if (!records.some(item => item.id === checkin.id)) return
+    const remaining = records.filter(item => item.id !== checkin.id)
+    const posts = (current.posts || []).filter(post => post.id !== checkin.id)
+    this.projectMutationVersion = (this.projectMutationVersion || 0) + 1
+    if (remaining.length) {
+      this.updateProject(project.id, {
+        checked_today: true,
+        my_checkin: remaining[0],
+        my_checkins: remaining,
+        posts
+      })
+      return
+    }
+    this.reminderSettingsVersion = (this.reminderSettingsVersion || 0) + 1
+    if (!project.isGuide && this.reminderRenewals)
+      this.reminderRenewals.updateChoice(project.id, false)
+    if (this.reminderTickets) delete this.reminderTickets[project.id]
+    const me = checkin.user?.id || getApp().globalData?.user?.id
+    this.updateProject(project.id, {
+      checked_today: false,
+      my_checkin: null,
+      my_checkins: [],
+      posts,
+      reminderChecked: false,
+      reminderId: '',
+      reminderAt: '',
+      today_users: (current.today_users || []).filter(person => person.id !== me),
+      visibleUsers: (current.visibleUsers || []).filter(person => person.id !== me)
+    })
+  },
   editNote() {
     this.openNoteEditor(this.data.activeCard[0])
   },
@@ -108,6 +154,7 @@ module.exports = {
       !checkin?.id
     )
       return
+    const session = sessionFor(this)
     this.setData({ undoing: true })
     try {
       const hasNote = checkin.content?.trim() || checkin.image_urls?.length
@@ -127,9 +174,16 @@ module.exports = {
         })
       )
       const active = this.data.activeCard[0]
-      if (!confirm || !this.visible || active?.id !== id || !ownTodayCheckin(active, checkin.id))
+      if (
+        !session.current() ||
+        !confirm ||
+        !this.visible ||
+        active?.id !== id ||
+        !ownTodayCheckin(active, checkin.id)
+      )
         return
       await this.cancelTodayCheckin(project, checkin)
+      if (!session.current()) return
       if (this.data.reversingId === project.id) {
         clearTimeout(this.reverseTimer)
         this.reverseTimer = setTimeout(
@@ -142,9 +196,9 @@ module.exports = {
       if (this.visible && this.data.feedOpen && this.data.feedProject?.id === id)
         await this.loadDrawer()
     } catch (error) {
-      if (this.visible) api.errorToast(error)
+      if (session.current() && this.visible) api.errorToast(error)
     } finally {
-      this.setData({ undoing: false })
+      if (!this.unloaded) this.setData({ undoing: false })
     }
   }
 }

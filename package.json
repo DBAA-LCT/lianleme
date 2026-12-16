@@ -11,8 +11,8 @@
     "icons": "node scripts/generate-morphicons.mjs",
     "icons:project": "node scripts/mirror-fluent-project-icons.mjs",
     "test:reminders": "node --test tests/test_reminders.js tests/test_checkin_reminders.js",
-    "test:ui": "npm test",
-    "format:check": "prettier --check \"miniprogram/{api,models,services,storage}/*.js\" \"miniprogram/pages/calendar-timeline/{timeline-gesture,agenda-navigation,schedule-editor,schedule-draft}.js\" \"miniprogram/pages/spider-track-preview/{feed,checklist-share,checkin-records,reminder-editor,theme-transition,today-cards,topic-actions}.js\" tests/test_schedule_form.js tests/test_schedule_draft.js eslint.config.mjs"
+    "check": "npm run lint && npm run format:check && npm test",
+    "format:check": "prettier --check \"miniprogram/{api,models,services,storage}/*.js\" \"miniprogram/pages/calendar-timeline/{timeline-gesture,agenda-navigation,schedule-editor,schedule-draft}.js\" \"miniprogram/pages/spider-track-preview/{feed,checkin-feedback,checkin-session,checklist-share,checkin-records,reminder-editor,theme-transition,today-cards,topic-actions}.js\" tests/test_schedule_form.js tests/test_schedule_draft.js tests/test_api_client.js tests/test_checkin_submission.js tests/test_checkin_api.js eslint.config.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

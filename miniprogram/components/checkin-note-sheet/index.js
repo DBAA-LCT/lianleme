@@ -1,6 +1,7 @@
 // 作者：DBAA-LCT｜打卡随笔面板交互逻辑
 const projectApi = require('../../api/project-paths')
 const api = require('../../api/request')
+const { checkinPath, getPost } = require('../../api/checkins')
 const { editorBodyHeight } = require('../../utils/editor-layout')
 const drafts = require('../../storage/note-drafts')
 const { ownTodayCheckin, topicNotePath, topicNoteDraftKey } = require('../../utils/today-posts')
@@ -134,7 +135,7 @@ Component({
         return { ...record, project_title: guideProject.title }
       }
       try {
-        return await api.request('/checkins/' + encodeURIComponent(this.data.checkinId) + '/post')
+        return await getPost(this.data.checkinId)
       } catch (error) {
         const projectId = this.data.todayProjectId || (this.reloadingConflict && this.data.post?.project_id)
         if (error.statusCode !== 404 || !projectId) throw error
@@ -318,7 +319,7 @@ Component({
             }
           }
           const topic = this.data.topicReply
-          const path = topic ? topicNotePath(topic.project_id) : '/checkins/' + encodeURIComponent(this.data.checkinId)
+          const path = topic ? topicNotePath(topic.project_id) : checkinPath(this.data.checkinId)
           const saved = await api.request(path, 'PATCH', {
             content, image_urls: imageUrls, note_private: notePrivate,
             ...(!topic && this.data.post.werun_steps != null ? { steps_with_note: true } : {}),

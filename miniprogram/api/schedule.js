@@ -9,26 +9,22 @@ const durationGoalsPath = '/me/plan/duration-goals'
 let pendingSave = Promise.resolve()
 const legacyEventImports = new Map()
 
-function requestPlan(path, method, data) {
-  return api.request(path, method, data, true, true, config.PLAN_API_BASE)
-}
-
 function getPlanDurationGoals() {
-  return requestPlan(durationGoalsPath)
+  return api.request(durationGoalsPath)
 }
 
 function savePlanDurationGoal(id, data) {
-  return requestPlan(durationGoalsPath + '/' + encodeURIComponent(id), 'PUT', data)
+  return api.request(durationGoalsPath + '/' + encodeURIComponent(id), 'PUT', data)
 }
 
 function removePlanDurationGoal(id) {
-  return requestPlan(durationGoalsPath + '/' + encodeURIComponent(id), 'DELETE')
+  return api.request(durationGoalsPath + '/' + encodeURIComponent(id), 'DELETE')
 }
 
 async function getPlanProjects({ includeExpired = false, includeMissed = false } = {}) {
   await pendingSave
-  if (includeMissed) return requestPlan(projectsPath + '?include_expired=true&include_missed=true')
-  return requestPlan(includeExpired ? projectsPath + '?include_expired=true' : projectsPath)
+  if (includeMissed) return api.request(projectsPath + '?include_expired=true&include_missed=true')
+  return api.request(includeExpired ? projectsPath + '?include_expired=true' : projectsPath)
 }
 
 function queuePlanSave(write) {
@@ -45,7 +41,7 @@ function queuePlanSave(write) {
 
 function updatePlanProject(id, suffix, data, method = 'PUT') {
   return queuePlanSave(() =>
-    requestPlan(projectsPath + '/' + encodeURIComponent(id) + suffix, method, data)
+    api.request(projectsPath + '/' + encodeURIComponent(id) + suffix, method, data)
   )
 }
 
@@ -60,7 +56,7 @@ function syncLegacyEvents(userId) {
   const importing = queuePlanSave(async () => {
     for (let offset = 0; offset < events.length; offset += 100) {
       if (version !== app.sessionVersion) throw new Error('登录已失效')
-      await requestPlan(eventsPath + '/import', 'POST', {
+      await api.request(eventsPath + '/import', 'POST', {
         events: events.slice(offset, offset + 100)
       })
     }
@@ -85,13 +81,13 @@ async function getPlanEvents(userId, start, end) {
   await syncLegacyEvents(userId)
   await pendingSave
   if (version !== app.sessionVersion) throw new Error('登录已失效')
-  return requestPlan(
+  return api.request(
     `${eventsPath}?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`
   )
 }
 
 function writePlanEvent(id, method, data) {
-  return queuePlanSave(() => requestPlan(eventsPath + '/' + encodeURIComponent(id), method, data))
+  return queuePlanSave(() => api.request(eventsPath + '/' + encodeURIComponent(id), method, data))
 }
 
 const savePlanEvent = ({ id, ...body }) => writePlanEvent(id, 'PUT', body)
@@ -101,8 +97,8 @@ const createCalendarProject = ({ title, emoji, color, time, schedule, todayOnly 
   return queuePlanSave(() => {
     const project = { title, emoji, color, plan_time: time }
     return todayOnly
-      ? requestPlan(projectsPath + '/today', 'POST', { ...project, today_only: todayOnly })
-      : requestPlan(projectApi.collection, 'POST', {
+      ? api.request(projectsPath + '/today', 'POST', { ...project, today_only: todayOnly })
+      : api.request(projectApi.collection, 'POST', {
           ...project,
           visibility: 'friends',
           plan_schedule: schedule
@@ -124,16 +120,14 @@ const removePlanArrangement = (id, date) =>
 const includePlanToday = id => updatePlanProject(id, '/include-today')
 const excludePlanToday = id => updatePlanProject(id, '/exclude-today')
 const skipPlanToday = id => updatePlanProject(id, '/skip-today', undefined, 'POST')
-const getPlanCheckins = month => requestPlan('/me/checkins?month=' + encodeURIComponent(month))
 const importProjectUid = credential =>
-  requestPlan(projectsPath + '/import-uid', 'POST', { credential })
+  api.request(projectsPath + '/import-uid', 'POST', { credential })
 const removePlanProject = (id, action) =>
-  requestPlan(projectsPath + '/' + encodeURIComponent(id) + '?action=' + action, 'DELETE')
+  api.request(projectsPath + '/' + encodeURIComponent(id) + '?action=' + action, 'DELETE')
 
 module.exports = {
   editSchedule,
   getPlanProjects,
-  getPlanCheckins,
   importProjectUid,
   removePlanProject,
   setPlanSchedule,

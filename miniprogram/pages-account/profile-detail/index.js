@@ -1,5 +1,6 @@
 // 作者：DBAA-LCT｜个人资料交互逻辑
 const api = require('../../api/request')
+const { issueCode, checkCode } = require('../../api/web-login')
 const { defaultAvatarFor } = require('../../utils/avatar')
 const app = getApp()
 
@@ -50,7 +51,7 @@ Page({
     this.setData({ requestingCode: true })
     const started = Date.now()
     try {
-      const { code, expires_in: ttl } = await api.request('/auth/web/code', 'POST', {})
+      const { code, expires_in: ttl } = await issueCode()
       if (request !== this.codeRequest) return
       const deadline = started + ttl * 1000
       if (!/^\d{9}$/.test(code) || !(deadline > Date.now())) throw new Error('验证码不可用，请重新获取')
@@ -66,7 +67,7 @@ Page({
         checking = true
         nextCheck = Date.now() + 3000
         try {
-          const state = await api.request('/auth/web/code/status', 'POST', { code })
+          const state = await checkCode(code)
           if (request === this.codeRequest && !state.active) this.clearCode()
         } catch (error) {
           if (request === this.codeRequest && error.statusCode === 401) this.clearCode()

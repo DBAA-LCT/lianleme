@@ -1,5 +1,6 @@
 // 作者：DBAA-LCT｜历史动态逻辑
 const api = require('../api/request')
+const { deletePost } = require('../api/checkins')
 
 function editablePost(page, event) {
   if (page.data.deletingPostId || page.data.noteEditor) return null
@@ -38,7 +39,7 @@ const historyPostActions = {
         if (!confirm || this.data.deletingPostId) return
         this.setData({ deletingPostId: post.id })
         try {
-          await api.request('/checkins/' + encodeURIComponent(post.id) + '/post', 'DELETE')
+          await deletePost(post.id)
           require('../storage/note-drafts').clearNoteDraft(getApp().globalData?.user?.id, post.id)
           if (this.dayCache) delete this.dayCache[date]
           if (this.visible !== false && this.data.selectedDate === date)

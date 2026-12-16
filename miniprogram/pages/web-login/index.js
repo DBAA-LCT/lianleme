@@ -1,5 +1,5 @@
 // 作者：DBAA-LCT｜扫码仅登记，须本人确认后电脑才能登录
-const { request } = require('../../api/request')
+const { decideLogin } = require('../../api/web-login')
 
 Page({
   data: { ready: false, busy: false, message: '正在检查登录请求…' },
@@ -18,7 +18,7 @@ Page({
     }
   },
   submit(action) {
-    return request('/auth/web/decision', 'POST', { scene: this.scene, action })
+    return decideLogin(this.scene, action)
   },
   async decide(event) {
     if (!this.data.ready || this.data.busy) return

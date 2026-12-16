@@ -3,7 +3,8 @@ const timelineGesture = require('./timeline-gesture')
 const sheetKeyboard = require('../../utils/sheet-keyboard')
 const api = require('../../api/request')
 const { subscribePlanDeadlineReminders } = require('../../services/plan-reminders')
-const { getPlanProjects, getPlanCheckins, getPlanEvents, savePlanEvent, removePlanEvent } = require('../../api/schedule')
+const { getPlanProjects, getPlanEvents, savePlanEvent, removePlanEvent } = require('../../api/schedule')
+const { getMonthlyRecords } = require('../../api/checkins')
 const { beijingTodayKey, beijingTimeText } = require('../../utils/habit-calendar')
 const { validCalendarDate } = require('../../utils/planner-calendar')
 const { weekdays } = require('../../models/schedule')
@@ -127,7 +128,7 @@ const schedulePage = {
   requestMonth(month) {
     const requests = this.monthRequests
     if (!requests.has(month)) {
-      requests.set(month, getPlanCheckins(month).catch(error => {
+      requests.set(month, getMonthlyRecords(month).catch(error => {
         requests.delete(month)
         throw error
       }))

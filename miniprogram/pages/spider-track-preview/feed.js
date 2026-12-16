@@ -2,6 +2,7 @@
 const projectApi = require('../../api/project-paths')
 const { HOME_TAB_PATH, tabIndexFor, syncPageTab } = require('../../utils/tab-gestures')
 const api = require('../../api/request')
+const { deletePost } = require('../../api/checkins')
 const { beijingTodayKey } = require('../../utils/habit-calendar')
 const { includePlanToday } = require('../../api/schedule')
 const {
@@ -250,7 +251,7 @@ const feedMethods = {
         !target.joined &&
         !this.data.projects.some(item => item.id === target.project_id)
       ) {
-        await api.request(projectApi.projectPath(target.project_id, '/favorite'), 'POST')
+        await api.request(projectApi.favoritePath(target.project_id), 'POST')
       }
       await includePlanToday(target.project_id)
       if (this.unloaded || this.data.sharedTarget !== target) return
@@ -353,7 +354,7 @@ const feedMethods = {
             }
             saveCheckinGuide(this.guideUser.id, { ...guide, record })
             require('../../storage/note-drafts').removeDraftFiles(guide.record.photos)
-          } else await api.request('/checkins/' + encodeURIComponent(id) + '/post', 'DELETE')
+          } else await deletePost(id)
           const draftKey = topicPost ? topicNoteDraftKey(project.id, topicPost.local_date) : id
           require('../../storage/note-drafts').clearNoteDraft(
             getApp().globalData?.user?.id,

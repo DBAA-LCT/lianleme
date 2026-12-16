@@ -1,6 +1,7 @@
 // 作者：DBAA-LCT｜待办详情交互逻辑
 const projectApi = require('../../api/project-paths')
 const api = require('../../api/request')
+const { getMonthlyRecords, getProjectPosts } = require('../../api/checkins')
 const { getPlanProjects } = require('../../api/schedule')
 const { habitMetrics, monthlyTimeChart, timeWeeks, weeklyTimeChart } = require('./habit-metrics')
 const { defaultAvatarFor } = require('../../utils/avatar')
@@ -46,7 +47,7 @@ Page({
       .filter(month => month >= firstMonth && month <= lastMonth && /^20/.test(month))
     this.setData({ timeWeekChart: null, timeWeekLoading: true, timeWeekError: false })
     try {
-      const entries = await Promise.all(months.map(month => api.request('/me/checkins?month=' + month)))
+      const entries = await Promise.all(months.map(getMonthlyRecords))
       if (request !== this.timeWeekRequest) return
       const chart = weeklyTimeChart(entries.flat(), weeks, projectId)
       const index = weeks.findIndex(week => week.start <= today && today <= week.end)
@@ -136,7 +137,7 @@ Page({
     }
     this.setData({ dayPosts: [], dayLoading: true, dayError: false })
     try {
-      const posts = await api.request(projectApi.projectPath(this.data.projectId, '/checkins') + '?day=' + date + '&mine=true')
+      const posts = await getProjectPosts(this.data.projectId, date, { mine: true })
       const entries = this.data.entries.filter(entry => entry.project_id === this.data.projectId && entry.date === date)
       const selected = this.data.selectedEntry
       const records = new Map((entries.length ? entries : selected ? [selected] : []).map(entry => [entry.id, entry]))
@@ -192,7 +193,7 @@ Page({
     try {
       await app.ensureLogin()
       const [habits, entries] = await Promise.all([
-        api.request(projectApi.statistics), api.request(`/me/checkins?month=${year}-${pad(month)}`)
+        api.request(projectApi.statistics), getMonthlyRecords(`${year}-${pad(month)}`)
       ])
       if (version !== this.loadVersion) return
       let habit = habits.find(item => item.id === projectId)
@@ -226,7 +227,7 @@ Page({
     const version = this.monthVersion = (this.monthVersion || 0) + 1
     this.setData({ calendarLoading: true, monthError: '' })
     try {
-      const entries = await api.request(`/me/checkins?month=${year}-${pad(month)}`)
+      const entries = await getMonthlyRecords(`${year}-${pad(month)}`)
       if (version !== this.monthVersion) return
       this.setData({ year, month, selectedDate, entries,
         ...calendarState(year, month, entries, this.data.projectId, selectedDate), calendarLoading: false })

@@ -12,7 +12,7 @@ const { orderKey, orderFavorites } = require('../../utils/favorite-order')
 const { checkinTimer } = require('../../utils/checkin-timer')
 const { publicAsset } = require('../../utils/public-asset')
 const { checkinRemindersFor } = require('../../services/checkin-reminders')
-const { checkinActions } = require('../../services/checkin')
+const checkinFeedback = require('./checkin-feedback')
 const { prefersReducedMotion } = require('../../utils/motion-preference')
 const { isNiumaClockLinkEnabled } = require('../../utils/niuma-clock-preference')
 const {
@@ -43,7 +43,7 @@ Page(withSeasonalTheme({
       imageUrl: publicAsset('brand/share-posters/study.jpg')
     }
   },
-  ...checkinActions,
+  ...checkinFeedback,
   ...checkinTimer,
   checkinFeedbackMs: 1080,
   data: {

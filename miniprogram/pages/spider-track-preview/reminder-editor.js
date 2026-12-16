@@ -1,10 +1,62 @@
 // 作者：DBAA-LCT｜今日提醒的时间设置与订阅
+const { beijingTodayKey } = require('../../utils/habit-calendar')
 const projectApi = require('../../api/project-paths')
 const api = require('../../api/request')
 const config = require('../../config')
 const { newRequestId } = require('../../utils/reminders')
 
 module.exports = {
+  onReminderUpdated(event) {
+    if (
+      event &&
+      event.detail &&
+      typeof event.detail.enabled === 'boolean' &&
+      this.reminderRenewals
+    ) {
+      this.reminderRenewals.updateChoice(
+        event.detail.id,
+        event.detail.enabled,
+        event.detail.reminder
+      )
+      this.showProjects(this.data.projects)
+    }
+    return this.prepareReminderRenewals()
+  },
+  async prepareReminderRenewals({ refreshOnly = false } = {}) {
+    if (typeof wx === 'undefined' || typeof wx.requestSubscribeMessage !== 'function') return
+    const version = (this.reminderSettingsVersion = (this.reminderSettingsVersion || 0) + 1)
+    try {
+      await getApp().ensureLogin()
+      const settings = await api.request('/reminders/config')
+      if (version !== this.reminderSettingsVersion || this.visible === false) return
+      this.reminderRenewals.configure(settings)
+      this.showProjects(this.data.projects)
+      if (refreshOnly) return
+      await this.reminderRenewals.retry()
+      if (this.visible !== false) this.showProjects(this.data.projects)
+    } catch (_) {
+      // 提醒配置失败时仍允许页面加载和打卡。
+      if (!refreshOnly && version === this.reminderSettingsVersion)
+        this.reminderRenewals.configure(null)
+    }
+  },
+  prepareCheckinReminder(event) {
+    if (this.data.selectionDate && this.data.selectionDate !== beijingTodayKey()) return
+    if (this.data.actionBusy || this.data.cancelOpen || this.data.undoing || !this.reminderRenewals)
+      return
+    const id = event.detail && event.detail.id
+    const project = this.data.projects.find(item => item.id === id)
+    if (
+      !project ||
+      project.isGuide ||
+      project.today_only ||
+      !project.favorite ||
+      project.checked_today
+    )
+      return
+    this.reminderTickets = this.reminderTickets || {}
+    this.reminderTickets[id] = this.reminderRenewals.begin(id)
+  },
   scheduleReminderRefresh() {
     clearTimeout(this.reminderRefreshTimer)
     const card = this.data.activeCard[0]

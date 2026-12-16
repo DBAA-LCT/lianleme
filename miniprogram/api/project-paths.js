@@ -7,4 +7,14 @@ function projectPath(projectId, suffix = '') {
   return collection + '/' + encodeURIComponent(projectId) + suffix
 }
 
-module.exports = { collection, statistics, joinInvite, projectPath }
+const favoritePath = id => projectPath(id, '/favorite')
+const reminderChoicePath = id => projectPath(id, '/reminder-choice')
+
+module.exports = {
+  collection,
+  statistics,
+  joinInvite,
+  projectPath,
+  favoritePath,
+  reminderChoicePath
+}

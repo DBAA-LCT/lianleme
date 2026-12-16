@@ -46,7 +46,7 @@ I built and maintain Lianleme independently. As of December 2026, approximately 
 
 This repository contains the WeChat Mini Program. The [Web client](https://github.com/DBAA-LCT/lianleme-web) shares its private API. Login, sync and reminders require a compatible service.
 
-Use the Node.js version in [.nvmrc](.nvmrc). Run `npm ci`, `npm run lint`, `npm run format:check` and `npm test` from the repository root. Tests run without the private service.
+See the [development guidelines (Chinese)](AGENTS.md). With the Node.js version in [.nvmrc](.nvmrc), run `npm ci`, `python scripts/check_conventions.py` and `npm run check` from the repository root. Tests run without the private service.
 
 Import [miniprogram/](miniprogram/) into WeChat DevTools with your test AppID. [Configuration](miniprogram/config.js) defaults to production. Point it at your own compatible service before integration testing. See [API calls](miniprogram/api/) and [public asset copies](static/).
 
