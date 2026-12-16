@@ -1,5 +1,32 @@
 /* 作者：DBAA-LCT｜电脑端登录确认样式 */
-.login { padding: 20vh 60rpx 0; text-align: center; color: #183b55; }
-.title { font-size: 44rpx; font-weight: 600; }
-.message { margin: 36rpx auto 80rpx; line-height: 1.8; font-size: 30rpx; }
-.login button { margin: 24rpx auto; border-radius: 60rpx; }
+.web-login { display:flex; flex-direction:column; padding-top:24rpx; padding-bottom:calc(48rpx + env(safe-area-inset-bottom)); }
+.web-login-hero { display:flex; flex-direction:column; align-items:flex-start; }
+.web-login-badge { position:relative; width:136rpx; height:136rpx; margin-bottom:44rpx; }
+.web-login-badge-app { display:block; width:136rpx; height:136rpx; border-radius:38rpx; box-shadow:0 20rpx 40rpx -24rpx rgba(36,35,31,.55), 0 0 0 1rpx var(--line); }
+.web-login-badge-monitor { position:absolute; right:-18rpx; bottom:-18rpx; display:flex; align-items:center; justify-content:center; width:66rpx; height:66rpx; border-radius:50%; border:6rpx solid var(--page-bg); background:var(--ink); color:var(--canvas); }
+.web-login-monitor-screen { position:relative; width:28rpx; height:19rpx; border:3rpx solid currentColor; border-radius:4rpx; }
+.web-login-monitor-screen::before { content:''; position:absolute; left:50%; bottom:-7rpx; width:3rpx; height:6rpx; margin-left:-1rpx; background:currentColor; }
+.web-login-monitor-screen::after { content:''; position:absolute; left:50%; bottom:-10rpx; width:15rpx; height:3rpx; margin-left:-7rpx; border-radius:3rpx; background:currentColor; }
+.web-login-title { margin:0; }
+.web-login-lead { margin-top:16rpx; }
+
+.web-login-card { margin-top:44rpx; padding:6rpx 28rpx; }
+.web-login-row { display:flex; align-items:center; justify-content:space-between; gap:24rpx; min-height:96rpx; padding:16rpx 0; font-size:28rpx; line-height:1.4; }
+.web-login-row + .web-login-row { border-top:1rpx solid var(--line); }
+.web-login-label { flex:none; color:var(--muted); font-size:26rpx; }
+.web-login-value { color:var(--ink); font-weight:600; text-align:right; }
+.web-login-note { display:flex; gap:14rpx; margin-top:28rpx; padding:0 8rpx; color:var(--muted); font-size:24rpx; line-height:1.7; }
+.web-login-note-dot { flex:none; width:10rpx; height:10rpx; margin-top:14rpx; border-radius:50%; background:var(--muted); opacity:.6; }
+.web-login-feedback { display:block; margin-top:20rpx; padding:0 8rpx; color:var(--danger); font-size:24rpx; line-height:1.6; }
+
+.web-login-actions { display:flex; flex-direction:column; gap:20rpx; margin-top:56rpx; }
+
+.web-login-state { display:flex; flex-direction:column; align-items:center; gap:26rpx; margin-top:44rpx; padding:68rpx 32rpx; text-align:center; }
+.web-login-state-loading { display:flex; align-items:center; justify-content:center; width:88rpx; height:88rpx; color:var(--ink); }
+.web-login-state-icon { display:flex; align-items:center; justify-content:center; width:88rpx; height:88rpx; border-radius:50%; background:var(--surface); color:var(--ink); }
+.web-login-state-icon.done { background:rgba(44,118,86,.12); color:var(--success); }
+.web-login-state-icon.error, .web-login-state-icon.invalid { background:rgba(163,56,56,.1); color:var(--danger); }
+.web-login-tick { width:26rpx; height:14rpx; margin-top:-8rpx; border:solid currentColor; border-width:0 5rpx 5rpx 0; transform:rotate(45deg); }
+.web-login-dash { width:28rpx; height:5rpx; border-radius:5rpx; background:currentColor; }
+.web-login-bang { font-size:42rpx; font-weight:700; line-height:1; }
+.web-login-state-message { font-size:27rpx; line-height:1.7; color:var(--ink); overflow-wrap:anywhere; }

@@ -54,7 +54,7 @@ Page({
       const { code, expires_in: ttl } = await issueCode()
       if (request !== this.codeRequest) return
       const deadline = started + ttl * 1000
-      if (!/^\d{9}$/.test(code) || !(deadline > Date.now())) throw new Error('验证码不可用，请重新获取')
+      if (!/^\d{6,9}$/.test(code) || !(deadline > Date.now())) throw new Error('验证码不可用，请重新获取')
       this.setData({ loginCode: code.match(/.{3}/g).join(' '), requestingCode: false })
       let checking = false
       let nextCheck = Date.now() + 3000
