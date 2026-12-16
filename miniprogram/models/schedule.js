@@ -37,6 +37,10 @@ function isPlannedOn(
   date = new Date(dateKey + 'T00:00:00Z'),
   today = beijingTodayKey()
 ) {
+  // 服务端日期窗口内以确认结果为准，历史、草稿和旧版响应仍可独立计算。
+  const confirmed = project.upcoming?.[dateKey]
+  if (confirmed === null) return false
+  if (confirmed && typeof confirmed === 'object' && !Array.isArray(confirmed)) return true
   if (project.today_only && dateKey !== project.today_only) return false
   if (project.created_date && dateKey < project.created_date) return false
   const version = planVersionOn(project, dateKey)
@@ -65,6 +69,8 @@ function isPlannedOn(
 }
 
 function planTimeOn(project, dateKey) {
+  const confirmed = project.upcoming?.[dateKey]
+  if (confirmed && typeof confirmed === 'object' && !Array.isArray(confirmed)) return confirmed
   return project.day_times?.[dateKey] || planVersionOn(project, dateKey).schedule || {}
 }
 
@@ -72,6 +78,7 @@ function planTimingOn(project, dateKey) {
   const schedule = planVersionOn(project, dateKey).schedule || {}
   const time = planTimeOn(project, dateKey)
   const arranged =
+    project.upcoming?.[dateKey] ||
     (schedule.mode && schedule.mode !== 'none') ||
     project.today_only ||
     project.day_times?.[dateKey] ||

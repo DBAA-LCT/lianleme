@@ -37,6 +37,10 @@
                 <view class="release-change-title">接下来几天忙不忙？点「多日」看看</view>
                 <view class="release-change-detail">想细排某一天，打开「时间轴」，长按未安排的待办，把它拖到合适的时段。</view>
               </view>
+              <view class="release-change">
+                <view class="release-change-title">手机和电脑查看同一份日程</view>
+                <view class="release-change-detail">今天起七天内的安排会同步显示在小程序和网页版。修改某一天的时间后，在电脑上刷新就能看到。</view>
+              </view>
             </view>
           </view>
           <view class="release-module">

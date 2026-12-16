@@ -24,3 +24,16 @@ test('cycle edits validate calendar dates and whole days from 1 to 365', () => {
   }
   assert.ok(buildSchedule('cycle', { ...form, cycleStart: '2027-02-29' }).error)
 })
+
+test('confirmed plan days distinguish omitted days, unavailable days and all-day overrides', () => {
+  const { isPlannedOn, planTimeOn } = require('../miniprogram/models/schedule')
+  const plan = {
+    schedule: { mode: 'daily', deadline: '21:00' },
+    upcoming: { '2026-12-31': null, '2027-01-01': {}, '2027-01-02': { deadline: '17:00' } }
+  }
+  assert.equal(isPlannedOn(plan, '2026-12-31'), false)
+  assert.equal(isPlannedOn(plan, '2027-01-01'), true)
+  assert.deepEqual(planTimeOn(plan, '2027-01-01'), {})
+  assert.equal(planTimeOn(plan, '2027-01-02').deadline, '17:00')
+  assert.equal(planTimeOn(plan, '2027-01-03').deadline, '21:00')
+})
