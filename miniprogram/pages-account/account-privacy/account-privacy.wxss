@@ -1,0 +1,6 @@
+/* 作者：DBAA-LCT｜账号隐私样式 */
+.account-privacy { padding-bottom:calc(40rpx + env(safe-area-inset-bottom)); }
+.deletion-details { display:flex; flex-direction:column; gap:20rpx; margin-top:36rpx; padding:28rpx; font-size:26rpx; line-height:1.55; }
+.deletion-error { display:block; margin-top:20rpx; color:var(--danger); font-size:24rpx; }
+.account-action { margin-top:40rpx; }
+.delete-account { background:var(--danger); }

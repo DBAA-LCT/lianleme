@@ -1,0 +1,63 @@
+<!-- 作者：DBAA-LCT｜calendar-templates模板 -->
+<template name="calendarDragPreview">
+  <view class="calendar-drag-preview {{preview.isDeadline ? 'is-deadline' : ''}}" style="{{preview.style}}" aria-hidden="true"><text>{{preview.label}}</text></view>
+</template>
+<template name="calendarAdd">
+  <button class="calendar-add" disabled="{{!readyForProjects}}" bindtap="newProject">
+    <view class="calendar-plus" aria-hidden="true"/><view>添加日程</view>
+  </button>
+</template>
+<template name="calendarTimeField">
+  <view wx:if="{{project}}" class="calendar-field calendar-project-time">
+    <view class="calendar-today-clock" aria-hidden="true"/>
+    <view class="calendar-project-time-copy">
+      <text class="calendar-project-time-label">{{label}}</text>
+      <text class="calendar-project-time-value">{{time}}</text>
+    </view>
+  </view>
+  <view wx:else class="calendar-field"><text>{{label}}</text><text>{{time}}</text></view>
+</template>
+<template name="calendarListItems">
+  <button wx:for="{{blocks}}" wx:for-item="block" wx:key="key" class="calendar-list-card {{block.checked ? 'is-checked' : ''}} {{block.timeLabel ? 'has-time' : ''}}" style="{{block.colorStyle}}" data-id="{{block.id}}" data-date="{{date}}" data-kind="{{block.kind}}" data-edit-time="{{true}}" bindtap="openBlock">
+    <view class="calendar-list-card-content">
+      <view class="calendar-list-card-heading">
+        <text class="calendar-list-card-title">{{block.title}}</text>
+        <text wx:if="{{block.timeLabel}}" class="calendar-list-time">{{block.timeLabel}}</text>
+      </view>
+      <text wx:if="{{block.repeatLabel || block.status}}" class="calendar-list-status">{{block.repeatLabel}}{{block.repeatLabel && block.status ? ' · ' : ''}}{{block.checked ? '✓ ' : ''}}{{block.status}}</text>
+    </view>
+    <view class="calendar-list-card-icon" aria-hidden="true">
+      <fluent-emoji project lazy-load color="{{block.color}}" value="{{block.emoji || '📅'}}"/>
+    </view>
+  </button>
+</template>
+<template name="calendarSlots">
+  <view wx:for="{{hours}}" wx:for-item="slot" wx:key="hour" class="calendar-slot" style="height:{{hourHeight}}rpx" data-date="{{date}}" data-hour="{{slot.hour}}" data-lane="{{lane}}" bindtap="newProject" bindlongpress="startTimelineDrag" aria-hidden="true"/>
+</template>
+<!-- Only the first agenda row changes width during the swipe. -->
+<template name="calendarAgendaRow">
+  <view class="calendar-list-day {{morphing ? 'is-morphing' : ''}}" data-date="{{day.key}}" style="display:flex;align-items:stretch">
+    <view class="calendar-list-date-rail {{morphing && railSize === 0 ? 'is-collapsed' : ''}}" style="{{morphing ? 'flex-basis:' + railSize + 'rpx' : ''}}">
+      <view class="calendar-list-date-sticky">
+        <button class="calendar-list-date {{day.isToday ? 'is-today' : ''}}" data-date="{{day.key}}" bindtap="openTimeline" hover-class="is-pressed" aria-label="{{day.label + ' ' + day.weekday + (day.isToday ? ' 今天' : '') + '，查看当天时间轴'}}">
+          <view class="calendar-list-date-morph" style="{{morphing ? 'transform:scale(' + railScale + ');opacity:' + railOpacity : ''}}">
+            <text class="calendar-list-day-number" style="display:block;font-size:96rpx;line-height:1">{{day.day}}</text>
+            <text class="calendar-list-date-meta">{{day.isToday ? '今天' : day.weekday}} · {{day.month}}月</text>
+            <view class="calendar-list-date-link" aria-hidden="true"><text>看时间轴</text><view class="chevron"/></view>
+          </view>
+        </button>
+      </view>
+    </view>
+    <view class="calendar-list-items" style="{{morphing ? 'padding-left:' + itemsPad + 'rpx' : ''}}">
+      <view wx:if="{{!loading && !loadError && !day.blocks.length && !day.unassigned.length}}" class="calendar-empty">{{emptyLabel}}</view>
+      <view wx:if="{{day.blocks.length}}" class="calendar-list-section" style="display:flex;flex-direction:column">
+        <view class="calendar-list-section-title">已安排</view>
+        <template is="calendarListItems" data="{{blocks: day.blocks, date: day.key}}"/>
+      </view>
+      <view wx:if="{{day.unassigned.length}}" class="calendar-list-section" style="display:flex;flex-direction:column">
+        <button class="calendar-list-section-title calendar-unassigned-toggle" data-date="{{day.key}}" bindtap="toggleAgendaUnassigned" aria-expanded="{{!!unassignedOpen}}">未安排（{{day.unassigned.length}}） {{unassignedOpen ? '收起' : '展开'}}</button>
+        <template wx:if="{{unassignedOpen}}" is="calendarListItems" data="{{blocks: day.unassigned, date: day.key}}"/>
+      </view>
+    </view>
+  </view>
+</template>

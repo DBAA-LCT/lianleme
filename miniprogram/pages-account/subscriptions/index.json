@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "消息订阅管理",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "app-loading": "/components/app-loading/index"
+  }
+}

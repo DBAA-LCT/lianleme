@@ -1,0 +1,249 @@
+<!-- 作者：DBAA-LCT｜卡片堆叠模板 -->
+<import src="../../utils/checkin-modes.wxml"/>
+<template name="deckIcon">
+  <view class="{{iconClass}} deck-icon" aria-hidden="true">
+    <fluent-emoji project color="{{item.color}}" value="{{item.emoji}}" celebrate="{{finishingId === item.id}}"
+      loop="{{item.active && item.checked_today && !item.my_checkin.skipped && finishingId !== item.id}}"/>
+  </view>
+</template>
+<template name="projectReminder">
+  <reminder-button wx:if="{{!item.today_only}}" id="project-reminder" project-id="{{item.id}}" title="{{item.title}}" ready="{{item.reminderReady}}"
+    checked="{{item.reminderChecked}}" favorite="{{item.favorite}}" checkin-id="{{item.my_checkin ? item.my_checkin.id : ''}}"
+    reminder-at="{{item.reminderAt}}" reminder-id="{{item.reminderId}}" template-id="{{item.reminderTemplate}}"
+    user-id="{{item.reminderUser}}" guide="{{item.isGuide}}" demo="{{item.isDemo}}" disabled="{{disabled}}" bindupdated="reminderUpdated"
+    edit-time="{{editTime}}" manage="{{manage}}" reminder-time="{{item.reminderTime}}" time-expanded="{{timeExpanded}}" guide-target="{{guideTarget}}" bindedittime="openReminderSettings"/>
+</template>
+<view class="collection-deck layout-{{layout}} {{statistics ? 'statistics-deck' : ''}} {{sorting ? 'sorting' : ''}}" style="{{standalone ? '--card-tint-start:' + cardTint + '70;--card-tint-end:' + cardTint + 'ED' : ''}}">
+  <view wx:if="{{!standalone}}" class="deck-heading">
+    <view><text class="deck-heading-title">{{statistics ? '打卡统计' : pendingCount ? '今天 · 还有 ' + pendingCount + ' 项待打卡' : '今天已全部完成'}}</text><text class="deck-heading-copy">{{statistics ? '累计至今 · 本月为' + period : sorting ? '用上下箭头调整，固定首位的待办不会移动。' : layout === 'stack' ? '点卡片切换，点“查看随笔”浏览今天的随笔。' : '左右拖动转动卡片，点选今天想坚持的事。'}}</text></view>
+    <view class="deck-heading-actions">
+      <button wx:if="{{sorting}}" class="deck-sort" bindtap="sort" disabled="{{loading || busy || !!favoriteBusyId}}">完成</button>
+      <button wx:elif="{{!statistics && layout === 'stack' && items.length > 1}}" class="deck-sort" bindtap="sort" disabled="{{loading || busy || !!favoriteBusyId}}">整理</button>
+      <button wx:elif="{{!statistics && layout === 'orbit' && items.length > 1}}" class="deck-rotation" bindtap="toggleRotation" disabled="{{busy || loading || suspended || !!favoriteBusyId}}" aria-label="{{rotationPaused ? '开启卡片自动轮转' : '暂停卡片自动轮转'}}" aria-pressed="{{!rotationPaused}}">{{rotationPaused ? '▶' : 'Ⅱ'}}</button>
+    </view>
+  </view>
+  <view wx:if="{{error}}" class="deck-error"><text>{{error}}</text><button bindtap="retry" class="deck-retry">重新加载</button></view>
+  <view wx:if="{{loading}}" class="deck-skeleton"><view><app-loading size="{{40}}" label=""/></view><text>{{statistics ? '正在加载打卡统计…' : '正在整理收藏…'}}</text></view>
+  <block wx:else>
+  <view wx:if="{{!cards.length}}" class="deck-empty">{{error ? '重试后会重新加载数据。' : statistics ? '完成第一次打卡后，就会在这里留下坚持的轨迹。' : '先收藏一个待办，之后每天从这里开始。'}}</view>
+  <view wx:elif="{{standalone && activeItem}}" class="project-card {{guideAction ? 'project-guide project-guide-' + guideAction : ''}} {{christmas && activeItem.christmasCardStyle ? 'christmas-card-' + activeItem.christmasCardStyle : ''}}">
+    <view wx:if="{{repeatMenuOpen}}" class="project-repeat-dismiss" catchtap="closeRepeatCheckinMenu" mark:localgesture="{{true}}" aria-hidden="true"/>
+    <view class="project-card-artwork" aria-hidden="true">
+      <block wx:if="{{!(christmas && activeItem.christmasCardStyle)}}">
+        <image wx:if="{{activeItem.cardTexture}}" class="project-card-texture" src="/assets/card-textures/{{activeItem.cardTexture}}.png" mode="aspectFill"/>
+        <view class="stack-watermark">
+          <view class="stack-watermark-art"><fluent-emoji project bare value="{{activeItem.emoji || '✓'}}"/></view>
+        </view>
+      </block>
+    </view>
+    <view wx:if="{{activeItem.checked_today && !activeItem.my_checkin.skipped && finishingId === activeItem.id}}" class="checkin-confetti" aria-hidden="true">
+      <view wx:for="{{[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}}" wx:key="*this" class="checkin-ribbon"/>
+    </view>
+    <view class="project-card-scene">
+      <view class="project-card-heading {{activeItem.visibility === 'public' ? 'has-public-badge' : ''}}">
+        <view class="project-card-identity">
+          <view class="deck-title-copy">
+            <view class="project-card-title-line">
+              <button wx:if="{{activeItem.can_manage_uid || activeItem.can_manage_invite}}" class="project-card-title-link"
+                catchtap="openInvite" mark:localgesture="{{true}}" aria-label="{{'查看' + activeItem.title + '的待办设置'}}"
+                hover-class="project-card-pressed" hover-start-time="0" hover-stay-time="160"
+                disabled="{{sorting || loading || busy || !!finishingId || !!favoriteBusyId || suspended}}">
+                <text class="project-card-title">{{activeItem.title}}</text>
+                <view class="project-card-title-arrow" aria-hidden="true"/>
+              </button>
+              <text wx:else class="project-card-title">{{activeItem.title}}</text>
+              <text wx:if="{{activeItem.visibility === 'public'}}" class="checkin-public-badge">公开</text>
+            </view>
+            <text wx:if="{{activeItem.pinned || activeItem.visibility === 'private'}}" class="deck-badge">{{activeItem.pinned ? '固定首位' : '私密'}}</text>
+          </view>
+        </view>
+        <view wx:if="{{!activeItem.unplannedToday}}" class="project-card-tools" mark:localgesture="{{true}}">
+          <template wx:if="{{!activeItem.checked_today && !timing}}" is="checkinModes"
+            data="{{timerMode, skipMode, timerElsewhere, disabled: busy || loading || suspended || !!favoriteBusyId || !!finishingId || !!reversingId}}"/>
+          <view wx:if="{{activeItem.checked_today && !activeItem.my_checkin.skipped && !activeItem.isGuide && !timing}}"
+            class="project-repeat-anchor {{repeatMenuOpen ? 'is-open' : ''}}">
+            <button class="project-card-action project-repeat-toggle" catchtap="repeatCheckin"
+              aria-haspopup="true" aria-expanded="{{repeatMenuOpen}}"
+              disabled="{{busy || loading || suspended || !!favoriteBusyId || !!finishingId || !!reversingId}}">
+              <text>再次打卡</text>
+              <view class="project-repeat-icon" aria-hidden="true"/>
+            </button>
+            <template wx:if="{{repeatMenuOpen}}" is="checkinModes"
+              data="{{repeat: true, itemId: activeItem.id, timerMode: repeatMode === 'timer', timerElsewhere, disabled: busy || loading || suspended || !!favoriteBusyId || !!finishingId || !!reversingId}}"/>
+          </view>
+          <template wx:if="{{activeItem.checked_today && activeItem.favorite}}" is="projectReminder"
+            data="{{item: activeItem, manage: !activeItem.isGuide && !!activeItem.my_checkin.id, timeExpanded: reminderTimeExpanded, guideTarget: guideAction ? 'none' : '', disabled: busy || suspended || !!favoriteBusyId || !!finishingId}}"/>
+          <button wx:if="{{activeItem.checked_today && activeItem.my_checkin.id && (activeItem.can_share_checkins || activeItem.visibility === 'public')}}"
+            class="project-card-action" data-id="{{activeItem.my_checkin.id}}" catchtap="shareCheckin"
+            aria-label="分享打卡" hover-class="project-card-pressed" hover-start-time="0" hover-stay-time="280" disabled="{{busy || suspended || !!finishingId}}">
+            <morph-icon class="project-card-action-icon" name="share"/>
+          </button>
+        </view>
+      </view>
+      <view class="project-card-summary">
+        <view wx:if="{{christmas && activeItem.christmasCardStyle}}" class="christmas-card-pattern" aria-hidden="true">
+          <block wx:if="{{activeItem.christmasCardStyle === 'pine'}}">
+            <image class="christmas-card-print christmas-pine-main" src="/assets/illustrations/christmas/tree.png" mode="aspectFit"/>
+            <image class="christmas-card-print christmas-pine-small" src="/assets/illustrations/christmas/tree.png" mode="aspectFit"/>
+          </block>
+          <block wx:elif="{{activeItem.christmasCardStyle === 'berry'}}">
+            <image class="christmas-card-print christmas-berry-main" src="/assets/illustrations/christmas/stocking.png" mode="aspectFit"/>
+            <image class="christmas-card-print christmas-berry-small" src="/assets/illustrations/christmas/apple.png" mode="aspectFit"/>
+          </block>
+          <block wx:elif="{{activeItem.christmasCardStyle === 'snow'}}">
+            <view wx:for="{{4}}" wx:key="*this" class="christmas-snowflake christmas-snowflake-{{item}}">
+              <view/><view/><view/>
+            </view>
+          </block>
+          <image wx:elif="{{activeItem.christmasCardStyle === 'ribbons'}}" class="christmas-card-print christmas-ribbon-gift"
+            src="/assets/illustrations/christmas/gift.png" mode="aspectFit"/>
+        </view>
+        <view class="project-status-row">
+          <view wx:if="{{activeItem.unplannedToday}}" class="project-card-status"><text>今日未安排</text></view>
+          <view wx:else class="project-card-status {{activeItem.my_checkin.skipped ? 'is-skipped' : (activeItem.checked_today ? 'is-complete' : '')}} {{activeItem.checked_today && !activeItem.my_checkin.skipped && finishingId === activeItem.id ? 'is-confirming' : ''}}">
+            <text aria-hidden="true">{{activeItem.my_checkin.skipped ? 'Ⅱ' : (activeItem.checked_today ? '✓' : '○')}}</text>
+            <text>{{activeItem.checked_today ? (activeItem.my_checkin.skipped ? '今日已跳过' : '今日已打卡') : '今日待打卡'}}</text>
+          </view>
+          <step-reading class="card-steps" wx:if="{{activeItem.checkinSteps != null}}" steps="{{activeItem.checkinSteps}}" mark:localgesture="{{true}}"/>
+        </view>
+        <view class="deck-members project-card-members">
+          <view wx:if="{{activeItem.visibleUsers.length}}" class="deck-member-avatars" aria-hidden="true">
+            <view wx:for="{{activeItem.visibleUsers}}" wx:key="id" wx:for-item="person" class="deck-member-avatar">
+              <user-avatar src="{{person.avatar}}" name="{{person.nickname}}" lazy-load="{{true}}"/>
+            </view>
+          </view>
+          <text class="deck-member-names" aria-label="{{activeItem.whoChecked}}">{{activeItem.today_users.length ? '今天 ' + activeItem.today_users.length + ' 人已打卡' : '今天还没人打卡'}}</text>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{!activeItem.unplannedToday}}" class="project-card-checkin {{(guideAction === 'checkin' || guideAction === 'goal') && !activeItem.checked_today ? 'project-guide-spotlight' : ''}}" mark:localgesture="{{true}}">
+      <slide-to-confirm wx:if="{{skipMode && !timing && !activeItem.checked_today}}" id="project-skip-action" project-id="{{activeItem.id}}" skip-mode="{{true}}" viewport-scale="{{viewportScale}}"
+        skip-label="{{activeItem.skipLabel}}"
+        busy="{{busy && busyId === activeItem.id && !activeItem.checked_today}}" disabled="{{busy || loading || suspended || !!favoriteBusyId || !!finishingId}}"
+        request-reminder="{{activeItem.favorite && !activeItem.isDemo}}" bindreminderintent="reminderIntent" bindcheckin="checkIn"/>
+      <checkin-button wx:else id="project-checkin-action" project-id="{{activeItem.id}}" label="{{timing ? (timerStopped ? '重试打卡 · ' + timerText : timerText) : (timerMode || repeatMode === 'timer') ? '开始计时打卡' : '打卡'}}" timed="{{timing && !timerStopped}}" done="{{activeItem.checked_today && !timing && !repeatMode}}" skipped="{{activeItem.my_checkin.skipped}}" compact-feedback="{{true}}"
+        busy="{{busy || loading || suspended || !!favoriteBusyId || !!finishingId || (repeatMode === 'timer' && timerElsewhere)}}"
+        pending="{{busy && busyId === activeItem.id && finishingId !== activeItem.id}}" finishing="{{finishingId === activeItem.id}}" reversing="{{reversingId === activeItem.id}}"
+        request-reminder="{{activeItem.favorite && !activeItem.isDemo && !timing && !timerMode && !repeatMode}}" bindreminderintent="reminderIntent" bindcheckin="checkIn"/>
+      <text wx:if="{{activeItem.checked_today && !activeItem.my_checkin.skipped && activeItem.todayCheckinCount > 1 && !timing && !repeatMode && !finishingId && !reversingId}}"
+        class="project-checkin-count" aria-label="{{'今天已打卡 ' + activeItem.todayCheckinCount + ' 次'}}">×{{activeItem.todayCheckinCount}}</text>
+    </view>
+    <button wx:if="{{!activeItem.unplannedToday && (timing || repeatMode)}}" class="project-timer-cancel" catchtap="toggleTimer"
+      mark:localgesture="{{true}}" disabled="{{busy || loading || suspended || !!finishingId}}">{{timing ? '取消计时' : '取消再次打卡'}}</button>
+    <slot/>
+    <view class="project-card-footer" mark:localgesture="{{true}}">
+      <template wx:if="{{!activeItem.unplannedToday && !activeItem.checked_today && activeItem.favorite}}" is="projectReminder"
+        data="{{item: activeItem, editTime: !activeItem.isGuide || activeItem.isDemo, timeExpanded: reminderTimeExpanded, guideTarget: guideAction === 'reminder-time' ? 'time' : guideAction === 'reminder-toggle' ? 'toggle' : guideAction ? 'none' : '', disabled: busy || suspended || !!favoriteBusyId || !!finishingId}}"/>
+      <block wx:elif="{{!activeItem.unplannedToday && activeItem.my_checkin}}">
+        <view wx:if="{{guideAction === 'note'}}" class="project-note-spotlight-anchor">
+          <button class="project-card-link project-card-note-entry" data-id="{{activeItem.id}}" catchtap="editNote"
+            disabled="{{busy || suspended || !!favoriteBusyId || !!finishingId}}">{{activeItem.noteActionLabel}}</button>
+          <view class="project-note-spotlight" aria-hidden="true"/>
+        </view>
+        <button wx:else class="project-card-link project-card-note-entry" data-id="{{activeItem.id}}" catchtap="editNote"
+          disabled="{{busy || suspended || !!favoriteBusyId || !!finishingId}}">{{activeItem.noteActionLabel}}</button>
+      </block>
+      <button class="project-shortcut project-card-feed" data-id="{{activeItem.id}}" catchtap="openFeed"
+        disabled="{{busy || suspended || !!favoriteBusyId || !!finishingId}}">
+        <view class="project-shortcut-label">今日随笔<text class="project-shortcut-arrow" aria-hidden="true">›</text></view>
+      </button>
+      <button wx:if="{{!activeItem.unplannedToday && activeItem.my_checkins.length > 1}}" class="project-card-link" catchtap="openCheckinRecords"
+        disabled="{{busy || suspended || !!favoriteBusyId || !!finishingId}}">今日记录 {{activeItem.my_checkins.length}} 次</button>
+      <button wx:elif="{{!activeItem.unplannedToday && activeItem.checked_today && activeItem.my_checkin.id}}" class="project-card-link project-card-cancel"
+        data-id="{{activeItem.id}}" catchtap="requestCancel" disabled="{{busy || suspended || !!favoriteBusyId || !!finishingId}}">{{activeItem.my_checkin.skipped ? '撤销跳过' : '取消打卡'}}</button>
+    </view>
+  </view>
+  <block wx:elif="{{layout === 'orbit' && !sorting}}">
+    <view class="orbit-stage {{cards.length === 1 ? 'is-single' : ''}} {{dragging ? 'is-dragging' : ''}}" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel">
+      <view class="orbit-inner" style="transform:translateZ(-{{orbitRadius}}rpx) rotateY({{orbitAngle + orbitDragAngle}}deg)">
+        <view wx:for="{{cards}}" wx:key="id" class="orbit-card {{item.checked_today ? 'is-done' : ''}} {{item.active ? 'is-selected' : ''}}" style="--orbit-rgb:{{item.orbitColor}}; opacity:{{item.orbitOpacity}}; transform:rotateY({{item.orbitAngle}}deg) translateZ({{orbitRadius}}rpx) rotateY({{item.orbitFaceAngle}}deg) translateX({{item.orbitPeekX}}rpx)" data-id="{{item.id}}" bindtap="openCard" bindlongpress="startSort" hover-class="deck-pressed" aria-role="button" aria-disabled="{{busy || suspended || !!favoriteBusyId || !!finishingId}}" aria-label="选择{{item.title}}" aria-pressed="{{item.active}}">
+          <view class="orbit-card-face">
+            <view wx:if="{{item.active}}" class="orbit-card-content">
+              <view class="orbit-card-heading"><template is="deckIcon" data="{{item: item, iconClass: 'deck-emoji', finishingId: finishingId}}"/><view class="deck-title-copy"><text class="orbit-card-title">{{item.title}}</text><text wx:if="{{item.pinned || item.visibility === 'private'}}" class="deck-badge">{{item.pinned ? '固定首位' : '私密'}}</text></view><view wx:if="{{item.active && item.checked_today && item.favorite && !statistics && !sorting}}" class="deck-reminder-icon"><reminder-button wx:if="{{item.active && item.checked_today && item.favorite && !statistics && !sorting}}" project-id="{{item.id}}" title="{{item.title}}" ready="{{item.reminderReady}}" checked="{{item.reminderChecked}}" favorite="{{item.favorite}}" checkin-id="{{item.my_checkin ? item.my_checkin.id : ''}}" reminder-at="{{item.reminderAt}}" reminder-id="{{item.reminderId}}" template-id="{{item.reminderTemplate}}" user-id="{{item.reminderUser}}" reminder-time="{{item.reminderTime}}" disabled="{{busy || loading || suspended || !!favoriteBusyId || !!finishingId}}" bindupdated="reminderUpdated"/></view><button class="deck-favorite" data-id="{{item.id}}" catchtap="toggleFavorite" catchlongpress="noop" disabled="{{!!favoriteBusyId || busy}}" aria-label="移出今天{{item.title}}"><app-loading wx:if="{{favoriteBusyId === item.id}}" size="{{20}}" label=""/><image wx:else src="/assets/icons/favorite-on.png" mode="aspectFit"/></button></view>
+              <text class="orbit-card-status">{{item.checked_today ? (item.my_checkin.skipped ? '今天已跳过，明天继续' : '✓ 今天已经做到了') : '今天，从这一件开始'}}</text>
+              <view class="deck-members orbit-card-members"><view wx:if="{{item.visibleUsers.length}}" class="deck-member-avatars"><view wx:for="{{item.visibleUsers}}" wx:for-item="person" wx:key="id" class="deck-member-avatar"><user-avatar src="{{person.avatar}}" name="{{person.nickname}}" lazy-load="{{true}}"/></view></view><text class="deck-member-names">{{item.whoChecked}}</text></view>
+              <view wx:if="{{item.active && !statistics && !sorting}}" class="deck-reminder-choice">
+                <reminder-button wx:if="{{item.active && !item.checked_today && item.favorite && !statistics && !sorting}}" project-id="{{item.id}}" title="{{item.title}}" ready="{{item.reminderReady}}" checked="{{item.reminderChecked}}" favorite="{{item.favorite}}" checkin-id="{{item.my_checkin ? item.my_checkin.id : ''}}" reminder-at="{{item.reminderAt}}" reminder-id="{{item.reminderId}}" template-id="{{item.reminderTemplate}}" user-id="{{item.reminderUser}}" reminder-time="{{item.reminderTime}}" disabled="{{busy || loading || suspended || !!favoriteBusyId || !!finishingId}}" bindupdated="reminderUpdated"/>
+                <button wx:elif="{{item.checked_today && item.my_checkin && !finishingId}}" class="deck-note-action"
+                  data-id="{{item.id}}" catchtap="editNote" catchlongpress="noop" disabled="{{busy || loading || suspended || !!favoriteBusyId}}">{{item.noteActionLabel}}</button>
+              </view>
+              <view class="orbit-card-actions"><view class="orbit-checkin"><checkin-button project-id="{{item.id}}" label="{{item.actionLabel}}" done="{{item.checked_today}}" busy="{{busy}}" pending="{{busy && busyId === item.id && finishingId !== item.id}}" finishing="{{finishingId === item.id}}" request-reminder="{{item.favorite}}" bindreminderintent="reminderIntent" bindcheckin="checkIn" catchlongpress="noop"/></view><button class="orbit-feed" disabled="{{busy || loading || suspended || !!favoriteBusyId || !!finishingId}}" data-id="{{item.id}}" catchtap="openFeed" catchlongpress="noop">查看随笔 ↗</button></view>
+            </view>
+            <view wx:else class="orbit-card-summary"><image wx:if="{{!item.active && item.favorite && !statistics && !sorting}}" class="deck-reminder-status" src="/assets/reminders/{{item.checked_today ? (item.reminderId && item.reminderChecked ? 'bell-booked' : 'bell-off') : (item.reminderChecked ? 'checked' : 'unchecked')}}.png" mode="aspectFit" aria-label="{{item.checked_today ? (item.reminderId && item.reminderChecked ? '明天已预约提醒' : '明天无提醒') : (item.reminderChecked ? '打卡后预约明天提醒' : '未选择明天提醒')}}"/><template is="deckIcon" data="{{item: item, iconClass: 'orbit-card-emoji', finishingId: finishingId}}"/><text class="orbit-card-title">{{item.title}}</text><text class="orbit-card-status">{{item.checked_today ? (item.my_checkin.skipped ? 'Ⅱ 已跳过' : '✓ 已打卡') : '待打卡'}}</text></view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+  <view wx:elif="{{layout === 'stack'}}" class="deck-stage stack-stage" style="height:{{deckHeight}}rpx" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel">
+    <view wx:for="{{cards}}" wx:key="id" class="deck-card deck-tone-{{index % 3}} {{item.checked_today ? 'is-done' : ''}} {{item.active ? 'is-active' : ''}} {{finishingId === item.id ? 'is-finishing' : ''}}" style="transform:translateY({{item.top}}rpx);z-index:{{index + 1}}" data-id="{{item.id}}" bindtap="openCard" bindlongpress="startSort" hover-class="deck-pressed" aria-role="button" aria-expanded="{{item.active}}" aria-label="{{(item.active ? '当前日常' + item.title : '展开' + item.title) + (item.checked_today ? '，今天已打卡' : '')}}">
+      <view class="deck-card-heading"><template is="deckIcon" data="{{item: item, iconClass: 'deck-emoji', finishingId: finishingId}}"/><view class="deck-title-copy"><text class="deck-title">{{item.title}}</text><text wx:if="{{!item.active && !sorting}}" class="deck-mini-members">{{item.whoChecked}}</text></view><text wx:if="{{!item.active && item.checked_today}}" class="deck-check-status">✓ 已打卡</text><text class="deck-badge">{{item.pinned ? '固定首位' : (item.visibility === 'private' ? '私密' : '')}}</text><view wx:if="{{sorting}}" class="deck-move-controls"><button data-id="{{item.id}}" data-direction="-1" catchtap="move" catchlongpress="noop" disabled="{{!item.canMoveUp || busy || !!favoriteBusyId}}" aria-label="上移{{item.title}}">↑</button><button data-id="{{item.id}}" data-direction="1" catchtap="move" catchlongpress="noop" disabled="{{!item.canMoveDown || busy || !!favoriteBusyId}}" aria-label="下移{{item.title}}">↓</button></view><view wx:if="{{item.active && item.checked_today && item.favorite && !statistics && !sorting}}" class="deck-reminder-icon"><reminder-button wx:if="{{item.active && item.checked_today && item.favorite && !statistics && !sorting}}" project-id="{{item.id}}" title="{{item.title}}" ready="{{item.reminderReady}}" checked="{{item.reminderChecked}}" favorite="{{item.favorite}}" checkin-id="{{item.my_checkin ? item.my_checkin.id : ''}}" reminder-at="{{item.reminderAt}}" reminder-id="{{item.reminderId}}" template-id="{{item.reminderTemplate}}" user-id="{{item.reminderUser}}" reminder-time="{{item.reminderTime}}" disabled="{{busy || loading || suspended || !!favoriteBusyId || !!finishingId}}" bindupdated="reminderUpdated"/></view><image wx:if="{{!item.active && item.favorite && !statistics && !sorting}}" class="deck-reminder-status" src="/assets/reminders/{{item.checked_today ? (item.reminderId && item.reminderChecked ? 'bell-booked' : 'bell-off') : (item.reminderChecked ? 'checked' : 'unchecked')}}.png" mode="aspectFit" aria-label="{{item.checked_today ? (item.reminderId && item.reminderChecked ? '明天已预约提醒' : '明天无提醒') : (item.reminderChecked ? '打卡后预约明天提醒' : '未选择明天提醒')}}"/><button wx:if="{{!sorting}}" class="deck-favorite" data-id="{{item.id}}" catchtap="toggleFavorite" catchlongpress="noop" disabled="{{!!favoriteBusyId || busy}}" aria-label="移出今天{{item.title}}"><app-loading wx:if="{{favoriteBusyId === item.id}}" size="{{20}}" label=""/><image wx:else src="/assets/icons/favorite-on.png" mode="aspectFit"/></button></view>
+      <view wx:if="{{item.active}}" class="deck-card-body">
+        <text class="deck-status">{{item.checked_today ? (item.my_checkin.skipped ? '今天已跳过，明天继续' : '✓ 今天已经做到了') : (item.today_users.length ? '今天 ' + item.today_users.length + ' 人已打卡' : '今天，从这一件开始')}}</text>
+        <view class="deck-members"><view class="deck-member-avatars"><view wx:for="{{item.visibleUsers}}" wx:for-item="person" wx:key="id" class="deck-member-avatar"><user-avatar src="{{person.avatar}}" name="{{person.nickname}}" lazy-load="{{true}}"/></view></view><text class="deck-member-names">{{item.whoChecked}}</text></view>
+        <view wx:if="{{!statistics}}" class="deck-reminder-choice">
+          <reminder-button wx:if="{{!item.checked_today && item.favorite}}" project-id="{{item.id}}" title="{{item.title}}" ready="{{item.reminderReady}}" checked="{{item.reminderChecked}}" favorite="{{item.favorite}}" checkin-id="{{item.my_checkin ? item.my_checkin.id : ''}}" reminder-at="{{item.reminderAt}}" reminder-id="{{item.reminderId}}" template-id="{{item.reminderTemplate}}" user-id="{{item.reminderUser}}" reminder-time="{{item.reminderTime}}" disabled="{{busy || loading || suspended || !!favoriteBusyId || !!finishingId}}" bindupdated="reminderUpdated"/>
+          <button wx:elif="{{item.checked_today && item.my_checkin && !finishingId}}" class="deck-note-action"
+            data-id="{{item.id}}" catchtap="editNote" catchlongpress="noop" disabled="{{busy || loading || suspended || !!favoriteBusyId}}">{{item.noteActionLabel}}</button>
+        </view>
+        <checkin-button project-id="{{item.id}}" label="{{item.actionLabel}}" done="{{item.checked_today}}" busy="{{busy}}" pending="{{busy && busyId === item.id && finishingId !== item.id}}" finishing="{{finishingId === item.id}}" request-reminder="{{item.favorite}}" bindreminderintent="reminderIntent" bindcheckin="checkIn" catchlongpress="noop"/>
+        <button class="deck-feed-action" data-id="{{item.id}}" catchtap="openFeed" catchlongpress="noop">查看今日随笔 ↗</button>
+      </view>
+    </view>
+  </view>
+  <view wx:else class="deck-stage" style="height:{{deckHeight}}rpx" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel">
+    <view wx:for="{{cards}}" wx:key="id" class="deck-drag-plane {{item.active && dragging ? 'is-dragging' : ''}}" style="transform:translate3d({{item.active ? dragX : 0}}px,0,0); z-index:{{sorting ? 1 : item.active ? 3 : item.slot === 'right' ? 2 : 1}}">
+      <view class="deck-card deck-tone-{{item.tone}} slot-{{item.slot}} {{statistics || item.checked_today ? 'is-done' : ''}} {{item.active ? 'is-active' : ''}} {{finishingId === item.id ? 'is-finishing' : ''}}" style="{{sorting ? 'transform:translateY(' + item.top + 'rpx)' : ''}}" data-id="{{item.id}}" bindtap="openCard" bindlongpress="startSort" hover-class="deck-pressed" aria-role="button" aria-expanded="{{item.active}}" aria-hidden="{{!sorting && item.slot === 'hidden'}}" aria-label="{{statistics ? '查看' + item.title + '的打卡日历' : (item.active ? '当前日常' + item.title : '切换到' + item.title) + (item.checked_today ? '，今天已打卡' : '')}}">
+      <view class="deck-inner">
+        <view wx:if="{{!sorting}}" class="deck-watermark" aria-hidden="true"><fluent-emoji project bare value="{{item.emoji}}"/></view>
+        <view wx:if="{{!item.active && !sorting}}" class="side-summary"><template is="deckIcon" data="{{item: item, iconClass: 'side-emoji'}}"/><text class="side-title">{{item.title}}</text><image wx:if="{{!item.active && item.favorite && !statistics && !sorting}}" class="deck-reminder-status" src="/assets/reminders/{{item.checked_today ? (item.reminderId && item.reminderChecked ? 'bell-booked' : 'bell-off') : (item.reminderChecked ? 'checked' : 'unchecked')}}.png" mode="aspectFit" aria-label="{{item.checked_today ? (item.reminderId && item.reminderChecked ? '明天已预约提醒' : '明天无提醒') : (item.reminderChecked ? '打卡后预约明天提醒' : '未选择明天提醒')}}"/><text class="side-status">{{statistics ? item.completed_days + '天完成' : item.checked_today ? '✓' : '○'}}</text></view>
+        <view class="deck-card-heading">
+          <template is="deckIcon" data="{{item: item, iconClass: 'deck-emoji', finishingId: finishingId}}"/>
+          <view class="deck-title-copy"><text class="deck-title">{{item.title}}</text><text wx:if="{{!statistics && (item.pinned || item.visibility === 'private')}}" class="deck-badge">{{item.pinned ? '固定首位' : '私密'}}</text></view>
+          <text wx:if="{{statistics && item.active}}" class="fan-stat-detail" aria-hidden="true">日历 ›</text>
+          <view wx:if="{{sorting}}" class="deck-move-controls"><button data-id="{{item.id}}" data-direction="-1" catchtap="move" catchlongpress="noop" disabled="{{!item.canMoveUp || busy || !!favoriteBusyId}}" aria-label="上移{{item.title}}">↑</button><button data-id="{{item.id}}" data-direction="1" catchtap="move" catchlongpress="noop" disabled="{{!item.canMoveDown || busy || !!favoriteBusyId}}" aria-label="下移{{item.title}}">↓</button></view>
+          <view wx:if="{{item.active && item.checked_today && item.favorite && !statistics && !sorting}}" class="deck-reminder-icon"><reminder-button wx:if="{{item.active && item.checked_today && item.favorite && !statistics && !sorting}}" project-id="{{item.id}}" title="{{item.title}}" ready="{{item.reminderReady}}" checked="{{item.reminderChecked}}" favorite="{{item.favorite}}" checkin-id="{{item.my_checkin ? item.my_checkin.id : ''}}" reminder-at="{{item.reminderAt}}" reminder-id="{{item.reminderId}}" template-id="{{item.reminderTemplate}}" user-id="{{item.reminderUser}}" reminder-time="{{item.reminderTime}}" disabled="{{busy || loading || suspended || !!favoriteBusyId || !!finishingId}}" bindupdated="reminderUpdated"/></view><button wx:if="{{!sorting && !statistics}}" class="deck-favorite" data-id="{{item.id}}" catchtap="toggleFavorite" catchlongpress="noop" disabled="{{!!favoriteBusyId || busy}}" aria-label="移出今天{{item.title}}"><app-loading wx:if="{{favoriteBusyId === item.id}}" size="{{20}}" label=""/><image wx:else src="/assets/icons/favorite-on.png" mode="aspectFit"/></button>
+        </view>
+        <view class="deck-card-body">
+          <view wx:if="{{statistics}}" class="fan-statistics">
+            <view class="fan-stat-row"><text>实际完成</text><view><text class="fan-stat-number">{{item.completed_days}}</text><text>天</text></view></view>
+            <view class="fan-stat-row"><text>当前连续</text><view><text class="fan-stat-number">{{item.current_streak}}</text><text>天</text></view></view>
+            <view class="fan-stat-row"><text>本月完成</text><view><text class="fan-stat-number">{{item.month_completed_days}}</text><text>天</text></view></view>
+            <text class="fan-stat-note">累计跳过 {{item.skipped_days}} 天 · 跳过保留连续天数</text><view class="fan-stat-dates"><text>开始 {{item.firstDateText || '—'}}</text><text>最近 {{item.latestDateText || '—'}}</text></view>
+          </view>
+          <block wx:else>
+          <text class="deck-status">{{item.checked_today ? (item.my_checkin.skipped ? '今天已跳过，明天继续' : '✓ 今天已经做到了') : (item.today_users.length ? '今天 ' + item.today_users.length + ' 人已打卡' : '今天，从这一件开始')}}</text>
+          <view class="deck-members"><view class="deck-member-avatars"><view wx:for="{{item.visibleUsers}}" wx:for-item="person" wx:key="id" class="deck-member-avatar"><user-avatar src="{{person.avatar}}" name="{{person.nickname}}" lazy-load="{{true}}"/></view></view><text class="deck-member-names">{{item.whoChecked}}</text></view>
+          <view wx:if="{{item.active && !statistics && !sorting}}" class="deck-reminder-choice">
+            <reminder-button wx:if="{{item.active && !item.checked_today && item.favorite && !statistics && !sorting}}" project-id="{{item.id}}" title="{{item.title}}" ready="{{item.reminderReady}}" checked="{{item.reminderChecked}}" favorite="{{item.favorite}}" checkin-id="{{item.my_checkin ? item.my_checkin.id : ''}}" reminder-at="{{item.reminderAt}}" reminder-id="{{item.reminderId}}" template-id="{{item.reminderTemplate}}" user-id="{{item.reminderUser}}" reminder-time="{{item.reminderTime}}" disabled="{{busy || loading || suspended || !!favoriteBusyId || !!finishingId}}" bindupdated="reminderUpdated"/>
+            <button wx:elif="{{item.checked_today && item.my_checkin && !finishingId}}" class="deck-note-action"
+              data-id="{{item.id}}" catchtap="editNote" catchlongpress="noop" disabled="{{busy || loading || suspended || !!favoriteBusyId}}">{{item.noteActionLabel}}</button>
+          </view>
+          <checkin-button wx:if="{{item.active && !sorting}}" project-id="{{item.id}}" label="{{item.actionLabel}}" done="{{item.checked_today}}" busy="{{busy}}" pending="{{busy && busyId === item.id && finishingId !== item.id}}" finishing="{{finishingId === item.id}}" request-reminder="{{item.favorite}}" bindreminderintent="reminderIntent" bindcheckin="checkIn" catchlongpress="noop"/>
+          <button wx:if="{{item.active}}" class="deck-feed-action" disabled="{{busy || loading || suspended || !!favoriteBusyId || !!finishingId}}" data-id="{{item.id}}" catchtap="openFeed" catchlongpress="noop">查看今日随笔 ↗</button>
+          </block>
+        </view>
+      </view>
+    </view>
+    </view>
+    <view wx:if="{{!sorting}}" class="deck-lines" aria-hidden="true"><view/><view/></view>
+  </view>
+  <view wx:if="{{!sorting && !statistics && layout === 'orbit' && cards.length}}" class="orbit-picker">
+    <view class="orbit-picker-heading"><text>切换待办</text><text class="orbit-picker-position">{{activeIndex + 1}} / {{cards.length}}</text></view>
+    <scroll-view class="orbit-picker-scroll" scroll-x="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}" scroll-into-view="orbit-project-{{activeId}}" scroll-with-animation="{{false}}">
+      <view class="orbit-picker-list">
+        <button wx:for="{{cards}}" wx:key="id" id="orbit-project-{{item.id}}" class="orbit-project {{item.active ? 'is-current' : ''}} {{item.checked_today ? 'is-complete' : ''}}" data-id="{{item.id}}" bindtap="openCard" disabled="{{busy || loading || suspended || !!favoriteBusyId || !!finishingId}}" aria-label="{{'选择' + item.title + (item.checked_today ? '，已完成' : '，待打卡')}}" aria-pressed="{{item.active}}">
+          <view class="orbit-project-emoji" aria-hidden="true"><fluent-emoji project color="{{item.color}}" value="{{item.emoji}}"/></view>
+          <view class="orbit-project-copy"><text class="orbit-project-title">{{item.title}}</text><text class="orbit-project-caption">{{item.checked_today ? '已完成' : '待打卡'}}</text></view>
+          <view class="orbit-project-status" aria-hidden="true">{{item.checked_today ? '✓' : item.active ? '●' : '○'}}</view>
+        </button>
+      </view>
+    </scroll-view>
+  </view>
+  <view wx:if="{{!sorting && cards.length > 1 && (statistics || layout === 'fan')}}" class="deck-navigation">
+    <button class="deck-nav" data-delta="-1" bindtap="navigate" disabled="{{busy || loading || suspended || !!favoriteBusyId}}" aria-label="{{statistics ? '上一个习惯统计' : '上一张收藏卡片'}}">‹</button>
+    <view class="deck-position"><text>{{activeIndex + 1}} / {{cards.length}}</text><text>{{statistics ? '左右滑动切换统计' : rotationPaused ? '手动切换' : '自动轮转 · 轻触暂停'}}</text></view>
+    <button class="deck-nav" data-delta="1" bindtap="navigate" disabled="{{busy || loading || suspended || !!favoriteBusyId}}" aria-label="{{statistics ? '下一个习惯统计' : '下一张收藏卡片'}}">›</button>
+  </view>
+  </block>
+</view>

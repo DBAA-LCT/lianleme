@@ -1,0 +1,19 @@
+<!-- 作者：DBAA-LCT｜关于页面模板 -->
+<view class="page about-page">
+  <view class="about-brand"><image class="about-mark" src="/assets/brand/app-icon-144.png" mode="aspectFill" aria-label="你练了么图标"/><text>你练了么</text></view>
+  <view class="about-card">
+    <view class="about-row"><text>当前版本号</text><text class="about-value">{{version}}</text></view>
+    <navigator class="about-row" url="/pages-account/getting-started/index" hover-class="none">
+      <view>
+        <text>使用手册</text>
+        <text class="about-guide-caption">{{guideVersion}} Beta · 功能指引与互动演示</text>
+      </view>
+      <view class="about-arrow" aria-hidden="true"/>
+    </navigator>
+    <button class="about-row" bindtap="openReleaseNotes">
+      <view><text>版本更新日志</text><feature-dot target="releaseNotes"/></view>
+      <view class="about-arrow"/>
+    </button>
+    <button class="about-row" bindtap="openPrivacy"><text>微信隐私保护指引</text><view class="about-arrow"/></button>
+  </view>
+</view>

@@ -1,0 +1,129 @@
+/* 作者：DBAA-LCT｜底部导航样式 */
+/*
+From Uiverse.io by JkHuger - https://uiverse.io/JkHuger/curvy-liger-67
+MIT License, Copyright (c) JkHuger (JkHuger)
+*/
+/* finesse · component: capsule-navigation · register=product */
+.tabbar { --dock-inset:28rpx; position:fixed; left:var(--dock-inset); right:var(--dock-inset); bottom:calc(24rpx + env(safe-area-inset-bottom)); z-index:90; display:flex; align-items:center; gap:14rpx; height:112rpx; }
+.tabbar.tabbar-preview { position:relative; right:auto; bottom:auto; left:auto; z-index:auto; height:auto; align-items:flex-end; margin:0 var(--dock-inset); }
+.dock-dismiss { position:fixed; top:0; right:0; bottom:0; left:0; z-index:89; visibility:hidden; pointer-events:none; }
+.dock-dismiss-open { visibility:visible; pointer-events:auto; }
+.dock-track { position:relative; flex:1; min-width:0; height:100%; }
+.dock-surface { box-sizing:border-box; background:#24231F; box-shadow:0 10rpx 35rpx rgba(46,39,30,.12); }
+.dock-shell { --dock-menu-height:153rpx; position:absolute; right:0; bottom:0; left:0; height:112rpx; border-radius:56rpx 60rpx 56rpx 52rpx; overflow:visible; transition:height .24s cubic-bezier(.2,.75,.3,1), border-radius .24s ease; }
+.dock-button.dock-top-handle { position:absolute; z-index:3; left:50%; top:-58rpx; transform:translateX(-50%); display:flex; align-items:center; justify-content:center; width:120rpx; height:88rpx; background:transparent; opacity:0; visibility:hidden; pointer-events:none; transition:opacity .18s ease, visibility 0s .18s; }
+.dock-button.dock-top-handle-visible { opacity:1; visibility:visible; pointer-events:auto; transition-delay:0s; }
+.dock-top-arrows { display:flex; flex-direction:column; gap:8rpx; padding-bottom:12rpx; transition:transform .2s; }
+.dock-top-chevron { position:relative; width:40rpx; height:12rpx; }
+.dock-top-chevron::before,.dock-top-chevron::after { position:absolute; top:0; width:23rpx; height:4rpx; border-radius:4rpx; background:#716D66; content:''; }
+.dock-top-chevron::before { left:0; transform-origin:right center; transform:rotate(-25deg); }
+.dock-top-chevron::after { right:0; transform-origin:left center; transform:rotate(25deg); }
+.dock-top-handle-open .dock-top-arrows { transform:rotate(180deg); }
+.dock-shell-two-rows { --dock-menu-height:286rpx; }
+.dock-shell-open { height:var(--dock-menu-height); border-radius:40rpx; }
+.dock-tabs { position:absolute; right:0; bottom:0; left:0; box-sizing:border-box; display:flex; height:112rpx; align-items:center; padding:10rpx; transition:opacity .12s ease, visibility 0s; }
+.dock-tabs-inactive { opacity:0; visibility:hidden; pointer-events:none; transition-delay:0s,.12s; }
+.dock-button { margin:0; padding:0; min-width:0; color:#F1EFEB; }
+.dock-button::after { border:0; }
+.dock-button:active { opacity:1; }
+.dock-button:focus-visible { outline:3px solid #555d7d; outline-offset:-6px; }
+.dock-button.tab-item { position:relative; flex:1; width:auto; height:92rpx; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:4rpx; background:transparent; border-radius:48rpx; font-size:23rpx; line-height:1.2; white-space:nowrap; }
+.dock-button.tab-item.active { color:#24231F; font-weight:600; }
+.tab-icon,.dock-menu-icon { flex:none; filter:brightness(0) invert(.91); }
+.tab-icon { width:42rpx; height:42rpx; }
+.tab-item.active .tab-icon,.dock-menu-item.active .dock-menu-icon { filter:brightness(0); }
+.tab-label { position:relative; }
+.tab-highlight { position:absolute; width:calc(var(--dock-highlight-share) - var(--dock-highlight-inset)); left:10rpx; top:10rpx; bottom:10rpx; box-sizing:border-box; pointer-events:none; border-radius:48rpx; background:#FFFFFF; transition:transform .16s cubic-bezier(.22,1,.36,1); }
+.dock-no-transition .tab-highlight { transition:none; }
+.tab-highlight.is-arriving { animation:dock-slide .18s cubic-bezier(.2,.75,.3,1) both; }
+@keyframes dock-slide {
+  0% { transform:translateX(var(--dock-from)); }
+  52% { transform:translateX(calc(var(--dock-from) * .24 + var(--dock-to) * .76)) scale(1.035,.975); }
+  100% { transform:translateX(var(--dock-to)); }
+}
+.dock-button.dock-toggle { position:relative; flex:none; display:flex; justify-content:center; align-items:center; width:88rpx; height:88rpx; border-radius:50%; transition:background-color .22s ease,color .22s ease; }
+.dock-tap-collapsed::before { content:''; position:absolute; right:0; bottom:0; left:0; height:112rpx; border-radius:56rpx; background:#24231F; box-shadow:0 10rpx 35rpx rgba(46,39,30,.12); pointer-events:none; }
+.dock-tap-collapsed .dock-shell,.tabbar-preview.dock-tap-collapsed .dock-tabs { box-shadow:none; }
+.dock-tap-collapsed .dock-button.dock-toggle { width:88rpx; flex-direction:column; gap:4rpx; background:transparent; box-shadow:none; }
+.dock-equal-tabs { gap:0; padding:0 10rpx; }
+.dock-equal-tabs .dock-track { flex:var(--dock-tab-count) 1 0%; }
+.dock-equal-tabs .dock-tabs { padding-left:0; padding-right:0; }
+.dock-equal-tabs .tab-highlight { left:0; width:var(--dock-highlight-share); }
+.dock-equal-tabs .dock-button.dock-toggle { flex:1 1 0%; width:auto; height:92rpx; border-radius:46rpx; }
+.dock-toggle-label { font-size:23rpx; line-height:1.2; white-space:nowrap; }
+.dock-button.dock-toggle.dock-menu-current { background:#5C5955; }
+.dock-tap-collapsed .dock-button.dock-toggle.dock-menu-current {
+  width:164rpx;
+  height:92rpx;
+  margin-right:8rpx;
+  border-radius:46rpx;
+  background:#5C5955;
+}
+.dock-tap-collapsed .dock-button.dock-toggle.dock-menu-current.dock-toggle-pressed { background:#6A6661; }
+.dock-tap-collapsed .dock-menu-current .dock-current-icon { top:9rpx; left:47rpx; }
+.dock-tap-collapsed .dock-menu-current .dock-toggle-label { position:absolute; top:55rpx; left:0; width:136rpx; text-align:center; font-weight:500; }
+.dock-tap-collapsed .dock-menu-current .dock-menu-glyph { position:absolute; right:9rpx; width:24rpx; color:#D4D0CB; }
+.dock-tap-collapsed .dock-menu-current .dock-menu-glyph-line { width:18rpx; height:2rpx; }
+.dock-icon-landing { position:absolute; top:calc(50% - 16rpx); right:104rpx; width:0; height:0; pointer-events:none; }
+.dock-tap-collapsed .dock-icon-landing { right:96rpx; }
+.tabbar-preview .dock-icon-landing { top:50%; right:50%; }
+.dock-button.dock-toggle.dock-toggle-pressed:not(.dock-menu-current) { background:#3B3933; }
+@media (hover:hover) {
+  .dock-button.dock-toggle:not(.dock-menu-current):hover { background:#3B3933; }
+}
+.dock-current-icon { position:absolute; width:42rpx; height:42rpx; filter:brightness(0) invert(.94); }
+.dock-current-icon-awaiting { opacity:0; }
+.dock-flying-icon { position:fixed; z-index:100; display:flex; align-items:center; justify-content:center; pointer-events:none; filter:brightness(0) invert(.91); animation:dock-icon-flight .36s cubic-bezier(.22,.75,.3,1) both; }
+@keyframes dock-icon-flight {
+  0% { transform:translate(0,0) scale(1); filter:brightness(0) invert(.91); }
+  100% { transform:translate(var(--icon-flight-x),var(--icon-flight-y)) scale(.91); }
+}
+@keyframes dock-icon-enter {
+  from { opacity:0; transform:scale(.72); }
+  to { opacity:1; transform:scale(1); }
+}
+.dock-menu-current .dock-top-arrows { background:#FFFFFF; border-radius:18rpx; padding:10rpx 12rpx; }
+.dock-menu-current .dock-top-chevron::before,.dock-menu-current .dock-top-chevron::after { background:#24231F; }
+.dock-menu-glyph { position:relative; width:34rpx; height:30rpx; transition:opacity .18s ease,transform .24s ease; }
+.dock-tap-collapsed .dock-menu-glyph { height:42rpx; }
+.dock-menu-glyph-hidden { opacity:0; transform:scale(.72); pointer-events:none; }
+.dock-menu-glyph-visible { opacity:1; transform:scale(1); animation:dock-icon-enter .24s ease both; }
+.dock-menu-glyph-line { position:absolute; top:50%; left:50%; width:30rpx; height:3rpx; border-radius:2rpx; background:currentColor; transition:transform .24s ease,opacity .16s ease; }
+.dock-menu-glyph-top { transform:translate(-50%,-50%) translate(0,-9rpx) rotate(0deg); }
+.dock-menu-glyph-middle { transform:translate(-50%,-50%) translate(0,0) rotate(0deg); }
+.dock-menu-glyph-bottom { transform:translate(-50%,-50%) translate(0,9rpx) rotate(0deg); }
+.dock-menu-glyph-open .dock-menu-glyph-top { transform:translate(-50%,-50%) rotate(45deg); }
+.dock-menu-glyph-open .dock-menu-glyph-middle { opacity:0; transform:translate(-50%,-50%) scaleX(.4); }
+.dock-menu-glyph-open .dock-menu-glyph-bottom { transform:translate(-50%,-50%) rotate(-45deg); }
+.dock-menu { position:absolute; right:0; bottom:0; left:0; box-sizing:border-box; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:121rpx; gap:12rpx; height:var(--dock-menu-height); padding:16rpx; opacity:0; visibility:hidden; pointer-events:none; transform:translateY(12rpx); transition:opacity .18s ease, transform .24s cubic-bezier(.2,.75,.3,1), visibility 0s .24s; }
+.dock-menu-open { opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0); transition-delay:0s; }
+.dock-button.dock-menu-item { display:flex; width:100%; height:100%; flex-direction:column; justify-content:center; align-items:center; gap:12rpx; background:#3B3933; border-radius:37rpx; color:#F1EFEB; opacity:1; font-size:23rpx; font-weight:500; line-height:1.15; white-space:nowrap; }
+.dock-button.dock-menu-item.active { background:#FFFFFF; color:#24231F; }
+.dock-menu-icon { display:block; width:46rpx; height:46rpx; }
+.dock-button.dock-menu-pressed { background:#555149; }
+.tabbar-preview .dock-track { height:auto; }
+.tabbar-preview .dock-shell { position:relative; display:flex; flex-direction:column-reverse; height:auto; overflow:visible; background:transparent; box-shadow:none; }
+.tabbar-preview .dock-tabs,.tabbar-preview .dock-menu { position:relative; background:#24231F; box-shadow:0 10rpx 35rpx rgba(46,39,30,.12); }
+.tabbar-preview .dock-tabs { border-radius:56rpx 60rpx 56rpx 52rpx; }
+.tabbar-preview .dock-menu { border-radius:40rpx; height:0; padding:0 16rpx; margin-bottom:0; overflow:hidden; transition:height .24s ease, padding .24s ease, margin-bottom .24s ease, opacity .18s ease, visibility 0s .24s; }
+.tabbar-preview .dock-menu-open { height:var(--dock-menu-height); padding:16rpx; margin-bottom:12rpx; transition-delay:0s; }
+.tabbar-preview .dock-toggle { margin-bottom:12rpx; }
+.tabbar-preview.dock-tap-collapsed .dock-menu-current,.tabbar-preview.dock-equal-tabs .dock-toggle { margin-bottom:10rpx; }
+.dock-reduced .tab-highlight,.dock-reduced .dock-shell,.dock-reduced .dock-tabs,.dock-reduced .dock-menu,.dock-reduced .dock-menu-glyph-line { animation:none; transition:none; }
+.dock-reduced .dock-current-icon,.dock-reduced .dock-menu-glyph,.dock-reduced .dock-toggle { animation:none; transition:none; }
+.dock-reduced .dock-flying-icon { display:none; }
+@media (prefers-reduced-motion:reduce) {
+  .dock-flying-icon { display:none!important; }
+  .dock-current-icon,.dock-menu-glyph,.dock-toggle { animation:none!important; transition:none!important; }
+  .tab-highlight,.dock-shell,.dock-tabs,.dock-menu,.dock-menu-glyph-line { animation:none!important; transition:none!important; }
+}
+
+.tabbar.christmas-dock { --dock-bg:#8b2c3e; --dock-highlight:#f7dfab; --dock-active-ink:#532b32; --dock-menu-bg:#a14651; }
+.christmas-dock .dock-surface,.christmas-dock.dock-tap-collapsed::before { border:1rpx solid #b85964; }
+.christmas-dock .dock-button.dock-toggle.dock-menu-current { background:#a14651; }
+.christmas-dock .dock-surface,.christmas-dock.dock-tap-collapsed::before { background:var(--dock-bg); }
+.christmas-dock .tab-highlight { background:var(--dock-highlight); }
+.christmas-dock .dock-button.tab-item.active { color:var(--dock-active-ink); }
+.christmas-dock .dock-menu-item { background:var(--dock-menu-bg); }
+.christmas-dock .dock-menu-item.active { background:var(--dock-highlight); color:var(--dock-active-ink); }
+.tabbar-preview.christmas-dock .dock-tabs,.tabbar-preview.christmas-dock .dock-menu { background:var(--dock-bg); }

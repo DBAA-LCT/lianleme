@@ -1,0 +1,14 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "今日",
+  "pageOrientation": "portrait",
+  "disableScroll": true,
+  "usingComponents": {
+    "checkin-note-sheet": "/components/checkin-note-sheet/index",
+    "stack-deck": "/components/stack-deck/index",
+    "moment-post": "/components/moment-post/index",
+    "morph-icon": "/components/morph-icon/index",
+    "time-scrubber": "/components/time-scrubber/index",
+    "topic-stack": "/components/topic-stack/index"
+  }
+}

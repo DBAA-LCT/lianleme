@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" width="720" height="380" style="color:#141414;background:#FFFFFF" role="img" aria-label="砀山酥梨成精的手绘涂鸦图标，周围散落一组黑白涂鸦符号">
+  <title>Susu｜手绘涂鸦主形象</title>
+  <rect width="720" height="380" fill="#FFFFFF"/>
+
+  <defs>
+    <!-- 梨身基础：无五官，供所有状态复用 -->
+    <symbol id="pear-core" viewBox="0 0 120 145">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M60 33 C45 33 35 47 32 65 C30 80 29 95 36 105" stroke-width="4.2"/>
+        <path d="M36 105 C45 115 75 116 85 105" stroke-width="6.6"/>
+        <path d="M85 105 C91 95 91 80 88 65 C85 47 75 33 61 33" stroke-width="4.6"/>
+        <path d="M65 23 C71 15 80 13 85 16 C83 23 75 27 67 26" stroke-width="3.4"/>
+        <path d="M68 24 C74 21 79 19 83 17" stroke-width="2.2"/>
+        <path d="M32 76 C23 78 18 84 16 91" stroke-width="4.2"/>
+        <path d="M88 76 C97 78 102 84 104 90" stroke-width="4.2"/>
+        <path d="M47 113 C46 120 45 124 44 128" stroke-width="4.2"/>
+        <path d="M40 129 L49 129" stroke-width="3.6"/>
+        <path d="M73 113 C74 120 75 124 76 128" stroke-width="4.2"/>
+        <path d="M71 129 L80 129" stroke-width="3.6"/>
+      </g>
+      <g fill="currentColor" stroke="none">
+        <path d="M57 33 C59 26 61 21 65 14 C66 20 64 27 61 34 Z"/>
+        <circle cx="44" cy="54" r="2.0"/><circle cx="57" cy="49" r="1.5"/><circle cx="75" cy="53" r="1.7"/>
+        <circle cx="39" cy="96" r="1.7"/><circle cx="49" cy="103" r="1.9"/><circle cx="63" cy="105" r="1.6"/>
+        <circle cx="76" cy="100" r="2.0"/><circle cx="84" cy="95" r="1.6"/>
+        <circle cx="15" cy="92" r="3.6"/><circle cx="105" cy="91" r="3.6"/>
+      </g>
+    </symbol>
+
+    <!-- 标准脸：默认态 -->
+    <symbol id="pear-full" viewBox="0 0 120 145">
+      <use href="#pear-core" width="120" height="145"/>
+      <g fill="currentColor" stroke="none">
+        <circle cx="49" cy="73" r="3.3"/><circle cx="71" cy="72" r="3.1"/>
+      </g>
+      <path d="M55 85 Q60 89 65 85" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+
+  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 左上 四角星 -->
+    <path d="M74 48 C76 58 79 61 89 63 C79 65 76 68 74 78 C72 68 69 65 59 63 C69 61 72 58 74 48 Z" fill="currentColor" stroke="none"/>
+    <!-- 彩虹 三线 -->
+    <path d="M148 80 C148 62 166 48 184 48 C202 48 220 62 220 80" stroke-width="5"/>
+    <path d="M158 80 C158 68 170 58 184 58 C198 58 210 68 210 80" stroke-width="4"/>
+    <path d="M168 80 C168 74 175 68 184 68 C193 68 200 74 200 80" stroke-width="3.2"/>
+    <!-- 对勾 -->
+    <path d="M32 148 L44 161 L70 126" stroke-width="6"/>
+    <!-- 问号 -->
+    <path d="M132 136 C132 126 141 122 148 125 C155 128 153 137 147 140 L147 147" stroke-width="4.6"/>
+    <circle cx="147" cy="158" r="2.8" fill="currentColor" stroke="none"/>
+    <!-- 纸飞机 -->
+    <path d="M50 250 L94 232 L80 274 L68 258 L58 264 Z" stroke-width="4.2"/>
+    <path d="M68 258 L94 232" stroke-width="3.2"/>
+    <!-- 速度线 -->
+    <path d="M140 232 L176 224" stroke-width="5"/>
+    <path d="M136 246 L168 239" stroke-width="4.2"/>
+    <path d="M142 260 L164 254" stroke-width="3.4"/>
+    <!-- 叶片 -->
+    <path d="M88 322 C98 306 114 302 122 306 C118 320 104 330 90 330" stroke-width="4.4"/>
+    <path d="M91 328 C100 320 110 313 119 308" stroke-width="3"/>
+    <!-- 闪电 -->
+    <path d="M556 42 L538 76 L554 76 L542 106 L574 66 L556 66 Z" stroke-width="4.4"/>
+    <!-- 无限符号 -->
+    <path d="M616 74 C606 60 592 62 592 72 C592 82 608 88 620 74 C632 60 646 62 646 72 C646 82 632 88 616 74 Z" stroke-width="4.2"/>
+    <!-- 循环箭头 -->
+    <path d="M536 158 A22 22 0 1 1 566 186" stroke-width="4.6"/>
+    <path d="M566 186 L574 178 M566 186 L558 190" stroke-width="4.6"/>
+    <!-- 皇冠 -->
+    <path d="M620 176 L628 156 L638 168 L648 150 L658 168 L668 156 L674 176 Z" stroke-width="4.2"/>
+    <path d="M620 184 L674 184" stroke-width="3.4"/>
+    <!-- 波浪 -->
+    <path d="M604 268 C614 256 620 280 630 268 C640 256 646 280 656 268 C662 261 668 266 672 268" stroke-width="4.6"/>
+    <!-- 音符 -->
+    <path d="M556 296 L556 326 M556 296 L580 290 L580 318" stroke-width="4.4"/>
+    <ellipse cx="549" cy="328" rx="8" ry="6" fill="currentColor" stroke="none"/>
+    <ellipse cx="573" cy="320" rx="8" ry="6" fill="currentColor" stroke="none"/>
+    <!-- 太阳光芒 -->
+    <path d="M196 176 L196 162 M196 202 L196 216 M176 189 L162 189 M216 189 L230 189 M182 175 L172 165 M210 203 L220 213 M210 175 L220 165 M182 203 L172 213" stroke-width="3.6"/>
+    <circle cx="196" cy="189" r="9" stroke-width="4"/>
+  </g>
+
+  <!-- 点阵装饰 -->
+  <g fill="currentColor" stroke="none">
+    <circle cx="522" cy="232" r="3.2"/><circle cx="536" cy="224" r="2.4"/><circle cx="548" cy="236" r="3"/><circle cx="560" cy="226" r="2.2"/><circle cx="572" cy="234" r="2.8"/>
+    <circle cx="628" cy="326" r="2.6"/><circle cx="640" cy="318" r="3.2"/><circle cx="652" cy="330" r="2.2"/><circle cx="664" cy="320" r="2.8"/>
+    <circle cx="292" cy="338" r="2.6"/><circle cx="306" cy="330" r="3.2"/><circle cx="320" cy="340" r="2.2"/><circle cx="334" cy="332" r="2.8"/><circle cx="348" cy="340" r="2.4"/><circle cx="362" cy="330" r="3"/><circle cx="376" cy="338" r="2.2"/><circle cx="390" cy="330" r="2.6"/><circle cx="404" cy="340" r="3"/>
+    <circle cx="248" cy="46" r="2.6"/><circle cx="258" cy="38" r="2"/><circle cx="238" cy="34" r="2.2"/>
+    <circle cx="470" cy="48" r="2.6"/><circle cx="482" cy="40" r="2"/><circle cx="460" cy="36" r="2.2"/>
+  </g>
+
+  <!-- 主角 -->
+  <use href="#pear-full" x="264" y="66" width="196" height="237"/>
+</svg>

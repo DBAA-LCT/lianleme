@@ -1,0 +1,5 @@
+/* 作者：DBAA-LCT｜电脑端登录确认样式 */
+.login { padding: 20vh 60rpx 0; text-align: center; color: #183b55; }
+.title { font-size: 44rpx; font-weight: 600; }
+.message { margin: 36rpx auto 80rpx; line-height: 1.8; font-size: 30rpx; }
+.login button { margin: 24rpx auto; border-radius: 60rpx; }

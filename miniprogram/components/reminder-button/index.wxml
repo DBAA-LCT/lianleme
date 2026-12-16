@@ -1,0 +1,22 @@
+<!-- 作者：DBAA-LCT｜提醒按钮模板 -->
+<view class="reminder-control {{guideTarget ? 'reminder-guide-' + guideTarget : ''}} {{checkinId ? 'is-postcheck' : 'is-precheck'}} {{editTime && !checkinId && !saving && !error ? 'is-inline-time' : ''}}" mark:localgesture="{{true}}" catchtap="noop" catchlongpress="noop">
+  <button wx:if="{{manage}}" class="reminder-checkbox reminder-manage {{timeExpanded ? 'is-expanded' : ''}}" disabled="{{disabled || saving || confirming}}"
+    catchtap="openTime" hover-class="reminder-pressed" aria-expanded="{{timeExpanded}}"
+    aria-label="管理{{title}}的打卡提醒{{checked && reminderId && reminderAt ? '，明天 ' + reminderAt : ''}}">
+    <image class="reminder-bell" src="/assets/reminders/{{checked && reminderId ? 'bell-booked-original' : 'bell-original'}}.png" mode="aspectFit" aria-hidden="true"/>
+  </button>
+  <button wx:else class="reminder-checkbox {{checked ? 'is-checked' : ''}} {{reminderId && checked ? 'is-booked' : ''}} {{error ? 'is-error' : ''}}" disabled="{{disabled || saving || confirming}}" catchtap="toggle" hover-class="reminder-pressed" aria-role="checkbox" aria-checked="{{checked}}" aria-label="{{title}}，{{reminderTime || ''}}提醒打卡，{{checked ? '已开启' : '未开启'}}">
+    <block wx:if="{{!checkinId}}">
+      <view class="checkmark" aria-hidden="true"/>
+      <text wx:if="{{!editTime || saving || error}}" class="reminder-label">{{saving ? '正在保存…' : error ? '点此重试提醒' : guide ? '体验打卡提醒' : (reminderTime || '') + '提醒打卡'}}</text>
+    </block>
+    <image wx:else class="reminder-bell {{ringing ? bellMotion === 'off' ? 'is-turning-off' : 'is-ringing' : ''}}" src="/assets/reminders/bell-{{checked ? reminderId ? 'booked' : 'waiting' : 'off'}}.png" mode="aspectFit" aria-hidden="true"/>
+  </button>
+  <view wx:if="{{editTime && !checkinId && !saving && !error}}" class="reminder-sentence" catchtap="toggle">
+    <button class="reminder-time-button {{timeExpanded ? 'is-expanded' : ''}}" catchtap="openTime" disabled="{{disabled}}" aria-expanded="{{timeExpanded}}"
+      aria-label="提醒时间，{{reminderTime || '未设置'}}">{{reminderTime || '选时间'}}</button>
+    <text>提醒打卡</text>
+  </view>
+  <text wx:if="{{manage && checked && reminderId && reminderAt}}" class="reminder-caption reminder-booked-time" aria-hidden="true">明天 {{reminderAt}}</text>
+  <text wx:if="{{!manage && checkinId && (saving || accepted || error || checked)}}" class="reminder-caption">{{guide ? '演示提醒' : saving ? '保存中' : accepted || error ? '点击重试' : reminderId && reminderAt ? '明天 ' + reminderAt : '预约中'}}</text>
+</view>

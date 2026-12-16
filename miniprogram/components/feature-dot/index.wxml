@@ -1,0 +1,2 @@
+<!-- 作者：DBAA-LCT｜新功能标记模板 -->
+<text wx:if="{{visible}}" class="feature-dot {{floating ? 'feature-dot-floating' : ''}}" aria-role="img" aria-label="有版本更新"/>

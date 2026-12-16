@@ -1,0 +1,22 @@
+<!-- 作者：DBAA-LCT｜表情选择器模板 -->
+<view class="picker">
+  <view class="search-bar">
+    <input class="search-input" type="text" placeholder="搜索表情" placeholder-class="search-placeholder"
+      aria-label="搜索表情" value="{{search}}" bindinput="searchInput" bindkeyboardheightchange="keyboardChange" confirm-type="search" adjust-position="{{adjustPosition}}"/>
+  </view>
+  <scroll-view class="gallery" style="{{height ? 'height:' + height + 'px' : ''}}" enhanced scroll-y
+    bounces="{{false}}" show-scrollbar="{{false}}" scroll-top="{{scrollTop}}"
+    bindscroll="onScroll">
+    <view wx:for="{{rows}}" wx:key="id" wx:for-item="row" wx:for-index="rowIndex" class="fold-slot">
+      <view class="fold-row" style="{{foldStyles[rowIndex] || ''}}">
+        <text wx:if="{{row.title}}" class="gallery-title">{{row.title}}</text>
+        <view wx:else class="grid">
+          <button wx:for="{{row.items}}" wx:key="col" class="emoji {{selected === item.value ? 'selected' : ''}}"
+            hover-class="emoji-pressed" data-value="{{item.value}}" bindtap="pick" disabled="{{disabled}}"
+            aria-label="{{item.label}} {{item.value}}" aria-pressed="{{selected === item.value}}"><text>{{item.value}}</text></button>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{!rows.length}}" class="empty">没有找到表情</view>
+  </scroll-view>
+</view>

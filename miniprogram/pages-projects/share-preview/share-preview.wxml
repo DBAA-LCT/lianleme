@@ -1,0 +1,33 @@
+<!-- 作者：DBAA-LCT｜分享预览模板 -->
+<view class="share-page">
+  <view class="share-heading"><text class="share-title">{{record.kind === 'topic' ? '分享话题随笔' : '分享打卡'}}</text><text wx:if="{{coverPath}}" class="share-preview-hint">点卡片看大图</text></view>
+  <view wx:if="{{loading}}" class="share-state"><app-loading size="{{40}}" label=""/><text>正在整理你的打卡…</text></view>
+  <view wx:elif="{{error}}" class="share-state"><text>{{error}}</text><button class="secondary-btn" bindtap="load">重新加载</button></view>
+  <block wx:elif="{{record}}">
+    <view class="poster-stage">
+      <image wx:if="{{coverPath}}" class="poster-image" src="{{coverPath}}" mode="widthFix" bindtap="previewImage" aria-label="查看大图"/>
+      <view wx:else class="poster-placeholder"><app-loading wx:if="{{rendering}}" size="{{36}}" label=""/><text>{{renderError || '正在生成卡片…'}}</text><button wx:if="{{renderError}}" class="poster-retry" bindtap="render">重新生成</button></view>
+    </view>
+    <view class="share-options">
+      <text class="options-title">卡片内容</text>
+      <view class="options-card">
+      <button class="option-row" data-key="include_note" bindtap="toggleOption" disabled="{{!record.content || rendering || preparing || saving}}" aria-role="checkbox" aria-checked="{{options.include_note}}"><view><text>今天的随笔</text><text class="option-hint">{{record.note_private ? '私密随笔不会被分享' : record.content ? '保留此刻的感受' : '这次只记录了完成'}}</text></view><view class="option-check {{options.include_note ? 'selected' : ''}}">{{options.include_note ? '✓' : ''}}</view></button>
+      <button wx:if="{{record.topic}}" class="option-row" data-key="include_topic" bindtap="toggleOption"
+        disabled="{{rendering || preparing || saving}}" aria-role="checkbox" aria-checked="{{options.include_topic}}">
+        <view><text>显示今日话题</text><text class="option-hint"># {{record.topic}}</text></view>
+        <view class="option-check {{options.include_topic ? 'selected' : ''}}">{{options.include_topic ? '✓' : ''}}</view>
+      </button>
+      <button class="option-row" data-key="include_photo" bindtap="toggleOption" disabled="{{!record.image_url || rendering || preparing || saving}}" aria-role="checkbox" aria-checked="{{options.include_photo}}"><view><text>打卡照片</text><text class="option-hint">{{record.image_url ? '展示第一张照片' : '这次没有可分享的照片'}}</text></view><view class="option-check {{options.include_photo ? 'selected' : ''}}">{{options.include_photo ? '✓' : ''}}</view></button>
+      <button class="option-row" data-key="show_streak" bindtap="toggleOption" disabled="{{rendering || preparing || saving}}" aria-role="checkbox" aria-checked="{{options.show_streak}}"><view><text>坚持天数</text><text class="option-hint">截至这次打卡的连续天数</text></view><view class="option-check {{options.show_streak ? 'selected' : ''}}">{{options.show_streak ? '✓' : ''}}</view></button>
+      </view>
+    </view>
+    <text wx:if="{{shareError}}" class="share-error">{{shareError}}</text>
+    <view class="share-actions">
+      <button wx:if="{{shareId && !rendering && !preparing && !renderError}}" class="primary-btn" open-type="share">发给好友</button>
+      <button wx:else class="primary-btn async-button" bindtap="prepareShare" disabled="{{loading || rendering || preparing || saving || !!renderError}}"><app-loading wx:if="{{preparing}}" size="{{24}}" label=""/><text>{{preparing ? '正在准备分享…' : '准备分享'}}</text></button>
+      <button class="save-button async-button" bindtap="saveCard" disabled="{{!coverPath || rendering || saving || preparing || !!renderError}}"><app-loading wx:if="{{saving}}" size="{{24}}" label=""/><text>{{saving ? '正在保存…' : '保存图片'}}</text></button>
+    </view>
+    <text class="share-footnote">{{record.joins_project ? '好友登录后会加入待办，并打开待办的今日随笔。' : '好友打开链接后可查看待办的今日随笔。'}}</text>
+  </block>
+  <canvas class="render-canvas" type="2d" id="shareCanvas"/>
+</view>

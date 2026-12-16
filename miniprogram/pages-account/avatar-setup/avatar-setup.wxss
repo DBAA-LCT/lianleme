@@ -1,0 +1,32 @@
+/* 作者：DBAA-LCT｜头像设置样式 */
+.avatar-setup {
+  min-height: 100vh;
+  padding: 64rpx 36rpx calc(40rpx + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+.avatar-setup .page-kicker { color: var(--ink); }
+.setup-card {
+  margin: 40rpx 0 48rpx;
+  padding: 48rpx 32rpx 32rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32rpx;
+}
+.setup-avatar {
+  width: 160rpx;
+  height: 160rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--surface);
+}
+.choose-avatar { background: var(--surface); color: var(--ink); }
+.setup-state { margin-top: 48rpx; color: var(--muted); text-align: center; }
+.setup-state button { margin-top: 24rpx; }
+.setup-actions { margin-top: auto; }
+.setup-actions .primary-btn[disabled] { background: var(--surface); color: var(--muted); opacity: 1; }
+.setup-hint { display: block; text-align: center; margin-top: 20rpx; color: var(--muted); font-size: 24rpx; }

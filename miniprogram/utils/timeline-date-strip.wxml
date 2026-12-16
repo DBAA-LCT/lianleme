@@ -1,0 +1,8 @@
+<!-- 作者：DBAA-LCT｜timeline-date-strip模板 -->
+<template name="timelineDateStrip">
+  <view class="calendar-date-strip" aria-label="选择本周日期">
+    <button wx:for="{{dateStrip}}" wx:key="key" class="calendar-strip-day {{item.selected ? 'is-selected' : ''}} {{item.isToday ? 'is-today' : ''}}" data-date="{{item.key}}" bindtap="jumpToDate" aria-label="{{item.label + ' ' + item.weekday + (item.isToday ? ' 今天' : '')}}" aria-pressed="{{item.selected}}" disabled="{{item.disabled || (!historyUnlocked && item.key < today)}}">
+      <text class="calendar-weekday">{{item.weekday}}</text><text class="calendar-strip-number">{{item.day}}</text>
+    </button>
+  </view>
+</template>

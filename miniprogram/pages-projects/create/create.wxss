@@ -1,0 +1,31 @@
+/* 作者：DBAA-LCT｜创建待办样式 */
+@import "../../utils/bottom-sheet.wxss";
+@import "../../components/project-icon-grid/grid.wxss";
+/* finesse · register=h5 · shell=habit-preview+form+commit */
+.create { padding-top:32rpx; padding-bottom:220rpx; }.heading { font-size:60rpx; }
+.project-preview {
+  display:flex; align-items:center; gap:24rpx; padding:32rpx; margin-top:32rpx;
+  border:1rpx solid rgba(255,255,255,.86); border-radius:32rpx;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(255,255,255,.88), rgba(255,255,255,0) 76%),
+    linear-gradient(155deg, rgba(252,252,251,.78), rgba(252,252,251,.23) 68%, rgba(207,207,203,.32));
+  box-shadow:inset 0 -1rpx 0 rgba(36,35,31,.08), 0 5rpx 15rpx rgba(36,35,31,.07);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+.preview-emoji { flex:none; font-size:64rpx; }.project-preview>view { min-width:0; }.preview-title { display:block; font-size:36rpx; font-weight:700; overflow-wrap:anywhere; }.preview-meta { display:block; font-size:21rpx; color:var(--muted); margin-top:8rpx; }.field { margin-top:38rpx; }.name-input { display:flex; align-items:center; height:104rpx; padding:0 26rpx; border-radius:24rpx; border:1rpx solid var(--line); background:var(--card); }.name-input input { flex:1; min-width:0; font-size:30rpx; }.name-input>text { font-size:30rpx; font-weight:600; margin-left:10rpx; }.submit-bar { position:fixed; bottom:0; left:0; right:0; padding:22rpx 36rpx calc(24rpx + env(safe-area-inset-bottom)); background:var(--canvas); border-top:1rpx solid var(--line); }
+
+.existing-project { display:flex; flex-direction:column; gap:10rpx; margin-top:20rpx; padding:24rpx; border-radius:24rpx; background:var(--surface); color:var(--ink); font-size:23rpx; line-height:1.6; }.existing-title { font-size:27rpx; font-weight:600; }.name-check-state { margin-top:16rpx; font-size:22rpx; color:var(--muted); }
+
+.name-input.has-error { border-color:var(--danger); }
+.create-time-fields { border:1rpx solid var(--line); border-radius:24rpx; background:var(--card); }
+.create-time-row { display:flex; align-items:center; justify-content:space-between; min-height:44px; padding:0 26rpx; }
+.create-time-fields picker { border-top:1rpx solid var(--border-subtle); }
+.create-time-row text:last-child { color:var(--muted); }
+.form-error { display:block; margin-top:10rpx; color:var(--danger); font-size:25rpx; line-height:1.5; }
+.submit-error { margin:0 0 12rpx; }
+
+.create button.open-emoji-picker { display:flex; align-items:center; justify-content:center; gap:14rpx; width:100%; min-height:44px; margin:8rpx 0 0; padding:0 20rpx; border:1rpx solid var(--line); border-radius:16rpx; background:var(--card); color:var(--ink); font-size:25rpx; }
+.emoji-picker-chevron { flex:none; width:14rpx; height:14rpx; border-right:3rpx solid currentColor; border-bottom:3rpx solid currentColor; transform:translateY(-4rpx) rotate(45deg); }
+.emoji-picker-layer { position:fixed; inset:0; z-index:20; display:flex; align-items:flex-end; }
+.project-icon-library { height:min(66vh, 500px); }

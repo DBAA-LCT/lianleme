@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "坚持轨迹",
+  "usingComponents": {
+    "checkin-note-sheet": "/components/checkin-note-sheet/index",
+    "moment-post": "/components/moment-post/index",
+    "habit-date-picker": "/components/habit-date-picker/index"
+  }
+}

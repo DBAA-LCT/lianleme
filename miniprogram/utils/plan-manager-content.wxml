@@ -1,0 +1,48 @@
+<!-- 作者：DBAA-LCT｜plan-manager-content模板 -->
+<template name="planManagerHeader">
+  <view class="manager-header">
+    <view class="manager-title-row">
+      <text class="manager-heading">{{todayMode ? '添加今日安排' : '待办安排'}}</text>
+      <button class="manager-primary manager-create" bindtap="openCreate" disabled="{{!!busyId}}">＋ 新建待办</button>
+    </view>
+    <text class="manager-intro">{{todayMode ? '为已有待办补上今天的安排。' : '加入待办后会按周期进入日程。点待办可设置时间。'}}</text>
+  </view>
+</template>
+
+<template name="planManagerSearch">
+  <input class="manager-search" value="{{query}}" bindinput="setQuery"
+    bindconfirm="searchUid" placeholder="搜索待办名或 UID" confirm-type="search" aria-label="搜索待办名或 UID"/>
+</template>
+
+<template name="planManagerSections">
+  <view wx:if="{{noMatches}}" class="manager-section manager-empty">没有匹配的待办</view>
+  <view wx:for="{{sections}}" wx:for-item="section" wx:key="id" wx:if="{{!query || section.projects.length || todayMode}}" class="manager-section manager-panel">
+    <view class="manager-section-heading"><text>{{section.title}}</text><text>{{section.projects.length}} 项</text></view>
+    <view wx:if="{{!section.projects.length}}" class="manager-empty">{{query ? '没有匹配的待办' : section.empty}}</view>
+    <view wx:for="{{section.projects}}" wx:key="id" class="manager-project {{guideProjectId && item.id === guideProjectId ? 'guide-pending-row' : ''}}">
+      <button class="manager-project-main" data-id="{{item.id}}" bindtap="openSchedule" disabled="{{!!busyId}}" aria-label="{{item.title + '，' + item.scheduleLabel + '，编辑安排'}}">
+        <view class="manager-icon" aria-hidden="true"><fluent-emoji project color="{{item.color}}" value="{{item.emoji}}"/></view>
+        <view class="manager-project-copy">
+          <text class="manager-project-title">{{item.title}}</text>
+          <text class="manager-project-schedule">{{item.scheduleLabel}}{{item.timeLabel ? ' · ' + item.timeLabel : ''}}</text>
+        </view>
+      </button>
+      <view wx:if="{{todayMode}}" class="manager-row-control">
+        <app-loading wx:if="{{busyId === item.id}}" size="{{26}}" label="正在更新"/>
+        <button wx:else class="manager-row-action" data-id="{{item.id}}" bindtap="updateProject" disabled="{{!!busyId}}">加入今天</button>
+      </view>
+    </view>
+  </view>
+</template>
+
+<template name="planManagerAgenda">
+  <view wx:if="{{!todayMode}}" class="manager-section manager-panel">
+    <view class="manager-section-heading manager-event-heading"><text>个人日程</text><button class="manager-row-action" bindtap="openAgenda">查看日程 ›</button></view>
+    <button wx:if="{{personalEventsError}}" class="manager-row-action" bindtap="loadPersonalEvents">日程同步失败，点此重试</button>
+    <view wx:elif="{{!personalEvents.length}}" class="manager-empty">未来两周暂无个人日程</view>
+    <view wx:for="{{personalEvents}}" wx:key="id" class="manager-event">
+      <text class="manager-event-title">{{item.title}}</text>
+      <text class="manager-project-schedule">{{item.date}} · {{item.start}}–{{item.end}}</text>
+    </view>
+  </view>
+</template>

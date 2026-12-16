@@ -1,0 +1,14 @@
+<!-- 作者：DBAA-LCT｜checkin-modes模板 -->
+<template name="checkinModes">
+  <view class="checkin-modes {{repeat ? 'checkin-modes-repeat' : ''}}" aria-label="{{label || (repeat ? '再次打卡选项' : '打卡模式')}}">
+    <view class="checkin-mode-glider {{timerMode ? 'mode-timer' : skipMode ? 'mode-skip' : ''}}" aria-hidden="true"/>
+    <button class="checkin-mode {{!timerMode && !skipMode ? 'is-selected' : ''}}" catchtap="selectCheckinMode"
+      data-id="{{itemId}}" data-mode="normal" data-repeat="{{repeat}}" aria-pressed="{{repeat ? '' : !timerMode && !skipMode}}"
+      disabled="{{disabled}}">打卡</button>
+    <button class="checkin-mode {{timerMode ? 'is-selected' : ''}}" catchtap="selectCheckinMode"
+      data-id="{{itemId}}" data-mode="timer" data-repeat="{{repeat}}" aria-pressed="{{repeat ? '' : timerMode}}"
+      disabled="{{timerElsewhere || disabled}}">{{repeat ? '计时打卡' : '计时'}}</button>
+    <button wx:if="{{!repeat}}" class="checkin-mode {{skipMode ? 'is-selected' : ''}}" catchtap="selectCheckinMode"
+      data-mode="skip" aria-pressed="{{skipMode}}" disabled="{{disabled}}">跳过</button>
+  </view>
+</template>

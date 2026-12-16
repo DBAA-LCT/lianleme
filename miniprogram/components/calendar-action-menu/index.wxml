@@ -1,0 +1,22 @@
+<!-- 作者：DBAA-LCT｜日历操作菜单模板 -->
+<view class="calendar-action-menu {{open ? 'is-open' : ''}} {{progress ? 'has-progress' : ''}}" catchtap="keepOpen"
+  style="--menu-progress:{{progress}};--menu-frame-x:{{frameX}}px;--menu-frame-y:{{frameY}}px;">
+  <view wx:if="{{progress}}" class="calendar-menu-blob" aria-hidden="true">
+    <view class="calendar-menu-frame-window">
+      <image class="calendar-menu-frames" mode="scaleToFill" src="/components/calendar-action-menu/metaball.svg"/>
+    </view>
+  </view>
+  <picker class="calendar-menu-option calendar-menu-date" mode="date" value="{{date}}" start="{{minDate}}" end="{{maxDate}}"
+    disabled="{{!open}}" aria-hidden="{{!open}}" bindchange="pickDate">
+    <view class="calendar-menu-picker-icon" aria-role="button" aria-label="选择日期">
+      <image class="calendar-menu-icon" src="./jump.svg" mode="aspectFit" aria-hidden="true"/>
+    </view>
+  </picker>
+  <view class="calendar-menu-option calendar-menu-create {{!canCreate ? 'is-disabled' : ''}}" bindtap="create" aria-role="button" aria-disabled="{{!open || !canCreate}}" aria-hidden="{{!open}}" aria-label="新建日程">
+    <text class="calendar-menu-icon calendar-menu-glyph is-plus" aria-hidden="true">+</text>
+  </view>
+  <view class="calendar-menu-option calendar-menu-today" bindtap="today" aria-role="button" aria-hidden="{{!open}}" aria-label="回到今天">
+    <text class="calendar-menu-icon calendar-menu-glyph" aria-hidden="true">今</text>
+  </view>
+  <view class="calendar-menu-toggle" bindtap="toggle" aria-role="button" aria-label="{{open ? '收起日程操作' : '更多日程操作'}}" aria-expanded="{{open}}"><text>更多</text></view>
+</view>

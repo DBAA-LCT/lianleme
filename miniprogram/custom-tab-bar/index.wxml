@@ -1,0 +1,73 @@
+<!-- 作者：DBAA-LCT｜底部导航模板 -->
+<!--
+From Uiverse.io by JkHuger - https://uiverse.io/JkHuger/curvy-liger-67
+MIT License, Copyright (c) JkHuger (JkHuger)
+-->
+<view wx:if="{{!hidden && selectionReady}}">
+  <view wx:if="{{!previewTabs.length}}" class="dock-dismiss {{menuOpen ? 'dock-dismiss-open' : ''}}" catchtap="closeMenu" catchtouchmove="ignoreMenuTouch" aria-hidden="true"/>
+  <view class="tabbar {{(previewTabs.length ? previewSeasonal : christmasSeason) ? 'christmas-dock' : ''}} {{previewTabs.length ? 'tabbar-preview' : ''}} {{reduceMotion ? 'dock-reduced' : ''}} {{expandMode !== 'swipe' && !menuOpen ? (selected >= 0 || menuSelected < 0 ? 'dock-tap-collapsed dock-equal-tabs' : 'dock-tap-collapsed') : ''}}"
+    style="--dock-tab-count:{{list.length}}">
+    <view class="dock-track" bindtouchstart="showArrow" bindtouchend="scheduleArrowHide" bindtouchcancel="scheduleArrowHide">
+      <view class="dock-shell dock-surface {{menuList.length > 3 ? 'dock-shell-two-rows' : ''}} {{menuOpen ? 'dock-shell-open' : ''}}">
+        <button wx:if="{{expandMode === 'swipe'}}" class="dock-button dock-top-handle {{selected < 0 && menuSelected >= 0 ? 'dock-menu-current' : ''}} {{arrowVisible ? 'dock-top-handle-visible' : ''}} {{menuOpen ? 'dock-top-handle-open' : ''}}"
+          bindtap="toggleMenu" aria-pressed="{{selected < 0 && menuSelected >= 0}}" aria-expanded="{{menuOpen}}" aria-label="{{menuOpen ? '收起导航菜单' : '上滑或点击展开导航菜单'}}">
+          <view class="dock-top-arrows" aria-hidden="true">
+            <view class="dock-top-chevron"/>
+          </view>
+        </button>
+        <view class="dock-tabs {{menuOpen && !previewTabs.length ? 'dock-tabs-inactive' : ''}} {{dragging || !animateSelection ? 'dock-no-transition' : ''}}"
+          aria-role="tablist" aria-label="底部导航" aria-hidden="{{menuOpen && !previewTabs.length}}"
+          bindtouchstart="onTabTouchStart" catchtouchmove="onTabTouchMove" bindtouchend="onTabTouchEnd" bindtouchcancel="onTabTouchCancel">
+          <view wx:if="{{dragIndex >= 0}}"
+            class="tab-highlight {{!reduceMotion && highlightFrom >= 0 ? 'is-arriving' : ''}}"
+            style="--dock-highlight-share:{{100 / list.length}}%; --dock-highlight-inset:{{20 / list.length}}rpx; --dock-from:{{highlightFrom * 100}}%; --dock-to:{{dragIndex * 100}}%; transform:translateX({{dragIndex * 100}}%)"
+            aria-hidden="true" bindanimationend="finishHighlight"/>
+          <button wx:for="{{list}}" wx:key="pagePath" class="dock-button tab-item {{(dragging ? dragSelected : selected) === index ? 'active' : ''}}" data-index="{{index}}" bindtap="switchTab"
+            aria-disabled="{{menuOpen && !previewTabs.length}}" aria-role="tab" aria-label="{{item.text}}" aria-selected="{{selected === index}}"
+            hover-class="none">
+            <view class="tab-icon">
+              <morph-icon name="{{item.icon}}" active="{{(dragging ? dragSelected : selected) === index}}" animate="{{!reduceMotion && (animateSelection || dragging)}}" size="{{42}}" aria-hidden="true"/>
+            </view>
+            <view class="tab-label">
+              <text>{{item.text}}</text>
+              <feature-dot wx:if="{{!previewTabs.length && item.id === 'profile'}}" target="{{item.pagePath}}" floating="{{true}}"/>
+            </view>
+          </button>
+        </view>
+        <view class="dock-menu {{menuOpen ? 'dock-menu-open' : ''}}"
+          aria-hidden="{{!menuOpen}}" aria-role="tablist" aria-label="底部导航菜单">
+          <button wx:for="{{menuList}}" wx:key="pagePath" class="dock-button dock-menu-item {{menuSelected === index ? 'active' : ''}}"
+            data-index="{{index}}" bindtap="chooseMenuTab" disabled="{{!menuOpen}}"
+            aria-disabled="{{!menuOpen}}" aria-role="tab" aria-selected="{{menuSelected === index}}"
+            hover-class="dock-menu-pressed">
+            <view class="dock-menu-icon" aria-hidden="true">
+              <morph-icon name="{{item.icon}}" active="{{menuSelected === index}}" size="{{46}}" animate="{{false}}"/>
+            </view>
+            <view class="tab-label">
+              <text>{{item.text}}</text>
+              <feature-dot wx:if="{{!previewTabs.length && item.id === 'profile'}}" target="{{item.pagePath}}" floating="{{true}}"/>
+            </view>
+          </button>
+        </view>
+      </view>
+    </view>
+    <button wx:if="{{expandMode !== 'swipe'}}" class="dock-button dock-toggle dock-surface {{selected < 0 && menuSelected >= 0 ? 'dock-menu-current' : ''}}" bindtap="toggleMenu" hover-class="dock-toggle-pressed" hover-start-time="0" hover-stay-time="90" aria-haspopup="menu"
+      aria-pressed="{{selected < 0 && menuSelected >= 0}}"
+      aria-expanded="{{menuOpen}}" aria-label="{{selected < 0 && menuSelected >= 0 ? menuList[menuSelected].text + (menuOpen ? '，收起导航菜单' : '，展开导航菜单') : menuOpen ? '关闭导航菜单' : '打开导航菜单'}}">
+      <view class="dock-icon-landing" aria-hidden="true"/>
+      <view wx:if="{{selected < 0 && menuSelected >= 0}}" class="dock-current-icon {{menuIconFlight ? 'dock-current-icon-awaiting' : ''}}" aria-hidden="true">
+        <morph-icon name="{{menuList[menuSelected].icon}}" active="{{true}}" animate="{{!reduceMotion}}" size="{{42}}"/>
+      </view>
+      <view class="dock-menu-glyph {{selected < 0 && menuSelected >= 0 && menuOpen ? 'dock-menu-glyph-hidden' : 'dock-menu-glyph-visible'}} {{menuOpen || (selected < 0 && menuSelected >= 0) ? 'dock-menu-glyph-open' : ''}}" aria-hidden="true">
+        <view class="dock-menu-glyph-line dock-menu-glyph-top"/>
+        <view class="dock-menu-glyph-line dock-menu-glyph-middle"/>
+        <view class="dock-menu-glyph-line dock-menu-glyph-bottom"/>
+      </view>
+      <text wx:if="{{!menuOpen}}" class="dock-toggle-label">{{selected < 0 && menuSelected >= 0 ? menuList[menuSelected].text : '更多'}}</text>
+    </button>
+  </view>
+  <view wx:if="{{menuIconFlight}}" class="dock-flying-icon" aria-hidden="true" bindanimationend="finishMenuIconFlight"
+    style="left:{{menuIconFlight.x}}px; top:{{menuIconFlight.y}}px; width:{{menuIconFlight.width}}px; height:{{menuIconFlight.height}}px; --icon-flight-x:{{menuIconFlight.dx}}px; --icon-flight-y:{{menuIconFlight.dy}}px">
+    <morph-icon name="{{menuIconFlight.icon}}" active="{{true}}" animate="{{false}}" size="{{42}}"/>
+  </view>
+</view>

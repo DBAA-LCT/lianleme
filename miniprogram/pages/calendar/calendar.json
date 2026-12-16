@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "统计",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "stacked-bars": "/components/stacked-bars/index",
+    "checkin-note-sheet": "/components/checkin-note-sheet/index",
+    "moment-post": "/components/moment-post/index"
+  }
+}

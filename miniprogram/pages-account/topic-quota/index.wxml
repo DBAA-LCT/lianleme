@@ -1,0 +1,34 @@
+<!-- 作者：DBAA-LCT｜话题额度模板 -->
+<view class="quota-page {{quota.unlimited ? 'quota-unlimited' : ''}}">
+  <gradient-quota-card wx:if="{{quota.unlimited && !loading && !error}}" theme="{{theme}}" reduced="{{reduced}}"/>
+  <view wx:else class="quota-hero">
+    <image src="{{quotaArt}}" class="quota-art" mode="aspectFit" aria-hidden="{{true}}"/>
+    <app-loading wx:if="{{loading}}" size="{{26}}" label="正在加载次数"/>
+    <button wx:elif="{{error}}" class="quota-retry" bindtap="load">次数加载失败，点此重试</button>
+    <block wx:else>
+      <view class="quota-amount"><text>{{quota.remaining}}</text><text>次</text></view>
+      <text class="quota-caption">可用自建次数</text>
+    </block>
+  </view>
+  <view class="quota-paper">
+    <view wx:if="{{!quota.unlimited}}" class="quota-section">
+      <text class="quota-section-title">获得方式</text>
+      <text class="quota-description">周一到周日，有 {{quota.days_required || 5}} 天各完成至少 {{quota.daily_checkins_required || 2}} 次打卡，即可获得 1 次。这几天可以不连续，每周最多获得 1 次，最多持有 {{quota.limit || 3}} 次。</text>
+      <view wx:if="{{quota && !error}}" class="quota-progress">
+        <view class="quota-progress-label">
+          <text>{{quota.earned_this_week ? '本周已达成' : '本周进度'}}</text>
+          <text>{{quota.qualifying_days}} / {{quota.days_required}} 天</text>
+        </view>
+        <view class="quota-progress-track" aria-hidden="{{true}}"><view style="width:{{progress}}%"/></view>
+      </view>
+    </view>
+    <view class="quota-section">
+      <text class="quota-section-title">{{quota.unlimited ? '使用权限' : '使用方式'}}</text>
+      <text class="quota-description">{{quota.unlimited ? '你的账号已开通自建话题内测权益。成为多人待办当天首位完成打卡的成员后，即可在「今日随笔」发起话题，发布不限次数。' : '成为多人待办当天首位完成打卡的人后，可在「今日随笔」自建一道题。发布成功后消耗 1 次。'}}</text>
+    </view>
+    <view class="quota-section">
+      <text class="quota-section-title">题库收录</text>
+      <text class="quota-description">{{quota.unlimited ? '你创作的话题通过人工审核后，将收录到公共题库。其他用户抽到时，可以看到你的头像和昵称。' : '自建题会进入人工审核。通过收录后，其他人才能从题库抽到它，并看到你的头像和昵称。'}}</text>
+    </view>
+  </view>
+</view>

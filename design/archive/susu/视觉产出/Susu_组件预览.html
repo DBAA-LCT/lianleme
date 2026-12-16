@@ -1,0 +1,381 @@
+<!-- 作者：DBAA-LCT｜Susu-组件预览 页面预览 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Susu · 手绘涂鸦图标组件预览</title>
+<style>
+  :root{
+    --ink:#141414; --bg:#FFFFFF; --panel:#FFFFFF; --soft:#F7F7F5;
+    --line:#E8E8E6; --muted:#8A8A87;
+  }
+  body.dark{
+    --ink:#F2F2F0; --bg:#191919; --panel:#232323; --soft:#2C2C2A;
+    --line:#3A3A38; --muted:#A5A5A2;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased; transition:background .2s,color .2s;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:44px 32px 80px}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+  .kicker{font-size:12px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin:0 0 12px}
+  h1{font-size:46px;line-height:1.1;letter-spacing:-.04em;margin:0 0 12px;font-weight:800}
+  .lede{font-size:15px;line-height:1.75;color:var(--muted);max-width:620px;margin:0}
+  .btn{
+    border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:8px;padding:9px 14px;font-size:13px;cursor:pointer;white-space:nowrap;
+    font-family:inherit;transition:border-color .2s,transform .1s;
+  }
+  .btn:hover{border-color:var(--ink)} .btn:active{transform:translateY(1px)}
+  .sec{margin-top:56px}
+  .sec-h{display:flex;align-items:baseline;gap:12px;margin-bottom:20px;border-bottom:1px solid var(--line);padding-bottom:12px}
+  .sec-h h2{font-size:18px;margin:0;font-weight:750;letter-spacing:-.01em}
+  .sec-h span{font-size:12px;color:var(--muted)}
+
+  .hero{
+    display:grid;grid-template-columns:280px 1fr;gap:40px;align-items:center;
+    border:1px solid var(--line);border-radius:14px;padding:28px 32px;background:var(--panel);
+  }
+  .hero-fig{color:var(--ink);display:flex;justify-content:center;cursor:pointer}
+  .hero-fig svg{width:210px;height:254px}
+  .hero-txt dl{display:grid;grid-template-columns:88px 1fr;gap:12px 18px;margin:0;font-size:13px;line-height:1.6}
+  .hero-txt dt{color:var(--muted)} .hero-txt dd{margin:0}
+  .hero-txt .name{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0 0 6px}
+  .hero-txt .sub{font-size:13px;color:var(--muted);margin:0 0 22px}
+  code{background:var(--soft);border-radius:4px;padding:1px 5px;font-size:12px}
+
+  .wall{
+    border:1px solid var(--line);border-radius:14px;background:var(--panel);
+    padding:26px 30px 34px;display:flex;flex-wrap:wrap;align-items:flex-start;
+    gap:4px 22px;color:var(--ink);min-height:300px;
+  }
+  .d{transform:rotate(var(--r,0deg));margin-top:var(--mt,0px);flex:0 0 auto;opacity:.98}
+  .d svg{display:block;width:var(--w,96px);height:var(--h,104px)}
+  .d:hover{opacity:.62;cursor:default}
+  .deco svg{width:var(--w,72px);height:var(--h,72px)}
+  .cap{font-size:11px;color:var(--muted);margin-top:14px;line-height:1.6}
+
+  .sizes{display:flex;align-items:flex-end;gap:26px;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:28px;background:var(--panel)}
+  .sz{text-align:center;color:var(--ink)}
+  .sz svg{display:block;margin:0 auto 12px}
+  .sz b{display:block;font-size:12px;font-weight:650}
+  .sz small{font-size:11px;color:var(--muted)}
+
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:22px;color:var(--ink)}
+  .card h3{margin:0 0 16px;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+  .empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 0 4px}
+  .empty svg{width:88px;height:95px;color:var(--ink)}
+  .empty p{margin:12px 0 3px;font-size:14px;font-weight:650}
+  .empty small{color:var(--muted);font-size:12px}
+  .toast{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+  .toast svg{width:44px;height:48px;color:var(--ink);flex:0 0 auto}
+  .toast b{font-size:14px} .toast small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .bar{height:5px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:18px}
+  .bar i{display:block;height:100%;width:38%;background:var(--ink);border-radius:99px}
+  .loadrow{display:flex;align-items:center;gap:16px}
+  .loadrow svg{width:62px;height:68px;color:var(--ink);flex:0 0 auto}
+  .footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.8}
+  @media(max-width:760px){.hero{grid-template-columns:1fr}.cards{grid-template-columns:1fr}h1{font-size:34px}.wrap{padding:28px 18px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div>
+      <p class="kicker">IP / DOODLE ICON SET · v3.1</p>
+      <h1>手绘涂鸦图标</h1>
+      <p class="lede">砀山酥梨成精，有胳膊有腿。软头马克笔式的粗细笔触、起收笔带尖、纯黑白、一个符号两三笔 —— 按参考图的涂鸦图标集重做，不是细线稿插画。</p>
+    </div>
+    <button class="btn" id="themeBtn">切到深色</button>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><h2>主角设定</h2><span>点击可触发眨眼彩蛋</span></div>
+    <div class="hero">
+      <div class="hero-fig" id="hero">
+        <svg viewBox="0 0 120 145" aria-label="Susu 主形象"><use id="heroUse" href="#pear-full"/></svg>
+      </div>
+      <div class="hero-txt">
+        <p class="name">Susu</p>
+        <p class="sub">一颗从黄河故道老梨树上掉下来、站起来就有了胳膊腿的砀山酥梨</p>
+        <dl>
+          <dt>笔触</dt><dd>软头马克笔手写感，主笔 <code>4.2–6.6px</code> @120 画布，三段不同笔压，起收笔收尖</dd>
+          <dt>颜色</dt><dd><code>#141414</code> 墨黑 / <code>#FFFFFF</code> 纸白，<b>纯黑白，画面零彩色</b></dd>
+          <dt>笔画数</dt><dd>主角 ≤ 12 笔；状态图标 = 主角 + 1 枚涂鸦标记</dd>
+          <dt>识别特征</dt><dd>上窄下宽梨形 · 短果柄 + 一片叶 · 8 枚疏落果点 · 单线胳膊圆点手 · 短横线脚</dd>
+          <dt>手绘感</dt><dd>轮廓顶部留 1–2px 不闭合缺口、左右不对称、允许线条微抖，禁止矢量般绝对平滑</dd>
+          <dt>红线</dt><dd>不加渐变 / 阴影 / 立体 / 填色块，不画成雀斑脸，不摘果柄与叶片，不改成 Q 版塑料公仔</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><h2>涂鸦图标墙</h2><span>12 枚状态 + 参考图同款装饰符号，散点排布</span></div>
+    <div class="wall" id="wall">
+      <div class="d" style="--w:104px;--h:112px;--r:-6deg;--mt:8px"><svg><use href="#st-01"/></svg></div>
+      <div class="d deco" style="--w:62px;--h:62px;--r:8deg;--mt:32px"><svg viewBox="0 0 60 60"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 30 L20 43 L50 10"/></g></svg></div>
+      <div class="d" style="--w:94px;--h:102px;--r:5deg;--mt:0px"><svg><use href="#st-02"/></svg></div>
+      <div class="d deco" style="--w:56px;--h:56px;--r:-10deg;--mt:26px"><svg viewBox="0 0 60 60"><g fill="currentColor"><path d="M30 4 C32 18 35 21 49 24 C35 27 32 30 30 44 C28 30 25 27 11 24 C25 21 28 18 30 4 Z"/></g></svg></div>
+      <div class="d" style="--w:100px;--h:108px;--r:-3deg;--mt:14px"><svg><use href="#st-03"/></svg></div>
+      <div class="d deco" style="--w:66px;--h:66px;--r:4deg;--mt:38px"><svg viewBox="0 0 60 60"><g fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"><path d="M6 44 C6 26 18 14 30 14 C42 14 54 26 54 44"/><path d="M15 44 C15 32 22 24 30 24 C38 24 45 32 45 44"/><path d="M23 44 C23 38 26 33 30 33 C34 33 37 38 37 44"/></g></svg></div>
+      <div class="d" style="--w:96px;--h:104px;--r:7deg;--mt:2px"><svg><use href="#st-04"/></svg></div>
+      <div class="d deco" style="--w:58px;--h:58px;--r:-6deg;--mt:30px"><svg viewBox="0 0 60 60"><g fill="currentColor"><circle cx="12" cy="22" r="3.4"/><circle cx="26" cy="15" r="2.6"/><circle cx="39" cy="24" r="3.2"/><circle cx="50" cy="16" r="2.4"/><circle cx="21" cy="38" r="2.8"/><circle cx="35" cy="42" r="3.4"/><circle cx="48" cy="36" r="2.6"/></g></svg></div>
+      <div class="d" style="--w:102px;--h:110px;--r:-4deg;--mt:10px"><svg><use href="#st-05"/></svg></div>
+      <div class="d deco" style="--w:60px;--h:60px;--r:3deg;--mt:34px"><svg viewBox="0 0 60 60"><g fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="M34 5 L20 30 L32 30 L26 54 L46 25 L34 25 Z"/></g></svg></div>
+      <div class="d" style="--w:94px;--h:102px;--r:6deg;--mt:0px"><svg><use href="#st-06"/></svg></div>
+      <div class="d" style="--w:100px;--h:108px;--r:-7deg;--mt:18px"><svg><use href="#st-07"/></svg></div>
+      <div class="d deco" style="--w:64px;--h:64px;--r:9deg;--mt:40px"><svg viewBox="0 0 60 60"><g fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"><path d="M8 32 C14 20 19 44 26 32 C33 20 38 44 45 32 C48 27 51 30 53 32"/></g></svg></div>
+      <div class="d" style="--w:96px;--h:104px;--r:3deg;--mt:6px"><svg><use href="#st-08"/></svg></div>
+      <div class="d deco" style="--w:56px;--h:56px;--r:-5deg;--mt:28px"><svg viewBox="0 0 60 60"><g fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round"><path d="M10 20 L38 14"/><path d="M8 31 L34 26"/><path d="M11 42 L30 38"/></g></svg></div>
+      <div class="d" style="--w:104px;--h:112px;--r:-5deg;--mt:12px"><svg><use href="#st-09"/></svg></div>
+      <div class="d" style="--w:92px;--h:100px;--r:6deg;--mt:0px"><svg><use href="#st-10"/></svg></div>
+      <div class="d deco" style="--w:58px;--h:58px;--r:-8deg;--mt:32px"><svg viewBox="0 0 60 60"><g fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 40 C16 26 30 26 30 34 C30 42 16 48 30 48 C44 48 44 34 50 26"/></g></svg></div>
+      <div class="d" style="--w:100px;--h:108px;--r:-3deg;--mt:16px"><svg><use href="#st-11"/></svg></div>
+      <div class="d" style="--w:96px;--h:104px;--r:7deg;--mt:4px"><svg><use href="#st-12"/></svg></div>
+      <div class="d deco" style="--w:54px;--h:54px;--r:4deg;--mt:36px"><svg viewBox="0 0 60 60"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 42 C20 26 34 24 42 28 C40 40 30 48 16 46"/><path d="M17 44 C24 38 32 33 40 29"/></g></svg></div>
+    </div>
+    <p class="cap">状态映射：01 默认 · 02 开心/成功 · 03 专注 · 04 疑惑 · 05 无语 · 06 加载/走神 · 07 抱歉/错误 · 08 失落/清空 · 09 震惊 · 10 困/休眠 · 11 打勾/完成 · 12 眨眼彩蛋。表情只改眼点与嘴线，轮廓与四肢恒定。</p>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><h2>尺寸档位</h2><span>小尺寸单独绘制，不做硬缩</span></div>
+    <div class="sizes">
+      <div class="sz"><svg style="width:16px;height:16px"><use href="#pear-mini"/></svg><b>16px</b><small>仅梨形 + 果柄 + 两眼</small></div>
+      <div class="sz"><svg style="width:24px;height:28px"><use href="#pear-mini"/></svg><b>24px</b><small>果柄 + 两眼 + 嘴</small></div>
+      <div class="sz"><svg style="width:32px;height:39px"><use href="#pear-full"/></svg><b>32px</b><small>去果点、去叶脉</small></div>
+      <div class="sz"><svg style="width:48px;height:58px"><use href="#pear-full"/></svg><b>48px</b><small>去部分果点</small></div>
+      <div class="sz"><svg style="width:64px;height:77px"><use href="#pear-full"/></svg><b>64px</b><small>标准全要素</small></div>
+      <div class="sz"><svg style="width:128px;height:155px"><use href="#pear-full"/></svg><b>128px</b><small>空状态插画</small></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><h2>真实组件落位</h2><span>currentColor 自动适配深浅色</span></div>
+    <div class="cards">
+      <div class="card">
+        <h3>EMPTY STATE / 空状态</h3>
+        <div class="empty">
+          <svg><use href="#st-08"/></svg>
+          <p>还没有内容</p>
+          <small>这页先留着，什么时候写都行。</small>
+        </div>
+      </div>
+      <div class="card">
+        <h3>TOAST / 成功反馈</h3>
+        <div class="toast">
+          <svg><use href="#st-02"/></svg>
+          <div><b>已存好</b><small>记一下，就算数了。</small></div>
+        </div>
+        <div class="bar"><i></i></div>
+      </div>
+      <div class="card">
+        <h3>LOADING / 加载中</h3>
+        <div class="loadrow">
+          <svg><use href="#st-06"/></svg>
+          <div style="flex:1"><b style="font-size:14px">正在翻页…</b><div class="bar"><i style="width:62%"></i></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>404 / 找不到页面</h3>
+        <div class="empty">
+          <svg><use href="#st-04"/></svg>
+          <p>这页找不到了</p>
+          <small>可能被归到别的本子里了。</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    合规说明：Notion 仅作为通用黑白手绘涂鸦视觉语言参考，未复用其官方素材、未暗示授权或联名。砀山酥梨为地理标志产品，用于产地礼盒、果贴、包装前需向当地协会／授权主体确认名称与专用标志使用资质。<br>
+    IP 已定名 Susu，目录与全部文件于 v3.1 统一重命名。视觉资产为手写 SVG，可直接复制 symbol 进组件库。
+  </div>
+</div>
+
+<svg id="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;color:var(--ink)"><defs>
+    <symbol id="pear-core" viewBox="0 0 120 145">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M60 33 C45 33 35 47 32 65 C30 80 29 95 36 105" stroke-width="4.2"/>
+        <path d="M36 105 C45 115 75 116 85 105" stroke-width="6.6"/>
+        <path d="M85 105 C91 95 91 80 88 65 C85 47 75 33 61 33" stroke-width="4.6"/>
+        <path d="M65 23 C71 15 80 13 85 16 C83 23 75 27 67 26" stroke-width="3.4"/>
+        <path d="M68 24 C74 21 79 19 83 17" stroke-width="2.2"/>
+        <path d="M32 76 C23 78 18 84 16 91" stroke-width="4.2"/>
+        <path d="M88 76 C97 78 102 84 104 90" stroke-width="4.2"/>
+        <path d="M47 113 C46 120 45 124 44 128" stroke-width="4.2"/>
+        <path d="M40 129 L49 129" stroke-width="3.6"/>
+        <path d="M73 113 C74 120 75 124 76 128" stroke-width="4.2"/>
+        <path d="M71 129 L80 129" stroke-width="3.6"/>
+      </g>
+      <g fill="currentColor" stroke="none">
+        <path d="M57 33 C59 26 61 21 65 14 C66 20 64 27 61 34 Z"/>
+        <circle cx="44" cy="54" r="2.0"/><circle cx="57" cy="49" r="1.5"/><circle cx="75" cy="53" r="1.7"/>
+        <circle cx="39" cy="96" r="1.7"/><circle cx="49" cy="103" r="1.9"/><circle cx="63" cy="105" r="1.6"/>
+        <circle cx="76" cy="100" r="2.0"/><circle cx="84" cy="95" r="1.6"/>
+        <circle cx="15" cy="92" r="3.6"/><circle cx="105" cy="91" r="3.6"/>
+      </g>
+    </symbol>
+
+    <symbol id="pear-full" viewBox="0 0 120 145">
+      <use href="#pear-core" width="120" height="145"/>
+      <g fill="currentColor" stroke="none"><circle cx="49" cy="73" r="3.3"/><circle cx="71" cy="72" r="3.1"/></g>
+      <path d="M55 85 Q60 89 65 85" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="st-01" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="currentColor" stroke="none"><circle cx="49" cy="73" r="3.3"/><circle cx="71" cy="72" r="3.1"/></g>
+        <path d="M55 85 Q60 89 65 85" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+      </g>
+      <g fill="currentColor" stroke="none"><circle cx="114" cy="27" r="2.3"/><circle cx="125" cy="22" r="1.8"/><circle cx="134" cy="30" r="2.6"/></g>
+    </symbol>
+
+    <symbol id="st-02" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="currentColor" stroke="none"><circle cx="49" cy="72" r="3.3"/><circle cx="71" cy="71" r="3.1"/></g>
+        <path d="M54 83 Q60 92 66 83" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+      </g>
+      <path d="M108 38 L116 48 L135 21" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="st-03" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="currentColor" stroke="none"><circle cx="49" cy="73" r="2.8"/><circle cx="71" cy="72" r="2.8"/></g>
+        <path d="M56 86 L64 86" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round">
+        <path d="M4 28 L22 22"/><path d="M2 39 L20 33"/><path d="M5 50 L18 45"/>
+      </g>
+    </symbol>
+
+    <symbol id="st-04" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="currentColor" stroke="none"><circle cx="49" cy="73" r="3.7"/><circle cx="71" cy="72" r="2.5"/></g>
+        <path d="M55 87 Q60 83 65 87" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M111 25 C111 17 120 14 126 18 C132 22 130 30 123 33 L123 40"/>
+      </g>
+      <circle cx="123" cy="47" r="2.8" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="st-05" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="currentColor" stroke="none"><circle cx="49" cy="73" r="3.3"/><circle cx="71" cy="72" r="3.1"/></g>
+        <path d="M55 87 L65 87" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"/>
+      </g>
+      <path d="M108 32 C114 24 119 40 125 31 C131 22 135 34 138 31" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="st-06" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M44 73 L53 73"/><path d="M67 72 L76 72"/></g>
+        <circle cx="60" cy="86" r="2.7" fill="currentColor"/>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M110 32 A16 16 0 1 1 130 47"/><path d="M130 47 L137 41 M130 47 L125 51"/>
+      </g>
+    </symbol>
+
+    <symbol id="st-07" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="currentColor" stroke="none"><circle cx="49" cy="73" r="3.3"/><circle cx="71" cy="72" r="3.1"/></g>
+        <path d="M55 89 Q60 82 65 89" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M123 18 L123 38"/></g>
+      <circle cx="123" cy="47" r="2.9" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="st-08" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="currentColor" stroke="none"><circle cx="49" cy="76" r="3.0"/><circle cx="71" cy="75" r="2.9"/></g>
+        <path d="M56 89 Q60 84 64 89" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g fill="currentColor" stroke="none"><circle cx="112" cy="30" r="3"/><circle cx="124" cy="25" r="2.4"/><circle cx="135" cy="32" r="3.2"/></g>
+    </symbol>
+
+    <symbol id="st-09" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="currentColor" stroke="none"><circle cx="49" cy="72" r="3.9"/><circle cx="71" cy="71" r="3.7"/></g>
+        <circle cx="60" cy="86" r="3.2" fill="currentColor"/>
+      </g>
+      <path d="M122 15 C124 27 127 30 138 33 C127 36 124 39 122 51 C120 39 117 36 106 33 C117 30 120 27 122 15 Z" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="st-10" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M44 73 L53 73"/><path d="M67 72 L76 72"/></g>
+        <path d="M57 87 L63 87" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M112 22 L126 22 L112 36 L126 36"/><path d="M126 44 L134 44 L126 52 L134 52"/>
+      </g>
+    </symbol>
+
+    <symbol id="st-11" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="currentColor" stroke="none"><circle cx="49" cy="72" r="3.3"/><circle cx="71" cy="71" r="3.1"/></g>
+        <path d="M54 83 Q60 91 66 83" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+      </g>
+      <path d="M122 19 L127 29 L138 32 L130 40 L132 51 L122 46 L112 51 L114 40 L106 32 L117 29 Z" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="st-12" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <circle cx="49" cy="73" r="3.3" fill="currentColor"/>
+        <path d="M67 72 L76 72" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M55 86 Q60 89 65 86" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+      </g>
+      <path d="M122 46 C112 38 109 29 115 25 C119 22 122 26 122 26 C122 26 126 22 130 25 C136 29 132 38 122 46 Z" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs></svg>
+
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <defs>
+    <symbol id="pear-mini" viewBox="0 0 64 64">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M32 14 C24 14 19 23 17 34 C15 44 17 52 32 53 C47 52 49 44 47 34 C45 23 40 14 33 14" stroke-width="4"/>
+      </g>
+      <g fill="currentColor" stroke="none">
+        <path d="M30 14 C31 10 32 7 35 3 C36 8 35 11 33 15 Z"/>
+        <circle cx="26" cy="33" r="2.9"/><circle cx="38" cy="33" r="2.8"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+  if(location.hash==='#dark'){document.body.classList.add('dark');document.getElementById('themeBtn').textContent='切到浅色';}
+  var btn=document.getElementById('themeBtn');
+  btn.onclick=function(){
+    var d=document.body.classList.toggle('dark');
+    btn.textContent=d?'切到浅色':'切到深色';
+  };
+  var hero=document.getElementById('hero'), hu=document.getElementById('heroUse'), t=null;
+  hero.onclick=function(){
+    if(t) return;
+    hu.setAttribute('href','#st-12');
+    t=setTimeout(function(){hu.setAttribute('href','#pear-full');t=null;},900);
+  };
+</script>
+</body>
+</html>

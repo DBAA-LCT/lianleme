@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "待办详情",
+  "usingComponents": {
+    "morph-icon": "/components/morph-icon/index"
+  }
+}

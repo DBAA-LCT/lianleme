@@ -1,0 +1,23 @@
+<!-- 作者：DBAA-LCT｜待办邀请模板 -->
+<view class="page invite-page">
+  <view wx:if="{{busy}}" class="invite-state loading-line">
+    <app-loading size="{{32}}" label=""/><text>正在加入打卡…</text>
+  </view>
+  <block wx:elif="{{joined}}">
+    <view class="invite-card card">
+      <text class="invite-scope">已加入主页</text>
+      <text class="invite-title">{{joined.title}}</text>
+    </view>
+    <view class="invite-actions">
+      <text class="invite-state">加入后可在「日程」查看待办的时间安排。</text>
+      <button class="primary-btn" bindtap="setRepeat">调整重复周期</button>
+      <button class="secondary-btn" bindtap="goHome">去打卡</button>
+    </view>
+  </block>
+  <view wx:elif="{{error}}" class="invite-state card">
+    <text class="invite-state-title">暂时打不开邀请</text>
+    <text>{{error}}</text>
+      <button wx:if="{{retryable}}" class="secondary-btn" bindtap="retryLink">重试</button>
+      <button class="secondary-btn" bindtap="openCodeForm">输入待办 UID</button>
+  </view>
+</view>

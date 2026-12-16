@@ -1,0 +1,132 @@
+/* 作者：DBAA-LCT｜堆叠条形图样式 */
+/* The positive stack and skip bar share a baseline, with air on both sides. */
+.trend-panel {
+  /* Bencho's supplied chart colors, from the foot of the stack upward. */
+  --bars-blue: #3d7bff;
+  --bars-orchid: #d77bf2;
+  --bars-orange: #ff7a1a;
+  --bars-yellow: #ffbe1a;
+  --bars-skipped: #e5484d;
+  --trend-control-height: 44px;
+  --trend-day-height: clamp(20px, 45rpx, 25px);
+  --trend-marker-height: 17px;
+}
+.stacked-bars {
+  /* Fit six compact month rows without growing the trend card. */
+  box-sizing: border-box;
+  height: calc(270px + 148rpx);
+  display: flex;
+  flex-direction: column;
+  padding: 20rpx 32rpx 18rpx;
+  border: 1rpx solid var(--season-berry, var(--border-subtle));
+  border-radius: 32rpx;
+  background: var(--card);
+  color: var(--ink);
+}
+.stacked-bars-head, .stacked-bars-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+.trend-content, .trend-visual { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.trend-visual { justify-content: center; }
+.trend-visual.is-month { justify-content: flex-start; }
+.stacked-bars-head, .trend-summary { flex: none; }
+.trend-summary { display: flex; align-items: center; gap: 10rpx; min-height: var(--trend-control-height); margin-top: 6rpx; }
+.stacked-bars-title { font-size: var(--text-section); font-weight: 600; }
+/* Same inset switch and sliding thumb as the Today card's check-in modes. */
+.trend-period { position: relative; display: flex; flex: none; width: 270rpx; border-radius: 20rpx; background: var(--surface); box-shadow: inset 0 1px 3px var(--line); }
+.trend-period-glider { position: absolute; inset: 4rpx auto 4rpx 4rpx; width: calc((100% - 8rpx) / 3); border-radius: 16rpx; background: var(--canvas); box-shadow: 0 2rpx 8rpx var(--line); transition: transform .2s ease; pointer-events: none; }
+.trend-period.is-month .trend-period-glider { transform: translateX(100%); }
+.trend-period.is-year .trend-period-glider { transform: translateX(200%); }
+button.trend-period-option { position: relative; flex: 1; min-width: 0; min-height: var(--trend-control-height); border-radius: 16rpx; background: transparent; color: var(--muted); font-size: 24rpx; white-space: nowrap; }
+button.trend-period-option.is-active { color: var(--ink); font-weight: 650; }
+@media (prefers-reduced-motion: reduce) { .trend-period-glider { transition: none; } }
+.stacked-bars-figure { display: flex; flex: none; flex-direction: column; align-items: flex-start; gap: 3rpx; color: var(--muted); font-size: 20rpx; line-height: 1.1; white-space: nowrap; }
+.stacked-bars-total { color: var(--ink); font-size: 58rpx; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.stacked-bars-plot { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4rpx; }
+.stacked-bars-baseline { position: absolute; top: 160rpx; left: 0; right: 0; height: 1rpx; background: var(--border-subtle); }
+button.stacked-bars-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  width: 100%;
+  background: transparent;
+  border-radius: 14rpx;
+  line-height: 1.3;
+}
+button.stacked-bars-day[disabled] { background: transparent; opacity: .6; }
+button.stacked-bars-day.is-selected { background: var(--surface); }
+button.stacked-bars-day:focus-visible { outline-color: var(--ink); }
+.stacked-bars-positive, .stacked-bars-negative { display: flex; flex-direction: column; width: 56%; max-width: 44rpx; }
+.stacked-bars-positive { height: 160rpx; padding-bottom: 5rpx; flex-direction: column-reverse; }
+.stacked-bars-negative { height: 40rpx; padding-top: 5rpx; }
+.stacked-bars-segment { width: 100%; flex: none; border-radius: 8rpx; }
+.stacked-bars-zero { height: 4rpx; width: 12rpx; align-self: center; border-radius: 2rpx; background: var(--border-subtle); }
+.stacked-bars-weekday { padding: 2rpx 0 5rpx; font-size: 22rpx; color: var(--muted); }
+.is-today .stacked-bars-weekday, .is-selected .stacked-bars-weekday { color: var(--ink); font-weight: 600; }
+.stacked-bars-footer { flex-wrap: wrap; margin-top: 12rpx; color: var(--muted); font-size: 22rpx; }
+.stacked-bars-key { flex: none; width: 16rpx; height: 16rpx; border-radius: 4rpx; }
+.tone-0 { background: var(--bars-blue); }
+.tone-1 { background: var(--bars-orchid); }
+.tone-2 { background: var(--bars-orange); }
+.tone-3 { background: var(--bars-yellow); }
+.is-skipped { background: var(--bars-skipped); }
+/* The ring identifies the exact segment even when its color repeats. */
+.stacked-bars-segment.is-focused { outline: 2rpx solid var(--ink); outline-offset: 2rpx; position: relative; z-index: 1; }
+.trend-heatmap { display: flex; flex-direction: column; gap: 4rpx; margin-top: 8rpx; }
+.heatmap-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: 6rpx; row-gap: 2rpx; padding: 2rpx 4rpx; }
+.heatmap-row.is-current-week { border-radius: 16rpx; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--success); }
+.heatmap-weekday { color: var(--muted); font-size: 20rpx; line-height: 1.15; text-align: center; }
+button.heatmap-day { position: relative; display:flex; align-items:center; justify-content:center; width:100%; height: var(--trend-day-height); border-radius: 8rpx; color: var(--ink); font-size: 24rpx; font-variant-numeric: tabular-nums; }
+button.heatmap-day[disabled] { opacity: .55; }
+button.heatmap-day.is-today { font-weight: 750; }
+button.heatmap-day.is-selected { outline: 2px solid var(--ink); outline-offset: -2px; }
+.heatmap-legend { display: flex; align-items: center; gap: 6rpx; }
+.heatmap-key { width: 18rpx; height: 18rpx; border-radius: 4rpx; }
+.level-0 { background: var(--surface); }
+.level-1 { background: rgba(40,153,100,.17); }
+.level-2 { background: rgba(40,153,100,.32); }
+.level-3 { background: rgba(40,153,100,.49); }
+.level-4 { background: var(--success); }
+button.heatmap-day.level-4 { background: var(--success); color: var(--canvas); }
+.stacked-bars-detail { display: flex; flex-direction: column; gap: 14rpx; margin-top: 18rpx; padding: 22rpx; border: 1rpx solid var(--border-subtle); border-radius: 24rpx; background: var(--surface); color: var(--ink); }
+.trend-detail-date { font-size: 26rpx; font-weight: 650; }
+.trend-detail-group { display: flex; flex-direction: column; gap: 8rpx; }
+.trend-detail-heading { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; color: var(--muted); font-size: 22rpx; }
+.trend-detail-heading.is-focused { color: var(--ink); font-weight: 650; }
+.trend-detail-items { display: flex; flex-wrap: wrap; gap: 8rpx; }
+button.trend-detail-item { display: flex; align-items: center; gap: 8rpx; width: auto; max-width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 6rpx 14rpx; border-radius: 12rpx; background: var(--card); color: var(--ink); font-size: 23rpx; text-align: left; }
+button.trend-detail-item text { overflow-wrap: anywhere; min-width: 0; }
+button.trend-detail-item.is-focused { outline: 2rpx solid var(--ink); outline-offset: -2rpx; font-weight: 650; }
+.trend-detail-empty { color: var(--muted); font-size: 23rpx; }
+
+.trend-year-scroll { width: 100%; margin-top: 18rpx; white-space: nowrap; }
+.trend-year-grid { display: inline-flex; align-items: stretch; gap: 10rpx; padding: 0 4rpx 4rpx; }
+button.trend-year-tile { display: flex; flex-direction: column; gap: 10rpx; width: 228rpx; flex: none; min-width: 0; padding: 10rpx; border-radius: 14rpx; background: transparent; color: var(--ink); text-align: left; line-height: 1.2; }
+button.trend-year-tile.is-current { background: var(--surface); box-shadow: inset 0 0 0 2rpx var(--ink); }
+button.trend-year-tile[disabled] { background: transparent; color: var(--muted); opacity: 1; }
+.trend-year-tile-label { font-size: 23rpx; font-weight: 650; }
+.trend-year-mini-grid { display: grid; width: 100%; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 3rpx; }
+.trend-year-mini-cell { position: relative; aspect-ratio: 1; border-radius: 2rpx; }
+.trend-year-mini-cell.level-0 { background: var(--surface); }
+.trend-year-tile.is-current .trend-year-mini-cell.level-0 { background: var(--canvas); }
+.trend-year-mini-cell.is-outside { visibility: hidden; }
+.trend-year-mini-cell.is-future { opacity: .4; }
+button.trend-year-retry { width: auto; min-height: 44px; padding: 0 14rpx; border-radius: 14rpx; background: var(--surface); color: var(--ink); font-size: 23rpx; }
+.trend-year-status { margin-top: 16rpx; min-height: 44px; color: var(--muted); font-size: 24rpx; }
+
+button.heatmap-week-marker { grid-column: 1 / -1; justify-self: start; width: auto; min-width: 44px; min-height: var(--trend-marker-height); margin: -2rpx 0 0; padding: 0 10rpx; border-radius: 8rpx; background: transparent; color: var(--success); font-size: 21rpx; font-weight: 700; text-align: left; }
+.heatmap-footer { justify-content: flex-end; margin-top: 8rpx; }
+
+.trend-window { display: flex; align-items: center; gap: 4rpx; margin-left: auto; }
+button.trend-window-date { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3rpx; width: auto; min-width: 0; max-width: none; min-height: var(--trend-control-height); margin: 0; padding: 0; border: 0; background: transparent; color: var(--ink); font-size: 23rpx; font-weight: 650; line-height: normal; white-space: nowrap; }
+button.trend-window-date::after { border: 0; }
+button.trend-window-date[disabled] { background: transparent; color: var(--ink); opacity: 1; }
+.trend-window-range { color: var(--muted); font-size: 22rpx; font-weight: 400; }
+button.trend-window-arrow { display: flex; align-items: center; justify-content: center; flex: none; width: 36px; height: var(--trend-control-height); margin: 0; padding: 0; border-radius: 14rpx; background: transparent; color: var(--ink); }
+button.trend-window-arrow[disabled] { background: transparent; opacity: .4; }
+.trend-window-chevron { width: 13rpx; height: 13rpx; border: solid currentColor; border-width: 2rpx 2rpx 0 0; transform: rotate(45deg); }
+.trend-window-chevron.is-previous { transform: rotate(-135deg); }

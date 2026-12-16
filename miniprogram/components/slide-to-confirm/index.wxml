@@ -1,0 +1,24 @@
+<!-- 作者：DBAA-LCT｜滑动确认模板 -->
+<view class="sld" mark:localgesture="{{true}}">
+  <view class="sld-track {{skipMode ? 'is-skip' : ''}} {{phase === 'dragging' ? 'is-dragging' : ''}} {{phase === 'returning' ? 'is-returning' : ''}} {{phase === 'submitting' ? 'is-submitting' : ''}} {{done || busy || phase === 'submitting' ? 'is-open' : ''}} {{disabled && !done && !busy ? 'is-disabled' : ''}}" style="--offset:{{x}}px">
+    <view class="sld-say" style="opacity:{{labelOpacity}}" aria-hidden="true">
+      <text wx:if="{{skipMode}}">滑动<text class="sld-say-emphasis">跳过打卡</text></text>
+      <text wx:else>滑动打卡</text>
+    </view>
+    <input wx:if="{{skipMode}}" class="sld-reason" value="{{skipDraft}}" maxlength="24" placeholder="原因（选填）"
+      aria-label="跳过原因，选填" confirm-type="done" bindinput="updateSkipReason" disabled="{{disabled || busy || done || phase === 'submitting'}}"/>
+    <view class="sld-wash" aria-hidden="true">
+      <view wx:if="{{skipMode}}" class="sld-wash-label"><text>{{skipReason || skipLabel}}</text></view>
+    </view>
+    <button class="sld-grip" aria-label="{{skipMode ? (done ? '今日已跳过' : (busy || phase === 'submitting' ? '正在记录' : '滑动跳过打卡，也可轻点确认')) : (done ? '已打卡' : (busy || phase === 'submitting' ? '正在打卡' : '滑动打卡，也可轻点确认'))}}"
+      disabled="{{disabled || done || busy || phase === 'submitting'}}"
+      catchtouchstart="touchStart" catchtouchmove="touchMove" catchtouchend="touchEnd" catchtouchcancel="touchCancel" catchtap="accessibleConfirm">
+      <view wx:if="{{done || busy || phase === 'submitting'}}" class="sld-result">
+        <view wx:if="{{done}}" class="sld-check" aria-hidden="true"/>
+        <app-loading wx:else size="{{20}}" color="var(--fill-slab)" label=""/>
+        <text class="sld-result-label">{{skipMode ? (skipReason || skipLabel || '今日已跳过') : (done ? '已打卡' : '正在打卡')}}</text>
+      </view>
+      <view wx:else class="sld-arrow" style="opacity:{{arrowOpacity}}" aria-hidden="true"><view class="sld-arrow-line"/></view>
+    </button>
+  </view>
+</view>

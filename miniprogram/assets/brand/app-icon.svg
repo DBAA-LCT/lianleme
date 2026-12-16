@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="叠放的打卡卡片与完成勾">
+  <rect width="1024" height="1024" fill="#F9F8F4"/>
+  <rect x="218" y="180" width="504" height="592" rx="68" fill="#E8E6DC" stroke="#28302D" stroke-width="18"/>
+  <rect x="280" y="236" width="504" height="592" rx="68" fill="#FFFDF8" stroke="#28302D" stroke-width="18"/>
+  <path d="M389 526 485 622 673 414" fill="none" stroke="#D88D4A" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

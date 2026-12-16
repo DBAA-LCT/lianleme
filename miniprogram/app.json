@@ -1,0 +1,96 @@
+{
+  "pages": [
+    "pages/spider-track-preview/index",
+    "pages/web-login/index",
+    "pages/index/index",
+    "pages/project-invite/project-invite",
+    "pages/calendar-timeline/index",
+    "pages/calendar-timeline/timeline",
+    "pages/calendar/calendar",
+    "pages/share-detail/share-detail",
+    "pages/profile/profile"
+  ],
+  "subpackages": [
+    {
+      "root": "pages-projects",
+      "pages": [
+        "create/create",
+        "project-invite/project-invite",
+        "plan-manager/index",
+        "plan-schedule/index",
+        "share-preview/share-preview",
+        "checklist-share/index"
+      ]
+    },
+    {
+      "root": "pages-account",
+      "pages": [
+        "avatar-setup/avatar-setup",
+        "reminders/reminders",
+        "subscriptions/index",
+        "profile-detail/index",
+        "settings/index",
+        "topic-quota/index",
+        "tab-layout/index",
+        "account-privacy/account-privacy",
+        "about/index",
+        "getting-started/index",
+        "getting-started/demo",
+        "release-notes/index"
+      ]
+    },
+    {
+      "root": "pages-history",
+      "pages": [
+        "habit-detail/habit-detail"
+      ]
+    }
+  ],
+  "window": {
+    "navigationBarTitleText": "你练了么",
+    "navigationBarBackgroundColor": "#EDEDED",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#EDEDED"
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "tabBar": {
+    "custom": true,
+    "color": "#888888",
+    "selectedColor": "#242424",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/spider-track-preview/index",
+        "text": "今日",
+        "iconPath": "assets/tabs/checkin-preview-888888.png",
+        "selectedIconPath": "assets/tabs/checkin-preview-242424.png"
+      },
+      {
+        "pagePath": "pages/calendar-timeline/index",
+        "text": "日程",
+        "iconPath": "assets/tabs/calendar-888888.png",
+        "selectedIconPath": "assets/tabs/calendar-242424.png"
+      },
+      {
+        "pagePath": "pages/calendar/calendar",
+        "text": "统计",
+        "iconPath": "assets/tabs/statistics-888888.png",
+        "selectedIconPath": "assets/tabs/statistics-242424.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "assets/tabs/profile-888888.png",
+        "selectedIconPath": "assets/tabs/profile-242424.png"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "usingComponents": {
+    "app-loading": "/components/app-loading/index",
+    "feature-dot": "/components/feature-dot/index",
+    "fluent-emoji": "/components/fluent-emoji/index"
+  }
+}

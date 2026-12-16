@@ -1,0 +1,176 @@
+<!-- 作者：DBAA-LCT｜statistics-stack 页面预览 -->
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>打卡统计叠卡预览</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eeeaf1;color:#242424;font:15px -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif}header{max-width:1200px;margin:32px auto;padding:0 24px}h1{font-size:26px;margin:0 0 12px}header p{color:#716D66;line-height:1.7}.examples{display:flex;flex-wrap:wrap;gap:28px;padding:0 24px 48px;align-items:flex-start}.sample>h2{font-size:15px;font-weight:500;margin:0 0 12px}.device{--rpx:.5px;width:375px;padding:24px 18px;background:#f8fafc;border:1px solid #ddd6e5;border-radius:20px;--muted:#716D66;--line:rgba(50,39,61,.1);--card:#fffef9;--surface:#eeece7;--ink:#242424;--purple:#5b447e;--lavender:#d2c3f7;--lavender-soft:#eee7fb}.device.small{width:320px;--rpx:.42666667px;padding:20px 15.36px}button{font:inherit;box-sizing:border-box;cursor:pointer}span{box-sizing:border-box}.stats-habits{overflow:auto;scrollbar-width:none}button:disabled{cursor:not-allowed} .calendar-stats{margin-bottom:0!important}.below{padding:22px 0 4px;color:#716d66}.loading-spinner{width:18px;height:18px;border:2px solid #d2c3f7;border-top-color:#5b447e;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* finesse · component: statistics-stack · register=product · tokens: inherited+user-reference */
+.calendar-stats { --stats-rose:#FF0055; --stats-navy:#000066; --stats-pink:#fa00ff; --stats-mint:#01f998; --stats-lime:#c0f901; --stats-panel:rgba(0,0,0,.8); --stats-peach:#edb899; --stats-text:#FFF8F1; margin:0 0 calc(36 * var(--rpx)); padding-bottom:calc(24 * var(--rpx)); border-bottom:calc(1 * var(--rpx)) solid var(--line); }
+.stats-period { display:block; margin-top:calc(8 * var(--rpx)); color:var(--muted); font-size:calc(20 * var(--rpx)); font-weight:400; line-height:1.5; }
+.stats-heading { display:flex; align-items:center; justify-content:space-between; gap:calc(20 * var(--rpx)); margin-bottom:calc(12 * var(--rpx)); font-size:calc(30 * var(--rpx)); font-weight:700; }
+.stats-count { flex:none; color:var(--muted); font-size:calc(22 * var(--rpx)); font-weight:400; }
+.stats-deck { position:relative; height:calc(568 * var(--rpx)); margin:0 calc(8 * var(--rpx)); isolation:isolate; overflow:hidden; touch-action:pan-y; }
+.stats-drag-plane { position:absolute; inset:0; pointer-events:none; transition:transform .24s ease-out; }
+.stats-drag-plane.is-dragging { transition:none; }
+.stats-deck.count-1 { height:calc(440 * var(--rpx)); }
+.stats-deck.count-2 { height:calc(504 * var(--rpx)); }
+button.stats-card { pointer-events:auto; --card-angle:-8deg; --card-depth:905px; position:absolute; top:calc(44 * var(--rpx)); left:calc(24 * var(--rpx)); width:calc(100% - calc(112 * var(--rpx))); height:calc(380 * var(--rpx)); min-height:calc(88 * var(--rpx)); padding:0; margin:0; overflow:hidden; border:0; border-radius:calc(20 * var(--rpx)); outline:calc(3 * var(--rpx)) solid transparent; outline-offset:calc(5 * var(--rpx)); color:var(--stats-text); text-align:left; line-height:1.3; transform:translate3d(0,0,0) perspective(var(--card-depth)) rotateZ(var(--card-angle)); transition:transform .28s ease-out; box-shadow:0 calc(10 * var(--rpx)) calc(24 * var(--rpx)) rgba(50,39,61,.12); }
+button.stats-card.position-1 { transform:translate3d(calc(44 * var(--rpx)),calc(64 * var(--rpx)),0) perspective(var(--card-depth)) rotateZ(var(--card-angle)); }
+button.stats-card.position-2 { transform:translate3d(calc(88 * var(--rpx)),calc(128 * var(--rpx)),0) perspective(var(--card-depth)) rotateZ(var(--card-angle)); }
+.count-1 button.stats-card { width:calc(100% - calc(48 * var(--rpx))); }
+.stats-card.tone-0 { background:linear-gradient(180deg,var(--stats-rose) 0%,var(--stats-navy) 100%); }
+.stats-card.tone-1 { background:linear-gradient(180deg,var(--stats-pink) 0%,var(--stats-mint) 99%); }
+.stats-card.tone-2 { background:linear-gradient(180deg,var(--stats-lime) 0%,var(--stats-pink) 100%); }
+button.stats-card.is-open { --card-angle:0deg; --card-depth:1000px; }
+button.stats-card:active,button.stats-card.is-pressed { opacity:.9; }
+button.stats-card:focus-visible,button.stats-card.is-focus { outline-color:var(--purple); }
+button.stats-card[disabled],button.stats-habit[disabled] { opacity:.5; cursor:not-allowed; }
+.stats-spine { position:absolute; top:calc(12 * var(--rpx)); left:calc(20 * var(--rpx)); max-width:calc(100% - calc(40 * var(--rpx))); padding:calc(6 * var(--rpx)) calc(14 * var(--rpx)); border-radius:calc(20 * var(--rpx)); background:var(--stats-panel); color:var(--stats-text); font-size:calc(22 * var(--rpx)); font-weight:600; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; pointer-events:none; }
+.stats-cover { position:absolute; top:calc(68 * var(--rpx)); right:calc(20 * var(--rpx)); bottom:calc(24 * var(--rpx)); width:calc(45% - calc(34 * var(--rpx))); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(18 * var(--rpx)); text-align:center; pointer-events:none; }
+.stats-cover-emoji { font-size:calc(66 * var(--rpx)); line-height:1.2; }
+.stats-cover-title { display:-webkit-box; max-width:100%; padding:calc(8 * var(--rpx)) calc(12 * var(--rpx)); border-radius:calc(12 * var(--rpx)); background:var(--stats-panel); color:var(--stats-text); font-size:calc(25 * var(--rpx)); font-weight:600; line-height:1.4; overflow:hidden; overflow-wrap:anywhere; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.stats-cover-hint { margin-top:auto; padding:calc(6 * var(--rpx)) calc(12 * var(--rpx)); border-radius:calc(25 * var(--rpx)); background:var(--stats-peach); color:var(--stats-panel); font-size:calc(19 * var(--rpx)); font-weight:600; white-space:nowrap; }
+.stats-details { position:relative; display:flex; flex-direction:column; justify-content:space-between; width:55%; height:100%; padding:calc(24 * var(--rpx)); background:var(--stats-panel); color:var(--stats-text); transform-origin:left; transform:perspective(2000px) rotateY(-90deg); transition:transform .28s ease-out; backface-visibility:hidden; pointer-events:none; }
+.stats-card.is-open .stats-details { transform:perspective(2000px) rotateY(0deg); }
+.stats-card.is-open .stats-spine { visibility:hidden; }
+.stats-details-heading { color:var(--stats-peach); font-size:calc(24 * var(--rpx)); font-weight:600; }
+.stats-detail-row { display:flex; align-items:center; justify-content:space-between; gap:calc(8 * var(--rpx)); font-size:calc(20 * var(--rpx)); white-space:nowrap; }
+.stats-detail-row>div { display:flex; align-items:baseline; gap:calc(5 * var(--rpx)); }
+.stat-number { font-size:calc(38 * var(--rpx)); line-height:1.1; font-weight:700; font-variant-numeric:tabular-nums; }
+.stat-unit { color:var(--stats-peach); font-size:calc(18 * var(--rpx)); }
+.stats-dates { display:flex; flex-direction:column; gap:calc(6 * var(--rpx)); color:var(--stats-peach); font-size:calc(18 * var(--rpx)); white-space:nowrap; }
+.stats-switch-hint { display:block; margin:0 0 calc(8 * var(--rpx)); color:var(--muted); text-align:center; font-size:calc(22 * var(--rpx)); }
+.stats-habits { width:100%; white-space:nowrap; }
+.stats-habit-list { display:inline-flex; gap:calc(12 * var(--rpx)); padding:calc(8 * var(--rpx)) calc(4 * var(--rpx)); }
+button.stats-habit { display:inline-flex; align-items:center; justify-content:center; flex:none; width:auto; min-width:calc(88 * var(--rpx)); min-height:calc(88 * var(--rpx)); padding:0 calc(24 * var(--rpx)); margin:0; border:calc(1 * var(--rpx)) solid var(--line); border-radius:calc(44 * var(--rpx)); background:var(--card); color:var(--ink); font-size:calc(23 * var(--rpx)); line-height:1.3; white-space:nowrap; }
+button.stats-habit.active { background:var(--lavender); color:var(--purple); border-color:var(--purple); font-weight:600; }
+button.stats-habit:active { background:var(--lavender-soft); }
+button.stats-habit:focus-visible { outline:calc(3 * var(--rpx)) solid var(--purple); outline-offset:calc(2 * var(--rpx)); }
+.stats-state { display:flex; align-items:center; justify-content:center; gap:calc(14 * var(--rpx)); min-height:calc(440 * var(--rpx)); padding:calc(24 * var(--rpx)); border-radius:calc(20 * var(--rpx)); background:var(--card); color:var(--muted); font-size:calc(23 * var(--rpx)); line-height:1.6; }
+.stats-state button { flex:none; width:auto; min-width:calc(88 * var(--rpx)); min-height:calc(88 * var(--rpx)); padding:0 calc(18 * var(--rpx)); margin:0; border-radius:calc(24 * var(--rpx)); background:var(--surface); color:var(--ink); font-size:calc(24 * var(--rpx)); }
+.stats-state button:active { opacity:.7; }
+.stats-state button:focus-visible { outline:calc(3 * var(--rpx)) solid var(--purple); outline-offset:calc(3 * var(--rpx)); }
+@media(hover:hover) {
+  button.stats-habit:hover,.stats-state button:hover { background:var(--lavender-soft); }
+}
+@media(prefers-reduced-motion:reduce) { .stats-card,.stats-details,.stats-drag-plane { transition:none!important; } }
+</style><header><h1>打卡统计 · 叠卡组件</h1><p>示例数据。左右拖动卡片切换，松手后吸附；上下滑动继续滚动。也可以点选后排卡片和下方习惯。</p></header><main class="examples" id="examples"></main><script>
+const template = "          <div class=\"stats-drag-plane {{item.active && statsDragging ? 'is-dragging' : ''}}\" style=\"transform:translate3d({{item.active ? statsDragX : 0}}px,0,0); z-index:{{item.active ? 4 : item.position + 1}}\">\n          <button class=\"stats-card position-{{item.position}} tone-{{item.tone}} {{item.active ? 'is-open' : ''}}\" data-index=\"{{item.statsIndex}}\" onclick=\"pick(Number(this.dataset.index))\" aria-label=\"查看{{item.title}}的打卡统计\" aria-pressed=\"{{item.active}}\">\n            <span class=\"stats-spine\" aria-hidden=\"true\">{{item.emoji}} {{item.title}}</span>\n            <div class=\"stats-cover\" aria-hidden=\"true\">\n              <span class=\"stats-cover-emoji\">{{item.emoji}}</span>\n              <span class=\"stats-cover-title\">{{item.title}}</span>\n              <span class=\"stats-cover-hint\">{{item.active ? '正在查看' : '点选查看'}}</span>\n            </div>\n            <div class=\"stats-details\" aria-hidden=\"{{!item.active}}\">\n              <span class=\"stats-details-heading\">坚持的轨迹</span>\n              <div class=\"stats-detail-row\"><span>累计打卡</span><div><span class=\"stat-number\">{{item.total_days}}</span><span class=\"stat-unit\">天</span></div></div>\n              <div class=\"stats-detail-row\"><span>当前连续</span><div><span class=\"stat-number\">{{item.current_streak}}</span><span class=\"stat-unit\">天</span></div></div>\n              <div class=\"stats-detail-row\"><span>本月打卡</span><div><span class=\"stat-number\">{{item.month_days}}</span><span class=\"stat-unit\">天</span></div></div>\n              <div class=\"stats-dates\"><span>开始 {{item.firstDateText || '—'}}</span><span>最近 {{item.latestDateText || '—'}}</span></div>\n            </div>\n          </button>\n          </div>";
+const habits = [
+{id:'water',emoji:'💧',title:'喝水了么',total_days:26,current_streak:8,month_days:3,firstDateText:'2026.10.01',latestDateText:'2026.11.03'},
+{id:'work',emoji:'💼',title:'上班了么',total_days:21,current_streak:2,month_days:2,firstDateText:'2026.10.02',latestDateText:'2026.11.03'},
+{id:'read',emoji:'📖',title:'读书了么',total_days:18,current_streak:5,month_days:3,firstDateText:'2026.10.05',latestDateText:'2026.11.03'},
+{id:'run',emoji:'🏃',title:'跑步了么',total_days:12,current_streak:3,month_days:2,firstDateText:'2026.10.08',latestDateText:'2026.11.03'},
+{id:'sleep',emoji:'🌙',title:'早点睡了么',total_days:9,current_streak:1,month_days:1,firstDateText:'2026.10.12',latestDateText:'2026.11.02'}];
+function point(event, ending = false) {
+  const touches = ending ? event.changedTouches : event.touches
+  if (!touches || touches.length !== 1 || (event.touches && event.touches.length > 1)) return null
+  const touch = touches[0]
+  const x = touch.clientX == null ? touch.pageX : touch.clientX
+  const y = touch.clientY == null ? touch.pageY : touch.clientY
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null
+  return { x, y, id: touch.identifier, time: Number.isFinite(event.timeStamp) ? event.timeStamp : Date.now() }
+}
+
+class TouchGesture {
+  constructor(event) {
+    this.start = point(event)
+    this.samples = this.start ? [this.start] : []
+    this.axis = ''
+  }
+  update(event, ending = false) {
+    const next = point(event, ending)
+    if (!this.start || !next || next.id !== this.start.id) { this.start = null; return null }
+    const dx = next.x - this.start.x
+    const dy = next.y - this.start.y
+    if (!this.axis && Math.max(Math.abs(dx), Math.abs(dy)) >= 8) {
+      if (Math.abs(dx) > Math.abs(dy) * 1.2) this.axis = 'x'
+      else if (Math.abs(dy) > Math.abs(dx) * 1.2) this.axis = 'y'
+    }
+    this.samples.push(next)
+    while (this.samples.length > 2 && this.samples[1].time < next.time - 100) this.samples.shift()
+    const first = this.samples[0]
+    const velocity = next.time > first.time ? (next.x - first.x) / (next.time - first.time) : 0
+    return { x: next.x, dx, dy, velocity, axis: this.axis }
+  }
+}
+
+
+const wx={getWindowInfo:()=>({windowWidth:375})};
+const livePage={data:{habits,statsIndex:0,statsCards:[],statsLoading:false,statsError:false,statsDragX:0,statsDragging:false},ignorePageSwipe(){},
+  statsCardsFor(habits, selectedIndex) {
+    const count = Math.min(3, habits.length)
+    const offsets = count === 3 ? [-1, 1, 0] : count === 2 ? [1, 0] : [0]
+    return offsets.slice(0, count).map((offset, position) => {
+      const index = (selectedIndex + offset + habits.length) % habits.length
+      return { ...habits[index], statsIndex: index, position,
+        active: offset === 0, tone: index % 3 }
+    })
+  },
+  selectStats(event) {
+    if (Date.now() < (this.statsSuppressTapUntil || 0)) return
+    this.selectStatsIndex(Number(event.currentTarget.dataset.index))
+  },
+  selectStatsIndex(index) {
+    if (this.data.statsLoading || !Number.isInteger(index) || index < 0 || index >= this.data.habits.length) return
+    this.statsGesture = null
+    this.setData({ statsIndex: index, statsCards: this.statsCardsFor(this.data.habits, index),
+      statsDragX: 0, statsDragging: false })
+  },
+  onStatsTouchStart(event) {
+    this.ignorePageSwipe()
+    this.onStatsTouchCancel()
+    if (this.data.statsLoading || this.data.statsError || this.data.habits.length < 2) return
+    const gesture = new TouchGesture(event)
+    if (!gesture.start) return
+    gesture.selectedIndex = this.data.statsIndex
+    gesture.width = typeof wx !== 'undefined' && typeof wx.getWindowInfo === 'function'
+      ? wx.getWindowInfo().windowWidth : 375
+    this.statsGesture = gesture
+    this.setData({ statsDragX: 0, statsDragging: false })
+  },
+  onStatsTouchMove(event) {
+    if (!this.statsGesture) return
+    const movement = this.statsGesture.update(event)
+    if (!movement) { this.onStatsTouchCancel(); return }
+    if (Math.max(Math.abs(movement.dx), Math.abs(movement.dy)) >= 8) this.statsSuppressTapUntil = Date.now() + 350
+    // The locked vertical axis stays with native page scrolling.
+    if (movement.axis !== 'x') return
+    this.setData({ statsDragX: movement.dx, statsDragging: true })
+  },
+  onStatsTouchEnd(event) {
+    const gesture = this.statsGesture
+    this.statsGesture = null
+    if (!gesture) return
+    const movement = gesture.update(event, true)
+    this.setData({ statsDragX: 0, statsDragging: false })
+    if (!movement) { this.statsSuppressTapUntil = Date.now() + 350; return }
+    const distance = Math.abs(movement.dx)
+    if (Math.max(distance, Math.abs(movement.dy)) >= 8) this.statsSuppressTapUntil = Date.now() + 350
+    if (movement.axis !== 'x' || gesture.selectedIndex !== this.data.statsIndex) return
+    const flick = distance >= 24 && Math.abs(movement.velocity) >= .45 && movement.velocity * movement.dx > 0
+    if (distance < Math.max(44, gesture.width * .16) && !flick) return
+    const delta = movement.dx < 0 ? 1 : -1
+    this.selectStatsIndex((this.data.statsIndex + delta + this.data.habits.length) % this.data.habits.length)
+  },
+  onStatsTouchCancel() {
+    if (this.statsGesture || this.data.statsDragging) this.statsSuppressTapUntil = Date.now() + 350
+    this.statsGesture = null
+    this.setData({ statsDragX: 0, statsDragging: false })
+  },
+setData(patch){Object.assign(this.data,patch);const live=document.querySelector('#interactive');if(!live)return;if('statsCards' in patch){live.innerHTML=content('success',this.data.statsIndex)}else{const active=live.querySelector('.stats-card.is-open');if(active){const plane=active.parentElement;plane.classList.toggle('is-dragging',this.data.statsDragging);plane.style.transform='translate3d('+this.data.statsDragX+'px,0,0)'}}}};
+
+function cards(selected){return livePage.statsCardsFor(habits,selected)}
+function renderCard(item,forced=''){let html=template.replace(/\{\{([\s\S]*?)\}\}/g,(_,expr)=>Function('item','statsDragging','statsDragX','return ('+expr+')')(item,false,0));html=html.replace(/([\d.]+)rpx/g,(_,n)=>'calc('+n+' * var(--rpx))');if(forced)html=html.replace('class="stats-card','class="stats-card '+forced);return html}
+function stack(state,selected=0){if(state==='loading')return '<div class="stats-state"><i class="loading-spinner"></i>正在加载打卡统计…</div>';if(state==='error')return '<div class="stats-state">统计暂时加载失败<button onclick="pick(0)">重试</button></div>';if(state==='empty')return '<div class="stats-state">完成第一次打卡后，就会在这里留下坚持的轨迹。</div>';return '<div class="stats-deck count-3">'+cards(selected).map((item,i)=>{if(state==='default')item.active=false;let force=i===1&&state==='hover'?'is-hover':i===2&&state==='focus'?'is-focus':i===2&&state==='pressed'?'is-pressed':'';let html=renderCard(item,force);if(state==='disabled')html=html.replace('<button','<button disabled');return html}).join('')+'</div>'}
+function content(state,index=0){return '<section class="calendar-stats"><div class="stats-heading"><div><span>打卡统计</span><span class="stats-period">累计至今 · 本月为2026年11月</span></div><span class="stats-count">'+(index+1)+' / 5</span></div>'+stack(state,index)+(state==='success'?'<span class="stats-switch-hint">左右滑动切换，也可点选卡片</span><div class="stats-habits"><div class="stats-habit-list">'+habits.map((h,i)=>'<button class="stats-habit '+(i===index?'active':'')+'" onclick="pick('+i+')">'+h.emoji+' '+h.title+'</button>').join('')+'</div></div>':'')+'</section>'}
+function pick(index){livePage.selectStats({currentTarget:{dataset:{index}}})}
+const samples=[['interactive','实际效果 · 可拖动切换','success',false],['small','320px · 窄屏','success',true],['default','Default · 收起','default',false],['drag','Dragging · 拖动中','drag',false],['focus','Focus · 键盘焦点','focus',false],['pressed','Active · 按下','pressed',false],['disabled','Disabled · 禁用','disabled',false],['loading','Loading · 加载中','loading',false],['error','Error · 可重试','error',false],['empty','Empty · 首次使用','empty',false]];
+document.querySelector('#examples').innerHTML=samples.map(([id,label,state,small])=>'<section class="sample"><h2>'+label+'</h2><div class="device '+(small?'small':'')+'" id="'+id+'">'+content(state)+'</div></section>').join('');
+
+const dragSample=document.querySelector('#drag .stats-card.is-open');if(dragSample){dragSample.parentElement.classList.add('is-dragging');dragSample.parentElement.style.transform='translate3d(-36px,0,0)'}
+const live=document.querySelector('#interactive');let pointer=null;let tapIndex=null;
+function touch(e,end=false){const finger={clientX:e.clientX,clientY:e.clientY,identifier:e.pointerId};return{timeStamp:e.timeStamp,touches:end?[]:[finger],changedTouches:[finger]}}
+live.addEventListener('pointerdown',e=>{if(!e.target.closest('.stats-deck'))return;pointer=e.pointerId;tapIndex=e.target.closest('[data-index]')?.dataset.index;live.setPointerCapture(e.pointerId);livePage.onStatsTouchStart(touch(e))});
+live.addEventListener('pointermove',e=>{if(e.pointerId===pointer)livePage.onStatsTouchMove(touch(e))});
+live.addEventListener('pointerup',e=>{if(e.pointerId!==pointer)return;pointer=null;livePage.onStatsTouchEnd(touch(e,true));if(tapIndex!=null)pick(Number(tapIndex));if(live.hasPointerCapture(e.pointerId))live.releasePointerCapture(e.pointerId)});
+live.addEventListener('pointercancel',e=>{pointer=null;livePage.onStatsTouchCancel()});
+
+</script></html>

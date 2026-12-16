@@ -1,0 +1,4 @@
+<!-- 作者：DBAA-LCT｜用户头像模板 -->
+<image wx:if="{{src && !failed}}" class="avatar-image" src="{{src}}" mode="aspectFill"
+  lazy-load="{{lazyLoad}}" data-src="{{src}}" binderror="imageError"/>
+<text wx:else class="avatar-initial">{{initial}}</text>

@@ -1,0 +1,10 @@
+/* 作者：DBAA-LCT｜关于页面样式 */
+.about-page { padding-top: 64rpx; }
+.about-brand { display:flex; flex-direction:column; align-items:center; gap:20rpx; margin-bottom:64rpx; color:var(--ink); font-size:30rpx; font-weight:600; }
+.about-mark { display:flex; align-items:center; justify-content:center; width:120rpx; height:120rpx; border-radius:36rpx; background:var(--ink); color:var(--card); font-size:52rpx; }
+.about-card { overflow:hidden; border-radius:24rpx; background:var(--card); }
+.about-page .about-row { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:112rpx; padding:0 32rpx; margin:0; border-radius:0; background:transparent; color:var(--ink); font-size:28rpx; text-align:left; line-height:1.4; box-sizing:border-box; }
+.about-row + .about-row { border-top:1rpx solid var(--line); }
+.about-value { color:var(--muted); }
+.about-guide-caption { display:block; margin-top:4rpx; color:var(--muted); font-size:var(--text-caption); }
+.about-arrow { flex:none; width:16rpx; height:16rpx; margin-left:20rpx; border:solid var(--muted); border-width:0 2rpx 2rpx 0; transform:rotate(-45deg); }

@@ -1,0 +1,32 @@
+/* 作者：DBAA-LCT｜计划日历样式 */
+button.week-day, button.planner-calendar-toggle {
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.2;
+}
+
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 24rpx 0 0; }
+button.week-day { display: flex; flex-direction: column; align-items: center; gap: 16rpx; padding: 0 0 8rpx; font-size: 21rpx; color: var(--muted); }
+.weekday-label { display: flex; align-items: center; justify-content: center; width: 48rpx; height: 34rpx; }
+.week-day-selected .weekday-label { border-radius: 28rpx; background: var(--planner-selected, var(--surface)); color: var(--ink); font-weight: 650; }
+.weekday-date { display: block; min-width: 44rpx; height: 40rpx; line-height: 40rpx; text-align: center; font-size: 22rpx; }
+.week-day-selected .weekday-date { color: var(--ink); font-weight: 700; }
+.weekday-date.weekday-date-today { border-radius: 20rpx; background: var(--ink); color: var(--card); font-size: 24rpx; font-weight: 700; }
+button.week-day-muted { color: #a4a4a4; }
+.progress-ring { display: flex; align-items: center; justify-content: center; width: 44rpx; height: 44rpx; border-radius: 50%; }
+.progress-center { width: 31rpx; height: 31rpx; border-radius: 50%; background: var(--page-bg); }
+.planner-month-label { display: block; margin: 25rpx 16rpx 0; font-size: 28rpx; font-weight: 650; }
+.planner-month-grid { margin-top: 12rpx; row-gap: 6rpx; }
+.planner-month-weekday { display: block; padding: 5rpx 0; color: var(--muted); font-size: 21rpx; text-align: center; }
+.planner-month-grid button.week-day { min-height: 94rpx; justify-content: center; gap: 3rpx; padding: 8rpx 0; border-radius: 24rpx; }
+.planner-month-grid .week-day-selected { background: var(--planner-selected, var(--surface)); }
+button.planner-calendar-toggle { display: flex; align-items: center; justify-content: center; gap: 14rpx; min-height: 76rpx; margin: 2rpx auto 0; padding: 0 26rpx; color: var(--muted); font-size: 22rpx; }
+.planner-calendar-chevron { width: 12rpx; height: 12rpx; border: solid currentColor; border-width: 0 2rpx 2rpx 0; transform: translateY(-3rpx) rotate(45deg); }
+.planner-calendar-expanded .planner-calendar-chevron { transform: translateY(3rpx) rotate(225deg); }

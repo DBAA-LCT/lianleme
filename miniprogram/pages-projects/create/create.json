@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "新建待办",
+  "usingComponents": {
+    "fluent-emoji": "/components/fluent-emoji/index"
+  }
+}

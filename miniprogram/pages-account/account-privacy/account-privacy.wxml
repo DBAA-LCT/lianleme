@@ -1,0 +1,24 @@
+<!-- 作者：DBAA-LCT｜账号隐私模板 -->
+<view class="page account-privacy">
+  <block wx:if="{{closed}}">
+    <text class="page-title">账号已注销</text>
+    <text class="intro">重新开始会创建一个新账号。</text>
+    <text wx:if="{{error}}" class="deletion-error" aria-live="polite">{{error}}</text>
+    <button class="primary-btn account-action" bindtap="startAgain" disabled="{{restarting}}">
+      {{restarting ? '正在登录…' : '重新开始'}}
+    </button>
+  </block>
+  <block wx:else>
+    <text class="page-title">注销账号</text>
+    <text class="intro">注销的是你在「你练了么」的账号。</text>
+    <view class="card deletion-details">
+      <text>你的头像、昵称、打卡、随笔和照片将被清理。</text>
+      <text>待发提醒会取消，你分享过的打卡链接会失效。</text>
+      <text>仍有其他人参与的待办及其打卡记录会保留。</text>
+    </view>
+    <text wx:if="{{error}}" class="deletion-error" aria-live="polite">{{error}}</text>
+    <button class="primary-btn account-action delete-account" bindtap="confirmDeletion" disabled="{{deleting}}">
+      {{deleting ? '正在注销…' : '注销账号'}}
+    </button>
+  </block>
+</view>

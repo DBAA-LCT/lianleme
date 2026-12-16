@@ -1,0 +1,45 @@
+<!-- 作者：DBAA-LCT｜打卡随笔面板模板 -->
+<view class="note-overlay" style="bottom:{{keyboardHeight}}px">
+  <view class="bottom-sheet-shade" catchtouchmove="noop"/>
+  <view class="bottom-sheet note-sheet {{keyboardHeight ? 'keyboard-open' : ''}}" aria-role="dialog" aria-modal="{{true}}" aria-label="{{topicReply ? '话题随笔' : '打卡随笔'}}">
+    <view class="bottom-sheet-heading">
+      <view class="note-heading-copy">
+        <text>{{topicReply ? (post.id ? '编辑话题随笔' : '写话题随笔') : loading || loadError ? '打卡随笔' : post.content || (post.image_urls && post.image_urls.length) ? '编辑随笔' : '写随笔'}}</text>
+        <view wx:if="{{post.project_title && !keyboardHeight}}" class="note-heading-meta">
+          <text class="note-heading-project">{{post.project_title}}</text>
+          <text class="note-date">{{post.local_date}}</text>
+        </view>
+      </view>
+      <button class="bottom-sheet-close" bindtap="close" disabled="{{saving || closing}}" aria-label="关闭随笔编辑"><view class="bottom-sheet-close-mark" aria-hidden="true"/></button>
+    </view>
+    <view wx:if="{{loading}}" class="note-state"><app-loading size="{{32}}" label="正在加载随笔…"/></view>
+    <view wx:elif="{{loadError}}" class="note-state">
+      <text>{{loadError}}</text>
+      <button class="note-retry" bindtap="load">重新加载</button>
+    </view>
+    <scroll-view wx:else class="note-scroll" scroll-y style="max-height:{{bodyHeight}}px; --note-body-height:{{bodyHeight}}px">
+      <view wx:if="{{draftNotice && !keyboardHeight}}" class="note-draft-notice" aria-live="polite">
+        <text>{{draftNotice}}</text>
+        <view wx:if="{{draftConflict}}" class="note-draft-actions">
+          <button class="note-retry" bindtap="restoreDraft">恢复草稿</button>
+          <button class="note-retry" bindtap="discardDraft">使用已保存内容</button>
+        </view>
+      </view>
+      <view id="note-editor-content" class="note-editor">
+        <view wx:if="{{!topicReply && post.werun_steps != null}}" class="note-steps">
+          <text>打卡时累计 {{post.werun_steps}} 步</text>
+          <text>{{post.private_project || notePrivate ? '仅自己可见' : post.member_project ? '与随笔一起对成员可见' : '与随笔一起公开'}}</text>
+        </view>
+        <dynamic-editor id="checkin-note-editor" title="" historical="{{true}}" compact="{{true}}"
+          today-topic="{{todayTopic}}"
+          linked-topic="{{!!topicReply || !!post.topic}}"
+          can-submit="{{!topicReply || !!content.length || !!photos.length}}"
+          quick-privacy-menu="{{quickPrivacyMenu}}" picker-height="{{keyboardHeight ? pickerHeight : 0}}"
+          content="{{content}}" photos="{{photos}}" note-private="{{notePrivate}}" private-project="{{post.private_project}}" member-project="{{post.member_project}}"
+          busy="{{saving || closing || draftConflict}}" submit-label="保存" bindinput="setContent" bindchoosephotos="choosePhotos"
+          bindremovephoto="removePhoto" bindprivatechange="togglePrivate" bindsubmit="save"
+          bindlayoutchange="onEditorLayout" bindkeyboardchange="onKeyboardChange"/>
+      </view>
+    </scroll-view>
+  </view>
+</view>

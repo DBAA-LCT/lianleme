@@ -1,0 +1,37 @@
+<!-- 作者：DBAA-LCT｜个人资料模板 -->
+<view wx:if="{{profileLoading}}" class="detail-state"><app-loading size="{{40}}" label="正在加载个人资料…"/></view>
+<button wx:elif="{{profileError}}" class="detail-state" bindtap="loadProfile">加载失败，点此重试</button>
+<form wx:else bindsubmit="save">
+  <view class="detail-rows">
+    <button class="detail-row {{guideProfile ? 'guide-profile-static' : ''}}" open-type="{{guideProfile ? '' : 'chooseAvatar'}}" bindchooseavatar="chooseAvatar" disabled="{{saving}}" aria-label="更换头像">
+      <text>头像</text>
+      <view class="detail-avatar"><user-avatar src="{{avatarDraftPath || avatarPath || defaultAvatar}}" name="{{nicknameDraft || nickname}}"/></view>
+      <view class="detail-arrow" aria-hidden="true"/>
+    </button>
+    <button wx:if="{{!editingProfile}}" class="detail-row detail-name {{guideProfile ? 'guide-profile-target' : ''}}" bindtap="editProfile">
+      <text>昵称</text>
+      <text class="detail-value">{{nickname || '微信用户'}}</text>
+      <view class="detail-arrow" aria-hidden="true"/>
+    </button>
+    <view wx:else class="detail-row detail-name">
+      <text>昵称</text>
+      <input class="detail-input" name="nickname" type="{{guideProfile ? 'text' : 'nickname'}}" maxlength="40" value="{{nicknameDraft}}"
+        placeholder="输入昵称" aria-label="昵称" bindinput="setNickname" bindchange="setNickname" disabled="{{saving}}"/>
+    </view>
+  </view>
+  <view wx:if="{{codeEnabled && !editingProfile && !guideProfile}}" class="code-card">
+    <view class="detail-row">
+      <text>电脑登录</text>
+      <button wx:if="{{!loginCode}}" class="get-code" bindtap="getCode" disabled="{{requestingCode}}">{{requestingCode ? '正在获取…' : '获取验证码'}}</button>
+      <text wx:else class="code-time">{{seconds}} 秒后失效</text>
+    </view>
+    <view wx:if="{{loginCode}}" class="login-code">{{loginCode}}</view>
+    <view class="code-tip">{{loginCode ? '仅限本人登录，一次有效。请勿将验证码发给他人。' : '在电脑端输入验证码，即可登录当前账号。'}}</view>
+  </view>
+  <view wx:if="{{editingProfile}}" class="detail-actions">
+    <button class="secondary-btn" bindtap="cancelProfile" disabled="{{saving}}">取消</button>
+    <button class="primary-btn async-button" form-type="submit" disabled="{{saving}}">
+      <app-loading wx:if="{{saving}}" size="{{22}}" color="var(--canvas)" label=""/><text>保存</text>
+    </button>
+  </view>
+</form>

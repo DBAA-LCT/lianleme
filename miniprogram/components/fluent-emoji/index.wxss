@@ -1,0 +1,28 @@
+/* 作者：DBAA-LCT｜表情资源样式 */
+:host { display:inline; }
+.emoji-content { display:inline; }
+.project-emoji-plate { display:inline-flex; align-items:center; justify-content:center; width:1.65em; height:1.65em; border-radius:.44em .48em .43em .4em; vertical-align:middle; }
+.emoji-image { display:inline-block; width:1.18em; height:1.18em; vertical-align:-.18em; }
+.motion-fallback { display:none; }
+.motion-pending { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+.emoji-image { transform-origin:50% 58%; }
+/* Transforms are ignored on inline boxes, and the glyph fallback is a <text>. */
+.emoji-confirm, .emoji-loop { display:inline-block; transform-origin:50% 58%; }
+@keyframes emoji-confirm {
+  0% { transform:scale(.55) rotate(-10deg); }
+  38% { transform:scale(1.26) rotate(6deg); }
+  62% { transform:scale(.92) rotate(-3deg); }
+  100% { transform:scale(1) rotate(0deg); }
+}
+@keyframes emoji-loop {
+  0%, 100% { transform:translateY(0) scale(1) rotate(0deg); }
+  30% { transform:translateY(-6%) scale(1.055) rotate(-2deg); }
+  65% { transform:translateY(2%) scale(.985) rotate(2deg); }
+}
+.emoji-confirm { animation:emoji-confirm .56s cubic-bezier(.34,1.56,.64,1) both; }
+.emoji-loop { animation:emoji-loop 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion:reduce) {
+  .motion-image { display:none; }
+  .motion-fallback { display:inline-block; }
+  .emoji-confirm, .emoji-loop { animation:none; }
+}

@@ -1,0 +1,8 @@
+<!-- 作者：DBAA-LCT｜表情资源模板 -->
+<view class="{{plateTint ? 'project-emoji-plate' : 'emoji-content'}}" style="{{plateTint ? 'background-color:' + plateTint : ''}}">
+<block wx:for="{{parts}}" wx:key="offset">
+  <image wx:if="{{item.src && !failed['src' + item.offset]}}" class="emoji-image {{stateClass}} {{animated && motionReady['m' + item.offset] && !failed['motion' + item.offset] ? 'motion-fallback' : ''}}" src="{{item.src}}" mode="aspectFit" lazy-load="{{lazyLoad}}" aria-label="{{item.text}}" data-offset="{{item.offset}}" data-kind="src" data-source="{{item.src}}" binderror="imageError"/>
+  <image wx:if="{{animated && item.motion && !failed['motion' + item.offset]}}" class="emoji-image motion-image {{stateClass}} {{motionReady['m' + item.offset] ? '' : 'motion-pending'}}" src="{{item.motion}}" mode="aspectFit" lazy-load="{{lazyLoad}}" aria-label="{{item.text}}" data-offset="{{item.offset}}" data-kind="motion" data-source="{{item.motion}}" bindload="motionLoaded" binderror="imageError"/>
+  <text wx:if="{{!item.src || failed['src' + item.offset]}}" class="{{stateClass}} {{animated && motionReady['m' + item.offset] && !failed['motion' + item.offset] ? 'motion-fallback' : ''}}">{{item.text}}</text>
+</block>
+</view>

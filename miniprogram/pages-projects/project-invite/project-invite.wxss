@@ -1,0 +1,9 @@
+/* 作者：DBAA-LCT｜待办邀请样式 */
+.invite-page { padding-top:30rpx; }
+.invite-card { display:flex; flex-direction:column; align-items:flex-start; gap:20rpx; padding:36rpx; }
+.invite-scope { padding:8rpx 20rpx; border-radius:999rpx; background:var(--surface); color:var(--ink); font-size:24rpx; font-weight:600; }
+.invite-title { color:var(--ink); font-size:48rpx; font-weight:700; line-height:1.2; overflow-wrap:anywhere; }
+.invite-state { color:var(--muted); font-size:28rpx; line-height:1.65; }
+.invite-actions { display:grid; gap:16rpx; margin-top:32rpx; }
+.invite-state.card { display:flex; flex-direction:column; gap:16rpx; padding:32rpx; }
+.invite-state-title { color:var(--ink); font-size:32rpx; font-weight:700; }

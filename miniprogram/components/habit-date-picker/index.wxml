@@ -1,0 +1,28 @@
+<!-- 作者：DBAA-LCT｜日期选择器模板 -->
+<view class="meeting-card {{loading ? 'is-loading' : ''}}" aria-busy="{{loading}}">
+  <view class="header">
+    <picker class="month-picker" mode="date" fields="month" value="{{monthValue}}" start="2000-01-01" end="2099-12-31" disabled="{{loading}}" bindchange="pickMonth" aria-label="选择年份和月份">
+      <view class="date-selector"><app-loading wx:if="{{loading}}" size="{{22}}" label=""/><text>{{year}}年{{month}}月</text><view class="chevron"/></view>
+    </picker>
+    <button class="today-button" bindtap="today" disabled="{{loading}}">今天</button>
+  </view>
+  <view wx:if="{{!monthExpanded}}" class="date-nav-and-indicators" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel">
+    <view class="date-nav-container">
+      <button wx:for="{{weekDays}}" wx:key="key" class="day-item {{item.date === selectedDate ? 'day-active' : ''}} {{item.outMonth ? 'out-month' : ''}} {{item.isFuture ? 'is-future' : ''}}" data-date="{{item.date}}" bindtap="selectDay" disabled="{{loading || item.isFuture}}" aria-label="{{item.date + (item.checked ? '，已打卡' : '，未打卡') + (item.isFuture ? '，尚未到来' : '')}}" aria-pressed="{{item.date === selectedDate}}">
+        <view class="day-pill"><text class="day-name">{{item.weekday}}</text><text class="day-number">{{item.day}}</text><view class="day-mark {{item.checked ? 'is-checked' : ''}}" aria-hidden="true"/></view>
+      </button>
+    </view>
+  </view>
+  <view wx:else class="month-container" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel">
+    <view class="weekdays"><text wx:for="{{weekdays}}" wx:key="*this">{{item}}</text></view>
+    <view class="month-grid">
+      <button wx:for="{{monthDays}}" wx:key="key" class="month-day {{item.date === selectedDate ? 'day-active' : ''}} {{item.outMonth ? 'out-month' : ''}} {{item.isFuture ? 'is-future' : ''}}" data-date="{{item.date}}" bindtap="selectDay" disabled="{{loading || item.isFuture}}" aria-label="{{item.date + (item.checked ? '，已打卡' : '，未打卡') + (item.isFuture ? '，尚未到来' : '')}}" aria-pressed="{{item.date === selectedDate}}"><text class="month-number">{{item.day}}</text><view wx:if="{{item.checked}}" class="month-check"/></button>
+    </view>
+  </view>
+  <view class="calendar-nav">
+    <button class="nav-button" data-delta="-1" bindtap="navigate" disabled="{{loading || (!monthExpanded && atStart) || (monthExpanded && year === 2000 && month === 1)}}" aria-label="{{monthExpanded ? '上个月' : '上一周'}}">‹</button>
+    <button class="expand-button" bindtap="toggleMonth" disabled="{{loading}}" aria-expanded="{{monthExpanded}}">{{monthExpanded ? '按周查看' : '展开整月'}}<view class="chevron {{monthExpanded ? 'points-up' : ''}}"/></button>
+    <button class="nav-button" data-delta="1" bindtap="navigate" disabled="{{loading || (!monthExpanded && atEnd) || (monthExpanded && year === 2099 && month === 12)}}" aria-label="{{monthExpanded ? '下个月' : '下一周'}}">›</button>
+  </view>
+  <view wx:if="{{error}}" class="calendar-error" aria-role="alert"><text>{{error}}</text><button class="retry-button" bindtap="retry" disabled="{{loading}}">重试</button></view>
+</view>

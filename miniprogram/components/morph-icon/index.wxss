@@ -1,0 +1,19 @@
+/* 作者：DBAA-LCT｜变形图标样式 */
+.morph-icon { position: relative; display: block; flex: none; overflow: hidden; }
+.sprite {
+  position: absolute;
+  top: 0;
+  display: block;
+  width: 1200%;
+  height: 100%;
+  max-width: none;
+  animation: var(--morph-icon-press, none) 140ms steps(11) 2 alternate;
+}
+
+@keyframes morph-press {
+  to { transform: translateX(-91.666667%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sprite { animation: none; }
+}

@@ -1,0 +1,85 @@
+/* 作者：DBAA-LCT｜订阅计数样式 */
+/* finesse · component: subscription-counter · register=product */
+.counter {
+  --counter-black: #000;
+  --counter-white: #fff;
+  --counter-muted: #a0a0a0;
+  --counter-empty: #424242;
+  --flame-orange: #ef5205;
+  --flame-amber: #ff942e;
+  --flame-core: #fff4df;
+  --roll-duration: 420ms;
+  --roll-ease: cubic-bezier(.2,.75,.25,1);
+  padding:12rpx 24rpx 16rpx;
+  border-radius:44rpx;
+  background:var(--counter-black);
+}
+.counter-total { display:flex; align-items:center; gap:10rpx; }
+.counter-reel { position:relative; display:flex; justify-content:center; min-width:88rpx; overflow:hidden; }
+.counter-number { display:block; font-size:76rpx; line-height:1.1; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-2rpx; color:var(--counter-white); }
+.counter-previous { position:absolute; opacity:0; }
+.counter-unit { align-self:flex-end; margin-bottom:9rpx; font-size:26rpx; color:var(--counter-muted); }
+.counter-flame { position:relative; display:flex; align-items:center; justify-content:center; width:46rpx; height:58rpx; }
+.counter-flame-empty { opacity:.35; }
+.counter-flame-shape {
+  position:relative;
+  width:32rpx;
+  height:32rpx;
+  border-radius:8% 62% 56% 64%;
+  background:linear-gradient(135deg, var(--flame-orange) 38%, var(--flame-amber) 100%);
+  transform:translateY(4rpx) rotate(45deg);
+}
+.counter-flame-core {
+  position:absolute;
+  bottom:3rpx;
+  right:3rpx;
+  width:14rpx;
+  height:14rpx;
+  border-radius:12% 65% 58% 65%;
+  background:linear-gradient(135deg, var(--flame-amber), var(--flame-core) 62%);
+}
+.counter-spark { position:absolute; width:8rpx; height:8rpx; border-radius:50%; background:var(--flame-orange); opacity:0; }
+.counter-spark-north { --spark-x:-6rpx; --spark-y:-28rpx; }
+.counter-spark-east { --spark-x:30rpx; --spark-y:-16rpx; background:var(--flame-amber); }
+.counter-spark-south { --spark-x:19rpx; --spark-y:22rpx; }
+.counter-spark-west { --spark-x:-27rpx; --spark-y:9rpx; background:var(--flame-amber); }
+.counter-window { width:160rpx; overflow:hidden; margin-top:8rpx; }
+.counter-track { display:flex; transform:translateX(-32rpx); }
+.counter-mark-slot { display:flex; align-items:center; justify-content:center; flex:none; width:32rpx; height:12rpx; }
+.counter-mark { width:24rpx; height:6rpx; border-radius:6rpx; background:var(--counter-empty); }
+.counter-mark-filled { background:var(--counter-white); }
+.counter-adding .counter-current { animation:counter-roll-in var(--roll-duration) var(--roll-ease) both; }
+.counter-adding .counter-previous { animation:counter-roll-out var(--roll-duration) var(--roll-ease) both; }
+.counter-adding .counter-track { animation:counter-track-shift var(--roll-duration) var(--roll-ease) both; }
+.counter-adding .counter-flame-shape { animation:counter-flame-reform 540ms ease-in-out both; }
+.counter-adding .counter-spark { animation:counter-spark-burst 470ms 30ms ease-in-out both; }
+@keyframes counter-roll-in {
+  from { transform:translateY(100%); opacity:.2; }
+  to { transform:translateY(0); opacity:1; }
+}
+@keyframes counter-roll-out {
+  from { transform:translateY(0); opacity:1; }
+  to { transform:translateY(-100%); opacity:0; }
+}
+@keyframes counter-track-shift {
+  from { transform:translateX(0); }
+  to { transform:translateX(-32rpx); }
+}
+@keyframes counter-flame-reform {
+  0%,100% { transform:translateY(4rpx) rotate(45deg) scale(1); opacity:1; }
+  12% { transform:translateY(4rpx) rotate(45deg) scale(.82); opacity:1; }
+  40% { transform:translateY(4rpx) rotate(70deg) scale(.32); opacity:0; }
+  76% { transform:translateY(1rpx) rotate(42deg) scale(1.16); opacity:1; }
+}
+@keyframes counter-spark-burst {
+  0%,100% { transform:translate(0,0) scale(.35); opacity:0; }
+  22% { opacity:1; }
+  50% { transform:translate(var(--spark-x), var(--spark-y)) scale(1); opacity:1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .counter-adding .counter-current,
+  .counter-adding .counter-previous,
+  .counter-adding .counter-track,
+  .counter-adding .counter-flame-shape,
+  .counter-adding .counter-spark { animation:none; }
+}

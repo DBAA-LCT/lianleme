@@ -1,0 +1,115 @@
+/* 作者：DBAA-LCT｜bottom-sheet样式 */
+/* Shared layout for bottom-aligned dialogs. Each caller owns its content and actions. */
+.bottom-sheet-shade {
+  position:absolute;
+  inset:0;
+  background:rgba(36,35,31,.38);
+}
+
+.bottom-sheet {
+  --sheet-bottom-space:16rpx;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  box-sizing:border-box;
+  width:100%;
+  max-height:88%;
+  overflow:hidden;
+  padding-bottom:calc(var(--sheet-bottom-space) + env(safe-area-inset-bottom));
+  border-radius:28rpx 28rpx 0 0;
+  background:var(--card);
+  color:var(--ink);
+  box-shadow:0 -8rpx 32rpx rgba(36,35,31,.12);
+}
+
+.bottom-sheet-heading {
+  display:flex;
+  flex:none;
+  align-items:center;
+  justify-content:space-between;
+  gap:16rpx;
+  padding:10rpx var(--page-gutter);
+  border-bottom:1rpx solid var(--border-subtle);
+  font-size:34rpx;
+  font-weight:700;
+  line-height:1.25;
+}
+
+button.bottom-sheet-close {
+  display:flex;
+  flex:none;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  width:44px;
+  height:44px;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:var(--surface);
+  color:var(--ink);
+}
+
+button.bottom-sheet-close::after { border:0; }
+button.bottom-sheet-close:active { background:var(--surface-pressed); }
+button.bottom-sheet-close:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+button.bottom-sheet-close[disabled] { opacity:.55; }
+
+.bottom-sheet-close-mark {
+  position:relative;
+  width:16px;
+  height:16px;
+}
+
+.bottom-sheet-close-mark::before,.bottom-sheet-close-mark::after {
+  position:absolute;
+  top:7px;
+  left:0;
+  width:100%;
+  height:2px;
+  border-radius:2px;
+  background:currentColor;
+  content:'';
+}
+
+.bottom-sheet-close-mark::before { transform:rotate(45deg); }
+.bottom-sheet-close-mark::after { transform:rotate(-45deg); }
+
+.bottom-sheet-body {
+  flex:0 1 auto;
+  box-sizing:border-box;
+  width:100%;
+  min-height:0;
+  max-height:68vh;
+}
+
+.bottom-sheet-content {
+  padding:20rpx var(--page-gutter) 12rpx;
+}
+
+.bottom-sheet.keyboard-open {
+  max-height:100%;
+  padding-bottom:0;
+}
+
+.keyboard-open .bottom-sheet-body {
+  max-height:max(0px, calc(100vh - var(--sheet-keyboard, 0px) - 112px));
+}
+
+.keyboard-open .bottom-sheet-content {
+  padding-top:12rpx;
+  padding-bottom:20rpx;
+}
+
+.sheet-placeholder { color:var(--muted); }
+
+.bottom-sheet-footer {
+  display:flex;
+  flex:none;
+  align-items:center;
+  gap:12rpx;
+  padding:12rpx var(--page-gutter) 0;
+  border-top:1rpx solid var(--border-subtle);
+  background:var(--card);
+}

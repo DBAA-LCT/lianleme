@@ -1,0 +1,20 @@
+<!-- 作者：DBAA-LCT｜计划日历模板 -->
+<template name="plannerCalendar">
+  <text wx:if="{{calendarExpanded}}" class="planner-month-label">{{monthLabel}}</text>
+  <view class="week {{calendarExpanded ? 'planner-month-grid' : ''}}" aria-label="{{calendarExpanded ? monthLabel : '周历'}}">
+    <block wx:if="{{calendarExpanded}}">
+      <text wx:for="{{weekdays}}" wx:key="*this" class="planner-month-weekday">{{item}}</text>
+    </block>
+    <button wx:for="{{calendarExpanded ? monthDays : week}}" wx:key="key" class="week-day {{item.key === selectedDate ? 'week-day-selected' : ''}} {{item.muted ? 'week-day-muted' : ''}}" data-date="{{item.key}}" bindtap="selectDay" aria-label="{{(item.key === today ? '今天，' : '') + item.key + '，计划 ' + item.plannedCount + ' 项，已打卡 ' + item.plannedCheckins + ' 项，跳过 ' + item.plannedSkips + ' 项'}}" aria-pressed="{{item.key === selectedDate}}">
+      <text wx:if="{{!calendarExpanded}}" class="weekday-label">{{item.label}}</text>
+      <view class="progress-ring" style="background: conic-gradient(var(--planner-complete,#40c582) 0% {{item.checkinPercent}}%, var(--planner-skipped,#e9b936) {{item.checkinPercent}}% {{item.progressPercent}}%, var(--planner-track,#ececec) {{item.progressPercent}}% 100%);">
+        <view class="progress-center"/>
+      </view>
+      <text class="weekday-date {{item.key === today ? 'weekday-date-today' : ''}}">{{item.day}}</text>
+    </button>
+  </view>
+  <button class="planner-calendar-toggle {{calendarExpanded ? 'planner-calendar-expanded' : ''}}" bindtap="toggleCalendar" aria-expanded="{{calendarExpanded}}">
+    {{calendarExpanded ? '收起为周历' : '展开整月'}}
+    <view class="planner-calendar-chevron" aria-hidden="true"/>
+  </button>
+</template>

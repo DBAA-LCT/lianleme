@@ -1,0 +1,8 @@
+/* 作者：DBAA-LCT｜grid样式 */
+.suggested-emoji-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8rpx; }
+button.suggested-emoji { display:flex; align-items:center; justify-content:center; width:100%; min-height:44px; margin:0; padding:0; border:2rpx solid transparent; border-radius:16rpx; background:var(--surface); font-size:44rpx; line-height:1; }
+button.suggested-emoji.selected { border-color:var(--ink); background:var(--surface-pressed); }
+.project-icon-group { padding:8rpx 0 16rpx; }
+.project-icon-group-title { display:block; margin-bottom:8rpx; color:var(--muted); font-size:24rpx; font-weight:600; }
+.option-icon-plate { display:flex; align-items:center; justify-content:center; width:1.65em; height:1.65em; border-radius:.44em .48em .43em .4em; }
+.option-icon-image { width:1.18em; height:1.18em; }

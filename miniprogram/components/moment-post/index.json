@@ -1,0 +1,9 @@
+{
+  "component": true,
+  "usingComponents": {
+    "step-reading": "/components/step-reading/index",
+    "emoji-reactions": "/components/emoji-reactions/index",
+    "fluent-emoji": "/components/fluent-emoji/index",
+    "user-avatar": "/components/user-avatar/index"
+  }
+}

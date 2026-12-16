@@ -1,0 +1,66 @@
+<!-- 作者：DBAA-LCT｜导航排序模板 -->
+<view class="page navigation-layout {{previewTabs.length > 3 ? 'navigation-layout-two-rows' : ''}}">
+  <picker mode="selector" range="{{['独立按钮', '上滑手势']}}" value="{{layout.expandMode === 'swipe' ? 1 : 0}}" bindchange="changeExpandMode">
+    <view class="navigation-card navigation-expand-setting">
+      <text>菜单展开方式</text>
+      <view class="navigation-expand-value">
+        <text>{{layout.expandMode === 'swipe' ? '上滑手势' : '独立按钮'}}</text>
+        <view class="navigation-expand-chevron" aria-hidden="true"/>
+      </view>
+    </view>
+  </picker>
+  <view>
+    <view class="navigation-card navigation-order-list">
+      <text class="navigation-group-title">Dock 栏 · 2–5 项</text>
+      <text wx:if="{{!dockCount}}" class="navigation-section-label">将菜单栏选项移入这里</text>
+      <block wx:for="{{tabs}}" wx:key="id">
+      <view wx:if="{{index === dockCount}}" class="navigation-menu-title">
+        <text class="navigation-group-title">菜单栏</text>
+      </view>
+      <view class="navigation-order-row {{selectedId === item.id ? 'is-selected' : ''}} {{sort && sort.from === index ? 'is-moving' : ''}}"
+        data-id="{{item.id}}" bindtap="onEntryTap" aria-role="button" aria-pressed="{{selectedId === item.id}}"
+        style="{{sort ? 'transform: translateY(' + sort.offsets[index] + 'px)' : ''}}">
+        <button wx:if="{{!(hasDockStatistics && item.id === 'projectStatistics')}}" class="navigation-handle" data-id="{{item.id}}" aria-label="{{'调整' + item.text + '的位置'}}"
+          catchtouchstart="startSort" catchtouchmove="moveSort" catchtouchend="endSort" catchtouchcancel="cancelSort" catchtap="selectEntry">
+          <view class="navigation-grip" aria-hidden="true"/>
+        </button>
+        <view class="navigation-order-label">
+          <view class="navigation-order-icon">
+            <morph-icon name="{{item.icon}}" active="{{selectedId === item.id}}" size="{{38}}" aria-hidden="true"/>
+          </view>
+          <text>{{item.text}}</text>
+        </view>
+        <button wx:if="{{item.dockEnabled && item.id === 'statistics'}}" class="navigation-statistics-toggle"
+          catchtap="toggleStatistics" aria-expanded="{{statisticsExpanded}}" aria-label="{{statisticsExpanded ? '收起统计类型' : '展开统计类型'}}">
+          <view class="navigation-statistics-chevron {{statisticsExpanded ? 'is-expanded' : ''}}" aria-hidden="true"/>
+        </button>
+      </view>
+        <view wx:if="{{item.dockEnabled && item.id === 'statistics' && statisticsExpanded}}" class="navigation-linked-statistics">
+          <view class="navigation-statistics-pair">
+          <button class="navigation-statistics-option {{selectedId === 'statistics' ? 'is-current' : ''}}"
+            data-id="statistics" catchtap="selectEntry" aria-pressed="{{selectedId === 'statistics'}}">
+            <morph-icon name="statistics" active="{{selectedId === 'statistics'}}" size="{{38}}" aria-hidden="true"/>
+            <text>日期统计</text>
+          </button>
+          <view class="navigation-statistics-divider" aria-hidden="true"/>
+          <button class="navigation-statistics-option {{selectedId === 'projectStatistics' ? 'is-current' : ''}}"
+            data-id="projectStatistics" catchtap="selectEntry" aria-pressed="{{selectedId === 'projectStatistics'}}">
+            <morph-icon name="plan-tab" active="{{selectedId === 'projectStatistics'}}" size="{{38}}" aria-hidden="true"/>
+            <text>待办统计</text>
+          </button>
+          </view>
+        </view>
+      </block>
+      <view wx:if="{{dockCount === tabs.length}}" class="navigation-menu-title">
+        <text class="navigation-group-title">菜单栏</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="navigation-preview {{layout.expandMode === 'swipe' ? 'navigation-preview-swipe' : ''}}">
+    <text class="navigation-preview-title">预览</text>
+    <dock-preview id="navigation-dock-preview" wx:if="{{previewTabs.length}}" preview-tabs="{{previewTabs}}" preview-selected-id="{{selectedId}}"
+      preview-expand-mode="{{layout.expandMode}}"
+      bindpreviewselect="onPreviewSelect" aria-label="底部导航栏预览"/>
+  </view>
+</view>

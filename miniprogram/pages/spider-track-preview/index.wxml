@@ -1,0 +1,374 @@
+<!-- 作者：DBAA-LCT｜今日待办模板 -->
+<import src="../../utils/today-workbench.wxml"/>
+<template name="topic-vote-meter">
+  <view class="today-topic-vote-meter {{empty ? 'is-empty' : ''}}" aria-hidden="true">
+    <view class="today-topic-vote-track">
+      <view class="today-topic-vote-fill is-for" style="width:{{split}}%"/>
+      <view class="today-topic-vote-fill is-against" style="width:{{100 - split}}%"/>
+    </view>
+    <view class="today-topic-vote-divider" style="left:{{split}}%"/>
+  </view>
+</template>
+<button wx:if="{{christmasThemeAvailable}}"
+  class="today-theme-toggle {{(themeTransition ? themeTransition.christmasSeason : christmasSeason) ? 'is-on' : ''}} {{christmasGreetingOpen ? 'is-expanded' : ''}} {{reduceMotion ? 'reduce-motion' : ''}}"
+  style="top:{{navTitleCenter}}px" hover-class="today-theme-pressed" bindtap="toggleChristmasTheme"
+  disabled="{{!!themeTransition}}" aria-label="圣诞主题"
+  aria-pressed="{{themeTransition ? themeTransition.christmasSeason : christmasSeason}}">
+  <view class="today-theme-face" aria-hidden="true">
+    <view class="today-theme-art">
+      <image class="today-theme-icon today-theme-icon-gift" src="/assets/illustrations/christmas/gift.png" mode="aspectFit"/>
+      <view class="today-theme-tree">
+        <image class="today-theme-icon today-theme-icon-tree" src="/assets/illustrations/christmas/tree.png" mode="aspectFit"/>
+        <block wx:if="{{!christmasGreetingOpen}}">
+          <view class="today-theme-sparkle today-theme-sparkle-top"/>
+          <view class="today-theme-sparkle today-theme-sparkle-left"/>
+          <view class="today-theme-sparkle today-theme-sparkle-right"/>
+        </block>
+      </view>
+    </view>
+    <text class="today-theme-label">Merry Christmas</text>
+  </view>
+</button>
+<block wx:for="{{themeTransition ? ['live', 'reveal'] : ['live']}}" wx:for-item="themeLayer" wx:key="*this">
+<view class="seasonal-page-shell {{themeLayer === 'reveal' ? 'today-reveal-frame' : ''}} {{themeLayer === 'reveal' && !themeTransition.christmasSeason ? 'is-returning' : ''}}"
+  aria-hidden="{{themeLayer === 'reveal'}}"
+  style="{{themeLayer === 'reveal' ? (themeTransition.seasonalPageStyle || seasonalPageStyle) + ';--theme-reveal-duration:' + themeTransition.duration + 'ms' : (themeTransition ? '' : seasonalPageStyle)}}">
+<view id="{{themeLayer === 'reveal' ? 'today-theme-reveal' : ''}}"
+  class="workbench {{themeLayer === 'reveal' ? 'today-reveal-workbench' : ''}} {{(themeTransition ? themeLayer === 'reveal' : christmasSeason) ? 'christmas-workbench' : ''}} {{reduceMotion ? 'reduce-motion' : ''}}"
+  bindanimationend="onThemeRevealEnd">
+  <text class="tab-nav-title" style="top:{{navTitleCenter}}px">今日</text>
+  <view class="workbench-shell" style="top:{{topInset}}px">
+    <view class="project-detail">
+      <view wx:if="{{activeCard[0].isGuide}}" class="guide-tip">
+        <text class="guide-label">示例待办</text>
+        <text>{{guide.stage === 'viewed' ? '准备好了？新建一个自己的待办。' : guide.stage === 'checked' ? '打卡完成，打开「今日随笔」看看示例。' : activeCard[0].my_checkin.skipped ? '可以撤销跳过，再体验一次打卡。' : '试着完成一次打卡，看看记录是什么样子。'}}</text>
+      </view>
+      <view wx:if="{{activeId}}" class="project-card-frame switch-motion-{{cardSwitchMotion}}">
+        <stack-deck id="{{themeLayer === 'live' ? 'current-project-card' : ''}}" standalone="{{true}}" christmas="{{themeTransition ? themeLayer === 'reveal' : christmasSeason}}" card-tint="{{cardTints[activeId]}}" layout="stack" items="{{activeCard}}" selection-date="{{selectionDate}}"
+          busy="{{actionBusy}}" busy-id="{{activeActionId}}" finishing-id="{{finishingId}}"
+          reversing-id="{{reversingId}}" favorite-busy-id="{{favoriteBusyId}}"
+          timing="{{!activeCard[0].unplannedToday && checkinTimer && checkinTimer.id === activeId}}"
+          timer-text="{{timerText}}" timer-stopped="{{!!checkinTimer.stoppedAt}}" timer-elsewhere="{{checkinTimer && checkinTimer.id !== activeId}}"
+          suspended="{{refreshing || undoing || reminderAdding || !!recordHistoryId}}"
+          bindcheckin="checkIn" bindreminderintent="prepareCheckinReminder" bindreminderupdated="onCardReminderUpdated"
+          reminder-time-expanded="{{reminderEditor.id === activeId}}" bindremindertime="toggleReminderTime"
+          bindtimerstart="startCheckinTimer" bindtimerfinish="finishTimedCheckin" bindtimercancel="cancelCheckinTimer"
+          bindsharecheckin="shareCheckin" bindinvite="openProjectInvite" bindeditnote="editNote" bindopen="openFeed" bindcancelcheckin="confirmCancelCheckin" bindcheckinrecords="openCheckinRecords">
+          <template wx:if="{{activeCard[0].goalProgress}}" is="todayDurationGoal" data="{{goalProgress: activeCard[0].goalProgress}}"/>
+          <view wx:elif="{{activeCard[0].durationText}}" class="checkin-timer">
+            <text class="timer-duration">本次用时 {{activeCard[0].durationText}}</text>
+          </view>
+        </stack-deck>
+      </view>
+      <view wx:elif="{{loading}}" class="project-placeholder"><app-loading size="{{40}}" label="正在加载今日安排…"/></view>
+      <view wx:elif="{{loadError}}" class="project-placeholder"><text>今日安排加载失败</text><button class="project-link" bindtap="load">重新加载</button></view>
+      <view wx:else class="project-empty">
+        <view class="project-empty-main">
+          <view class="project-empty-copy">
+            <text class="project-empty-title">今天还没有安排</text>
+            <text class="project-empty-description">从一件想做的小事开始，也可以把已有待办加到今天。</text>
+          </view>
+          <image class="project-empty-art {{(themeTransition ? themeLayer === 'reveal' : christmasSeason) ? 'project-empty-christmas-art' : ''}}"
+            src="{{(themeTransition ? themeLayer === 'reveal' : christmasSeason) ? '/assets/illustrations/christmas/apple.png' : emptyTodayArt}}" mode="aspectFit" aria-hidden="true"/>
+        </view>
+        <view class="project-empty-actions">
+          <button class="queue-create" bindtap="openCreateProject" aria-label="新建待办">＋</button>
+          <button class="project-link" bindtap="openProjects">管理待办</button>
+          <button wx:if="{{checkinTimer && canResumeOutsideTimer}}" class="project-link" bindtap="resumeOutsideTimer">加入今天并继续计时</button>
+          <button wx:if="{{checkinTimer}}" class="project-link" bindtap="cancelCheckinTimer">取消计时 {{timerText}}</button>
+        </view>
+      </view>
+      <view wx:if="{{reminderEditor && reminderEditor.id === activeId}}" class="reminder-child-card"
+        mark:localgesture="{{true}}" aria-label="打卡提醒设置">
+        <view class="reminder-schedule">
+          <view class="reminder-schedule-copy" aria-live="polite">
+            <text class="reminder-schedule-count">{{activeCard[0].reminderDue || ('还会提醒 ' + (activeCard[0].reminderCount || 0) + ' 次')}}</text>
+            <text class="reminder-schedule-next">{{activeCard[0].reminderNext ? '下次提醒 · ' + activeCard[0].reminderNext : '暂无下次提醒'}}</text>
+          </view>
+          <button wx:if="{{!activeCard[0].today_only}}" class="reminder-add" catchtap="addReminder"
+            disabled="{{!activeCard[0].reminderReady || reminderAdding || reminderEditor.saving || actionBusy || refreshing || undoing}}"
+            aria-label="{{reminderEditor.retryAdd ? '重试保存已授权的提醒' : '增加一次订阅提醒'}}">{{reminderAdding ? '处理中…' : reminderEditor.retryAdd ? '重试保存' : '+1 次订阅'}}</button>
+        </view>
+        <time-scrubber value="{{reminderEditor.time}}" disabled="{{reminderEditor.saving || reminderAdding}}" bindchange="changeReminderTime"/>
+        <view class="reminder-child-actions">
+          <button class="reminder-child-action reminder-child-close" catchtap="closeReminderTime" disabled="{{reminderEditor.saving || reminderAdding}}"
+            aria-label="收起提醒设置">收起</button>
+          <button class="reminder-child-action" catchtap="saveReminderTime"
+            disabled="{{reminderEditor.saving || reminderAdding || actionBusy || refreshing || undoing}}">{{reminderEditor.saving ? '保存中…' : reminderEditor.manage ? '保存时间' : '完成'}}</button>
+          <button wx:if="{{reminderEditor.manage}}" class="reminder-child-action {{activeCard[0].reminderChecked ? 'reminder-child-cancel' : ''}}" catchtap="toggleManagedReminder"
+            disabled="{{reminderEditor.saving || reminderAdding || actionBusy || refreshing || undoing}}">{{activeCard[0].reminderChecked ? '取消订阅提醒' : '订阅提醒'}}</button>
+        </view>
+      </view>
+      <button wx:if="{{niumaClockLinkEnabled && !activeCard[0].unplannedToday && activeCard[0].niumaClockLinkLabel}}" class="project-link niuma-clock-link"
+        mark:localgesture="{{true}}" catchtap="openNiumaClock">{{activeCard[0].niumaClockLinkLabel}} <text aria-hidden="true">›</text></button>
+    </view>
+    <view class="project-queue {{activeId ? '' : 'is-empty'}}" mark:localgesture="{{true}}">
+      <template is="todayQueueHeading" data="{{activeId, christmasSeason: themeTransition ? themeLayer === 'reveal' : christmasSeason, christmasProgress, checkinTimer, canResumeOutsideTimer, cardTints, actionBusy, refreshing, loadError, undoing, hasShareableProjects}}"/>
+      <scroll-view class="queue-list" data-theme-layer="{{themeLayer}}" bindscroll="trackQueueScroll"
+        scroll-into-view="{{themeLayer === 'live' ? queueScrollTarget : ''}}"
+        scroll-top="{{themeLayer === 'reveal' ? themeTransition.scrollTop : undefined}}" scroll-y="{{true}}" show-scrollbar="{{false}}">
+        <template is="todayQueueRows" data="{{projects, awaitingQueueId, activeId, actionBusy, refreshing, favoriteBusyId, undoing, muscleArt, checkinTimer, timerText}}"/>
+        <view wx:if="{{unplannedCount}}" class="queue-filter">
+          <button class="project-link queue-filter-toggle" bindtap="toggleUnplanned" aria-expanded="{{showUnplanned}}"
+            disabled="{{actionBusy || refreshing || !!favoriteBusyId || undoing}}">
+            <text>{{showUnplanned ? '收起未安排待办' : '展开未安排待办'}}（{{unplannedCount}}）</text>
+            <view class="queue-filter-chevron {{showUnplanned ? 'is-expanded' : ''}}" aria-hidden="true"/>
+          </button>
+        </view>
+        <navigator class="today-release-card" url="/pages-account/release-notes/index"
+          hover-class="today-release-pressed"
+          aria-label="查看最新更新 {{latestRelease.version}} {{latestRelease.title}}">
+          <view class="today-release-art" aria-hidden="true">
+            <view class="today-release-orbit"/>
+            <view class="today-release-sparkle">✦</view>
+          </view>
+          <view class="today-release-copy">
+            <view class="today-release-meta">
+              <text class="today-release-label">最新更新</text>
+              <feature-dot wx:if="{{themeLayer === 'live'}}" target="releaseNotes"/>
+              <text>{{latestRelease.version}} · {{latestRelease.date}}</text>
+            </view>
+            <text class="today-release-title">{{latestRelease.title}}</text>
+          </view>
+          <view class="today-release-cta" aria-hidden="true">
+            <text>查看</text>
+            <view class="today-release-arrow"/>
+          </view>
+        </navigator>
+        <view class="queue-bottom-spacer" aria-hidden="true"/>
+      </scroll-view>
+    </view>
+  </view>
+</view>
+  <block wx:if="{{themeLayer === 'reveal'}}">
+    <view class="theme-ornament theme-ornament-bell">
+      <view class="theme-ornament-swing"><view class="theme-ornament-loop"/><view class="theme-bell-shape"/></view>
+    </view>
+    <view class="theme-ornament theme-ornament-bauble">
+      <view class="theme-ornament-swing"><view class="theme-ornament-loop"/><view class="theme-bauble-shape"/></view>
+    </view>
+    <view class="theme-ornament theme-ornament-gift">
+      <view class="theme-ornament-swing">
+        <view class="theme-ornament-loop"/>
+        <image class="theme-ornament-gift-image" src="/assets/illustrations/christmas/gift.png" mode="aspectFit"/>
+      </view>
+    </view>
+  </block>
+</view>
+</block>
+<view wx:if="{{themeTransition}}" class="today-reveal-guard" aria-hidden="true"
+  catchtap="ignoreDrawerShadeTouch" catchtouchstart="ignoreDrawerShadeTouch" catchtouchmove="ignoreDrawerShadeTouch" catchtouchend="ignoreDrawerShadeTouch"/>
+<view class="seasonal-page-shell" style="{{seasonalPageStyle}}">
+<view wx:if="{{checklistShare}}" class="today-drawer-overlay">
+  <view class="bottom-sheet-shade" bindtap="resetChecklistShare" catchtouchmove="ignoreDrawerShadeTouch"/>
+  <view class="bottom-sheet checklist-share-sheet" aria-role="dialog" aria-modal="true" aria-label="分享今日清单">
+    <view class="bottom-sheet-heading">
+      <text>分享今日清单</text>
+      <button class="bottom-sheet-close" bindtap="resetChecklistShare" aria-label="关闭">
+        <view class="bottom-sheet-close-mark" aria-hidden="true"/>
+      </button>
+    </view>
+    <template is="todayShareControls" data="{{checklistShare}}"/>
+    <view class="bottom-sheet-footer checklist-share-footer">
+      <block wx:if="{{checklistShare.error}}">
+        <text class="checklist-share-error">{{checklistShare.error}}</text>
+        <button class="secondary-btn" bindtap="prepareChecklistShare">重试</button>
+      </block>
+      <button wx:else id="send-checklist-share" class="primary-btn" open-type="share" disabled="{{!checklistShare.shareId}}">
+        <morph-icon class="checklist-send-icon" name="share" size="{{34}}" animate="{{false}}" aria-hidden="true"/>
+        <text>{{checklistShare.selected.length && !checklistShare.shareId ? '正在准备分享…' : '发给微信好友'}}</text>
+      </button>
+      <text class="muted">链接有效期为 24 小时。收到链接的人可以加入公开或好友待办。私密待办仅供查看。</text>
+    </view>
+  </view>
+</view>
+
+<view wx:if="{{feedOpen && (feedProject || sharedNote)}}" class="today-drawer-overlay">
+  <view class="today-drawer-shade" bindtap="closeFeed" catchtouchmove="ignoreDrawerShadeTouch"/>
+  <view class="today-drawer {{topicPickerOpen ? 'is-topic-picker' : ''}}"
+    aria-role="dialog" aria-modal="true" aria-label="{{topicPickerOpen ? '设置今日话题' : '今日随笔'}}">
+    <view class="drawer-surface">
+      <view class="drawer-grabber" aria-hidden="true"/>
+      <view class="drawer-heading">
+        <view class="drawer-illustration" aria-hidden="true">
+          <image wx:if="{{!topicPickerOpen}}" src="{{timelineArt}}" mode="aspectFit"/>
+        </view>
+        <view class="drawer-heading-copy">
+          <text class="drawer-eyebrow">{{topicPickerOpen ? feedProject.title : '今日随笔'}}</text>
+          <text class="drawer-title">{{topicPickerOpen ? (todayTopic.content ? '更换今日话题' : '设置今日话题') : feedProject.title || '随笔'}}</text>
+        </view>
+        <button wx:if="{{topicPickerOpen}}" class="topic-picker-close" bindtap="cancelTodayTopic"
+          disabled="{{topicSaving}}" aria-label="返回今日随笔">返回随笔</button>
+        <button wx:else class="drawer-close" bindtap="closeFeed" aria-label="关闭随笔">
+          <image class="drawer-close-mark" src="/assets/illustrations/journal-close.png" mode="aspectFit" aria-hidden="true"/>
+        </button>
+      </view>
+      <scroll-view class="drawer-scroll" scroll-y enhanced show-scrollbar="{{false}}" scroll-into-view="{{noteAnchor}}" bindscroll="closeDrawerMenus">
+        <view class="drawer-scroll-content">
+        <text wx:if="{{sharedTopic && !topicPickerOpen && sharedTopic !== todayTopic.content}}"
+          class="drawer-shared-topic"># {{sharedTopic}}</text>
+        <view wx:if="{{!feedLoading && !feedError && !sharedUnavailable && (todayTopic.content || todayTopic.can_publish)}}" class="today-topic" id="topic-picker-start">
+          <view class="today-topic-heading">
+            <text class="today-topic-label">{{customTopicOpen ? '自建话题' : topicChoices.length === 3 ? '抽到 3 道题，选 1 道' : topicPickerOpen ? '从题库抽题' : '今日话题'}}</text>
+            <button wx:if="{{todayTopic.content && todayTopic.can_publish && !topicPickerOpen}}"
+              class="today-topic-link today-topic-change" bindtap="openTopicReplacement">换话题</button>
+          </view>
+          <view wx:if="{{todayTopic.content && !topicPickerOpen}}">
+            <topic-stack class="today-topic-stack" topics="{{[todayTopic]}}" />
+            <view wx:if="{{topicVote}}" class="today-topic-vote topic-poll {{reduceMotion ? 'is-static' : ''}}" aria-label="正反方投票">
+              <view class="today-topic-vote-results" aria-live="polite">
+                <view class="today-topic-vote-scores">
+                  <text wx:for="{{topicVote.sides}}" wx:key="side" class="today-topic-vote-score is-{{item.side}}"
+                    aria-label="{{item.label}}，{{item.count}} 票，{{item.percent}}%">{{item.count}} 票 · {{item.percent}}%</text>
+                </view>
+                <template is="topic-vote-meter" data="{{split: topicVote.split, empty: !topicVote.hasVotes}}"/>
+              </view>
+              <view class="today-topic-vote-options">
+                <view wx:for="{{topicVote.sides}}" wx:key="side" class="today-topic-side is-{{item.side}} {{topicVote.my_side === item.side ? 'is-voted' : ''}}">
+                  <button class="today-topic-side-choice" data-side="{{item.side}}" bindtap="castTopicVote"
+                    disabled="{{topicVoting || !topicVote.can_vote}}" aria-pressed="{{topicVote.my_side === item.side}}"
+                    aria-label="{{item.label}}，{{item.option}}，{{item.count}}人">
+                    <view class="today-topic-side-copy">
+                      <text class="today-topic-side-heading">{{item.label}}</text>
+                      <text class="today-topic-side-option">{{item.option}}</text>
+                    </view>
+                    <view class="today-topic-voted-mark" aria-hidden="{{true}}">
+                      <view/>
+                    </view>
+                  </button>
+                  <view wx:if="{{item.count}}" class="today-topic-voters">
+                    <image wx:for="{{item.voters}}" wx:for-item="voter" wx:key="id" class="today-topic-voter"
+                      src="{{voter.avatar}}" mode="aspectFill" aria-label="{{voter.nickname}}"/>
+                    <text wx:if="{{item.count > item.voters.length}}" class="today-topic-extra-voters">+{{item.count - item.voters.length}}</text>
+                  </view>
+                </view>
+              </view>
+            </view>
+            <text wx:if="{{topicVoteError}}" class="today-topic-error" aria-live="polite">{{topicVoteError}}</text>
+            <button wx:if="{{todayTopic.can_link_notes && canWriteTopicNote && (!ownTopicNoteQuestion || ownTopicNoteQuestion === todayTopic.content)}}" class="today-topic-write"
+              bindtap="writeTopicNote" disabled="{{!!noteEditor || actionBusy}}">
+              <text>写话题随笔</text>
+            </button>
+          </view>
+          <view wx:elif="{{todayTopic.can_publish}}">
+            <view wx:if="{{customTopicOpen}}" class="custom-topic-form">
+              <textarea class="custom-topic-input" placeholder="写一个想和大家聊的问题" aria-label="输入自建话题"
+                value="{{customTopicText}}" maxlength="120" bindinput="setCustomTopicText" disabled="{{topicSaving}}" cursor-spacing="20"/>
+              <text class="custom-topic-hint">发布后成为这个待办的今日话题。经人工收录后，其他人才能从题库抽到。</text>
+            </view>
+            <view wx:elif="{{topicChoices.length}}" class="today-topic-candidates">
+              <topic-stack class="today-topic-stack" topics="{{topicChoices}}" choosing selected="{{topicSelection}}" bindchange="selectDrawnTopic"
+                disabled="{{topicDrawing || topicSaving}}" />
+            </view>
+            <view wx:if="{{customTopicOpen || topicSelection !== -1}}" class="topic-vote-settings topic-poll">
+              <view class="topic-vote-settings-heading">
+                <text>开启投票</text>
+                <switch checked="{{!!topicVoteDraft}}" color="#24231f" bindchange="toggleTopicVote"
+                  disabled="{{topicDrawing || topicSaving}}" aria-label="开启投票"/>
+              </view>
+              <block wx:if="{{topicVoteDraft}}">
+                <text class="custom-topic-hint">每项最多 {{topicVoteOptionLimit}} 字</text>
+                <template is="topic-vote-meter" data="{{split: 50, empty: true}}"/>
+                <view class="topic-vote-option-fields">
+                  <input class="topic-vote-option-input is-for" placeholder="正方选项" aria-label="正方选项"
+                    value="{{topicVoteDraft[0]}}" maxlength="{{topicVoteOptionLimit}}" data-index="0"
+                    bindinput="setTopicVoteOption" disabled="{{topicDrawing || topicSaving}}" cursor-spacing="20"/>
+                  <input class="topic-vote-option-input is-against" placeholder="反方选项" aria-label="反方选项"
+                    value="{{topicVoteDraft[1]}}" maxlength="{{topicVoteOptionLimit}}" data-index="1"
+                    bindinput="setTopicVoteOption" disabled="{{topicDrawing || topicSaving}}" cursor-spacing="20"/>
+                </view>
+              </block>
+            </view>
+            <text wx:if="{{topicError}}" id="topic-picker-error" class="today-topic-error" aria-live="polite">{{topicError}}</text>
+            <view wx:if="{{!topicChoices.length && !customTopicOpen}}">
+              <button class="today-topic-draw" bindtap="drawTodayTopic" disabled="{{topicDrawing}}">
+                <view class="today-topic-deck" aria-hidden="{{true}}"><view/></view>
+                <view><text>{{topicDrawing ? '抽题中…' : '抽 3 道题'}}</text></view>
+              </button>
+              <button wx:if="{{todayTopic.can_create_custom && topicQuota && (topicQuota.unlimited || topicQuota.remaining > 0)}}" class="custom-topic-entry"
+                bindtap="openCustomTopic" disabled="{{topicDrawing}}">
+                <text>自建话题</text><text class="custom-topic-hint">{{topicQuota.unlimited ? '∞ 次' : '还剩 ' + topicQuota.remaining + ' 次'}} ›</text>
+              </button>
+            </view>
+          </view>
+        </view>
+        <view class="drawer-draft-paper" hidden="{{topicPickerOpen}}" aria-hidden="{{topicPickerOpen}}">
+          <view wx:if="{{feedLoading}}" class="drawer-state"><app-loading size="{{28}}" label=""/><text>正在加载随笔…</text></view>
+          <view wx:elif="{{sharedUnavailable}}" class="drawer-state">{{sharedUnavailable}}</view>
+          <button wx:elif="{{feedError}}" class="drawer-state drawer-retry" bindtap="loadDrawer">加载失败，点此重试</button>
+          <view wx:elif="{{!feedPosts.length}}" class="drawer-state">今天还没有随笔</view>
+          <block wx:else>
+            <view wx:for="{{feedPosts}}" wx:key="id" id="note-{{item.id}}" class="drawer-note" data-index="{{index}}">
+              <moment-post class="drawer-post"
+                post="{{item}}" first="{{index === 0}}" last="{{index === feedPosts.length - 1}}"
+                allow-like="{{item.kind !== 'topic' && (!feedProject.isGuide || !!item.guideUserId)}}"
+                editable="{{item.isTodayMine && !deletingPostId}}" shareable="{{item.isTodayMine && (feedProject.can_share_checkins || feedProject.visibility === 'public') && (item.kind !== 'topic' || (canShareTopicNote && !item.note_private))}}"
+                bindedit="onDrawerEdit" binddeletepost="onDrawerDelete" bindpreview="onDrawerPreview"
+                bindreactionchange="onDrawerReaction" bindmenuopen="closeDrawerMenus"/>
+            </view>
+          </block>
+        </view>
+        </view>
+      </scroll-view>
+      <view wx:if="{{!feedLoading && !feedError && !sharedUnavailable && todayTopic.can_publish && (topicChoices.length || customTopicOpen)}}" class="today-topic-actions">
+        <block wx:if="{{customTopicOpen}}">
+          <text class="custom-topic-hint">{{topicQuota.unlimited ? '∞ 次 · 不限次数' : '还剩 ' + topicQuota.remaining + ' 次'}}</text>
+          <button class="primary-btn topic-footer-button" bindtap="publishCustomTopic" aria-busy="{{topicSaving}}"
+            disabled="{{!customTopicText || !(topicQuota.unlimited || topicQuota.remaining > 0) || topicSaving}}">{{topicSaving ? '发布中…' : topicQuota.unlimited ? '发布话题' : '发布并用 1 次'}}</button>
+        </block>
+        <block wx:else>
+          <button class="secondary-btn topic-footer-button" bindtap="drawTodayTopic" aria-busy="{{topicDrawing}}"
+            disabled="{{topicDrawing || topicSaving}}">{{topicDrawing ? '抽题中…' : '再抽 3 题'}}</button>
+          <button class="primary-btn topic-footer-button" bindtap="publishTodayTopic" aria-busy="{{topicSaving}}"
+            disabled="{{topicSelection === -1 || topicDrawing || topicSaving}}">{{topicSaving ? '发布中…' : todayTopic.content ? '确认换题' : '设为今日话题'}}</button>
+        </block>
+      </view>
+      <view wx:if="{{!topicPickerOpen && feedProject.isGuide && guide.stage === 'viewed'}}" class="drawer-shared-actions">
+        <button class="primary-btn" bindtap="openCreateProject">新建自己的待办</button>
+        <button class="secondary-btn guide-manage" bindtap="openGuideManagement">管理示例待办</button>
+      </view>
+      <view wx:if="{{!topicPickerOpen && sharedTarget && !feedLoading && !feedError && !sharedUnavailable}}" class="drawer-shared-actions">
+        <button class="secondary-btn" bindtap="goToSharedProject" disabled="{{sharedJoining}}">{{sharedJoining ? '正在添加…' : sharedTarget.joined ? '去打卡' : '我也来打卡'}}</button>
+      </view>
+    </view>
+  </view>
+</view>
+<view wx:if="{{recordHistoryId && recordHistoryId === activeId}}" class="today-drawer-overlay">
+  <view class="bottom-sheet-shade checkin-record-shade" bindtap="closeCheckinRecords" catchtouchmove="ignoreDrawerShadeTouch"/>
+  <view class="checkin-record-drawer" aria-role="dialog" aria-modal="true" aria-label="今日打卡记录">
+    <view class="bottom-sheet checkin-record-surface">
+      <view class="bottom-sheet-heading checkin-record-heading">
+        <view class="checkin-record-heading-copy">
+          <text class="checkin-record-title">今日打卡记录</text>
+          <text class="checkin-record-project">{{activeCard[0].title}} · {{activeCard[0].checkinRecords.length}} 次</text>
+        </view>
+        <button class="bottom-sheet-close" bindtap="closeCheckinRecords" aria-label="关闭打卡记录"><view class="bottom-sheet-close-mark" aria-hidden="true"/></button>
+      </view>
+      <scroll-view class="bottom-sheet-body record-scroll" scroll-y enhanced show-scrollbar="{{false}}">
+        <view class="checkin-record-list">
+          <view wx:for="{{activeCard[0].checkinRecords}}" wx:key="id" class="checkin-record-row">
+            <view class="checkin-record-dot" aria-hidden="true"/>
+            <view class="checkin-record-copy">
+              <text class="checkin-record-time">{{item.timeText || '已打卡'}}</text>
+              <view class="checkin-record-meta">
+                <text>第 {{activeCard[0].checkinRecords.length - index}} 次</text>
+                <text wx:if="{{item.durationText}}">· 用时 {{item.durationText}}</text>
+              </view>
+            </view>
+            <view class="checkin-record-actions">
+              <button wx:if="{{item.id === activeCard[0].noteCheckinId}}" data-id="{{item.id}}" bindtap="editCheckinRecord" aria-label="{{activeCard[0].noteActionLabel}}" disabled="{{undoing}}">
+                <morph-icon name="pencil" animate="{{false}}"/>
+              </button>
+              <button data-id="{{item.id}}" bindtap="cancelCheckinRecord" aria-label="撤销这次打卡" disabled="{{undoing}}">
+                <view class="checkin-record-minus" aria-hidden="true"/>
+              </button>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>
+<checkin-note-sheet wx:if="{{noteEditor}}" id="today-note-sheet" checkin-id="{{noteEditor.id}}" today-project-id="{{noteEditor.projectId}}" guide-user-id="{{noteEditor.guideUserId}}"
+  topic-reply="{{noteEditor.topic}}" quick-privacy-menu="{{true}}" bindclose="closeNoteEditor" bindsaved="onNoteSaved"/>
+</view>

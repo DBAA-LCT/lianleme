@@ -1,0 +1,12 @@
+<!-- 作者：DBAA-LCT｜statistics-tabs模板 -->
+<template name="statisticsTabs">
+  <view wx:if="{{!fixedStatsMode}}" class="statistics-tabs {{statsMode === 'project' ? 'is-project' : ''}}" aria-label="统计方式">
+    <view class="statistics-tab-slider" aria-hidden="true"/>
+    <button class="statistics-tab statistics-tab-date {{statsMode === 'date' ? 'is-active' : ''}}" data-mode="date" bindtap="selectStatsMode" aria-pressed="{{statsMode === 'date'}}">
+      <view class="statistics-tab-icon" aria-hidden="true"><view class="statistics-tab-sketch"/></view><text>按日期</text>
+    </button>
+    <button class="statistics-tab statistics-tab-project {{statsMode === 'project' ? 'is-active' : ''}}" data-mode="project" bindtap="selectStatsMode" aria-pressed="{{statsMode === 'project'}}">
+      <view class="statistics-tab-icon" aria-hidden="true"><view class="statistics-tab-sketch"/></view><text>按待办</text>
+    </button>
+  </view>
+</template>

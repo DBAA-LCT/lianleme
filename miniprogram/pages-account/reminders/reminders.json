@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "打卡提醒",
+  "usingComponents": {
+    "time-scrubber": "/components/time-scrubber/index"
+  }
+}

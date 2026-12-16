@@ -1,0 +1,83 @@
+/* 作者：DBAA-LCT｜打卡按钮样式 */
+/* finesse · component: checkin-button · register=product
+ * states: default · hover · focus-visible · active · disabled · loading · error (page toast) · success
+ * tokens: inherited from app.wxss */
+:host { display:block; width:100%; margin-top:auto; }
+.action-slot { position:relative; width:100%; height:var(--checkin-height,88rpx); }
+.action-shell { width:100%; height:var(--checkin-height,88rpx); margin:0 auto; border-radius:44rpx; }
+.action-slot .checkin-button { position:relative; display:block; width:100%; min-width:0; max-width:100%; height:var(--checkin-height,88rpx); line-height:var(--checkin-height,88rpx); box-sizing:border-box; padding:0 12rpx; margin:0 auto; border:0; border-radius:44rpx; background:var(--ink); color:var(--canvas); font-size:25rpx; font-weight:600; overflow:hidden; }
+.checkin-button::after { border:0; }
+.action-label { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.timer-action-label { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; height:100%; }
+.timer-side { display:flex; align-items:center; justify-content:center; gap:8rpx; font-size:22rpx; font-weight:500; line-height:1.2; }
+.timer-elapsed { font-size:32rpx; line-height:1.1; font-variant-numeric:tabular-nums; letter-spacing:1rpx; }
+.timer-chevron { position:relative; flex:none; width:24rpx; height:14rpx; opacity:.7; }
+.timer-chevron::before,.timer-chevron::after { content:''; position:absolute; top:2rpx; width:10rpx; height:10rpx; box-sizing:border-box; border:solid currentColor; border-width:2rpx 2rpx 0 0; transform:rotate(45deg); }
+.timer-chevron::before { left:3rpx; }
+.timer-chevron::after { left:11rpx; }
+.timer-chevron-reverse { transform:rotate(180deg); }
+.checkin-button.is-done { background:var(--canvas); color:var(--ink); }
+.checkin-button:active:not([disabled]),.checkin-button.is-pressed { transform:scale(.98); }
+.checkin-button:focus-visible,.checkin-button.is-focused { outline:3rpx solid var(--ink); outline-offset:6rpx; }
+button.checkin-button[disabled] { background:var(--ink); color:var(--canvas); opacity:.5; cursor:not-allowed; }
+button.checkin-button.is-done[disabled] { background:var(--canvas); color:var(--ink); opacity:1; cursor:default; }
+@media(hover:hover) { .checkin-button:hover:not([disabled]),.checkin-button.is-hover { background:#3B3933; color:var(--canvas); } }
+.completion-tick { position:absolute; left:50%; top:50%; width:38rpx; height:28rpx; transform:translate(-50%,-65%) rotate(-45deg); opacity:0; }
+.tick-short,.tick-long { position:absolute; left:0; bottom:0; border-radius:3rpx; background:var(--ink); }
+.tick-short { width:5rpx; height:18rpx; transform:scaleY(0); transform-origin:top; }
+.tick-long { width:38rpx; height:5rpx; transform:scaleX(0); transform-origin:left; }
+.success-sparks { position:absolute; left:50%; top:50%; width:0; height:0; pointer-events:none; }
+.spark { position:absolute; left:-3rpx; top:-3rpx; width:6rpx; height:8rpx; border-radius:3rpx; background:var(--ink); opacity:0; }
+.s1 { --sx:-64rpx; --sy:-28rpx; --sr:-35deg; }.s2 { --sx:0rpx; --sy:-58rpx; --sr:20deg; }.s3 { --sx:64rpx; --sy:-28rpx; --sr:45deg; }.s4 { --sx:-58rpx; --sy:32rpx; --sr:-65deg; }.s5 { --sx:0rpx; --sy:58rpx; --sr:-20deg; }.s6 { --sx:58rpx; --sy:32rpx; --sr:65deg; }
+.is-finishing .action-shell { animation:checkin-complete 760ms cubic-bezier(.22,1,.36,1) both; }
+.is-finishing button.checkin-button,.is-finishing button.checkin-button[disabled],.is-finishing button.checkin-button:hover { padding:0; background:transparent; color:var(--ink); opacity:1; }
+.is-finishing .action-label { animation:checkin-label 760ms ease both; }
+.is-finishing .completion-tick { animation:checkin-tick 760ms ease both; }
+.is-finishing .tick-short { animation:checkin-draw-short 80ms 160ms ease-out both; }
+.is-finishing .tick-long { animation:checkin-draw-long 110ms 240ms ease-out both; }
+.is-finishing .spark { animation:checkin-burst 220ms 320ms ease-out both; }
+@keyframes checkin-complete { 0%{width:100%;transform:scale(1);background:var(--ink)} 20%{width:var(--checkin-height,88rpx);transform:scale(.94);background:var(--lime)} 28%,66%{width:var(--checkin-height,88rpx);transform:scale(1);background:var(--lime)} 100%{width:100%;transform:scale(1);background:var(--canvas)} }
+@keyframes checkin-label { 0%,78%{opacity:0} 100%{opacity:1} }
+@keyframes checkin-tick { 0%,68%{opacity:1} 80%,100%{opacity:0} }
+@keyframes checkin-draw-short { from{transform:scaleY(0)} to{transform:scaleY(1)} }
+@keyframes checkin-draw-long { from{transform:scaleX(0)} to{transform:scaleX(1)} }
+@keyframes checkin-burst { 0%{opacity:0;transform:translate(0,0) scale(.6)} 20%{opacity:1} 100%{opacity:0;transform:translate(var(--sx),var(--sy)) rotate(var(--sr)) scale(.2)} }
+@media(prefers-reduced-motion:reduce) { .is-finishing .action-shell { animation:checkin-complete 1ms both!important; }.is-finishing .action-label { animation:none!important; opacity:1; }.is-finishing .completion-tick,.success-sparks { display:none; }.is-finishing .tick-short,.is-finishing .tick-long,.is-finishing .spark { animation:none!important; } }
+
+.action-pending { position:absolute; left:18rpx; top:0; height:100%; display:flex; align-items:center; }
+.is-pending .action-label { padding:0 44rpx; }
+
+.compact-feedback .checkin-button {
+  border-radius:24px;
+  transition:transform .16s cubic-bezier(.2,.8,.2,1);
+}
+.compact-feedback button.checkin-button.is-pending[disabled] { opacity:1; cursor:progress; }
+.compact-feedback.is-confirmed .action-shell { width:48px; border-radius:24px; }
+.compact-feedback.is-confirmed button.checkin-button[disabled] { padding:0; background:transparent; opacity:1; }
+.compact-feedback.is-confirmed .action-label { opacity:0; }
+.compact-feedback.is-finishing .action-shell { animation:compact-confirm .24s cubic-bezier(.22,1,.36,1) both; }
+.compact-feedback.is-finishing .action-label { animation:compact-label-out .12s ease-out both; }
+.compact-mark { position:absolute; inset:0; width:48px; height:48px; overflow:hidden; pointer-events:none; }
+.compact-mark-sprite { position:absolute; top:0; left:0; width:960px; max-width:none; height:48px; transform:translateX(-912px); }
+.compact-mark-sprite.is-skipped { filter:hue-rotate(-62deg) saturate(1.55) brightness(1.14); }
+.compact-feedback.is-finishing .compact-mark { animation:compact-mark-show .24s step-end both; }
+.compact-feedback.is-finishing .compact-mark-sprite { animation:compact-mark-play .8s .24s steps(19,end) both; }
+.compact-feedback.is-reversing .action-shell { animation:compact-confirm .24s .8s cubic-bezier(.22,1,.36,1) reverse both; }
+.compact-feedback.is-reversing button.checkin-button[disabled] { padding:0; background:transparent; opacity:1; }
+.compact-feedback.is-reversing .action-label { animation:compact-label-out .12s .92s ease-out reverse both; }
+.compact-feedback.is-reversing .compact-mark { animation:compact-mark-show .24s .8s step-end reverse both; }
+.compact-feedback.is-reversing .compact-mark-sprite { animation:compact-mark-play .8s steps(19,end) reverse both; }
+@keyframes compact-confirm {
+  from { width:100%; background:var(--ink); }
+  99% { background:var(--ink); }
+  to { width:48px; background:transparent; }
+}
+@keyframes compact-label-out { from { opacity:1; } to { opacity:0; } }
+@keyframes compact-mark-show { from { opacity:0; } to { opacity:1; } }
+@keyframes compact-mark-play { from { transform:translateX(0); } to { transform:translateX(-912px); } }
+@media(prefers-reduced-motion:reduce) {
+  .compact-feedback .checkin-button { transition:none; }
+  .compact-feedback .action-shell,.compact-feedback .compact-mark,.compact-feedback .compact-mark-sprite,.compact-feedback .action-label { animation:none!important; }
+  .compact-feedback.is-reversing .compact-mark { display:none; }
+  .compact-feedback.is-reversing button.checkin-button[disabled] { background:var(--ink); }
+}

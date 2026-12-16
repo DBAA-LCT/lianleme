@@ -1,0 +1,4 @@
+<!-- 作者：DBAA-LCT｜步数展示模板 -->
+<view class="reading" catchtap="toggle" aria-role="button" aria-label="{{showDistance ? '估算约' + distance + '公里，点击查看步数' : '打卡时累计' + steps + '步，点击查看估算公里数'}}">
+  {{showDistance ? '约 ' + distance + ' 公里' : steps + ' 步'}} <text>⇄</text>
+</view>

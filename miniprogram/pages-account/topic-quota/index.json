@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "自建话题次数",
+  "usingComponents": {
+    "gradient-quota-card": "/components/gradient-quota-card/index"
+  }
+}

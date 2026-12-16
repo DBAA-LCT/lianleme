@@ -1,0 +1,32 @@
+/* 作者：DBAA-LCT｜订阅提醒样式 */
+/* Reminder settings inherit the app surface and typography tokens. */
+.reminders-page { padding-bottom:calc(48rpx + env(safe-area-inset-bottom)); }
+.reminders-page .page-title { font-size:48rpx; }
+.reminder-form { margin-top:32rpx; padding:28rpx; }
+.reminder-section-title { display:block; color:var(--ink); font-size:30rpx; font-weight:600; }
+.reminder-field { min-height:104rpx; display:flex; align-items:center; justify-content:space-between; gap:24rpx; border-bottom:1rpx solid var(--line); font-size:26rpx; }
+.reminder-field > text { color:var(--muted); flex:none; }
+.reminder-field > view { display:flex; align-items:center; justify-content:flex-end; gap:16rpx; min-width:0; }
+.reminder-field > view > text { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.reminder-chevron { color:var(--muted); font-size:36rpx; flex:none; }
+.reminder-time { margin-top:24rpx; }
+.reminder-time-label { display:block; margin-bottom:16rpx; color:var(--muted); font-size:26rpx; }
+.reminder-note { display:block; margin:24rpx 0; color:var(--muted); font-size:23rpx; line-height:1.7; }
+.reminder-pressed { opacity:.72; }
+.reminder-feedback { min-height:48rpx; padding:16rpx 4rpx; font-size:24rpx; line-height:1.7; }
+.reminder-error { color:var(--danger); }
+.reminder-success,.reminder-active { color:var(--success); }
+.reminder-list-heading { display:flex; align-items:center; justify-content:space-between; margin-top:16rpx; }
+.reminder-list-heading button,.reminder-cancel { min-width:88rpx; height:88rpx; line-height:88rpx; color:var(--ink); background:transparent; font-size:24rpx; white-space:nowrap; }
+.reminder-item { display:flex; align-items:flex-start; gap:20rpx; padding:24rpx 0; border-bottom:1rpx solid var(--line); }
+.reminder-item-icon { display:flex; align-items:center; justify-content:center; flex:none; width:80rpx; height:80rpx; border-radius:24rpx; background:var(--surface); font-size:36rpx; }
+.reminder-item-copy { flex:1; min-width:0; padding-top:4rpx; }
+.reminder-item-copy > text { display:block; margin-bottom:8rpx; overflow-wrap:anywhere; }
+.reminder-item-copy > text:first-child { font-size:28rpx; font-weight:600; }
+.reminder-item-copy > text:not(:first-child) { color:var(--muted); font-size:23rpx; line-height:1.6; }
+.reminder-item-copy > text.reminder-active { color:var(--success); }
+.reminder-empty,.reminder-unavailable { display:block; padding:28rpx 0; font-size:25rpx; color:var(--muted); line-height:1.7; }
+.reminder-state { min-height:240rpx; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24rpx; color:var(--muted); font-size:26rpx; }
+.reminder-state button { padding:0 36rpx; width:auto; }
+.reminder-discard { width:100%; min-height:88rpx; line-height:88rpx; background:transparent; color:var(--muted); font-size:24rpx; white-space:nowrap; }
+.reminders-page button:focus-visible { outline:3rpx solid var(--ink); outline-offset:4rpx; }

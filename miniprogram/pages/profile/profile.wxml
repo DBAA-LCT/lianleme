@@ -1,0 +1,53 @@
+<!-- 作者：DBAA-LCT｜个人中心模板 -->
+<view class="page profile-page" style="{{seasonalPageStyle}}">
+  <view class="card profile-group">
+    <view wx:if="{{profileLoading}}" class="profile-state"><app-loading size="{{40}}" label=""/><text>正在加载个人资料…</text></view>
+    <view wx:elif="{{profileError}}" class="profile-state profile-error"><text>个人资料暂时加载失败</text><button bindtap="reloadProfile">重新加载</button></view>
+    <button wx:else class="identity-summary {{christmasSeason ? 'with-christmas-hat' : ''}}" bindtap="editProfile" disabled="{{!profileReady}}"
+      hover-class="identity-summary-pressed" aria-label="{{(nickname || '微信用户') + '，编辑个人资料'}}">
+      <view class="identity-avatar" aria-hidden="true">
+        <view class="identity-avatar-picture"><user-avatar src="{{avatarPath || defaultAvatar}}" name="{{nickname}}"/></view>
+        <image wx:if="{{christmasSeason}}" class="identity-avatar-hat" src="/assets/illustrations/christmas/avatar-hat.png" mode="aspectFit"/>
+      </view>
+      <view class="identity-summary-copy">
+        <text class="identity-name">{{nickname || '微信用户'}}</text>
+        <text class="identity-caption">编辑个人资料</text>
+      </view>
+      <view class="identity-chevron" aria-hidden="true"/>
+    </button>
+  </view>
+  <view class="card profile-group">
+    <button class="profile-account-entry" hover-class="profile-entry-pressed" bindtap="openProjects">
+      <view class="profile-entry-icon" aria-hidden="true"><image src="/assets/icons/profile-projects.png" mode="aspectFit"/></view>
+      <text class="profile-entry-label">待办管理</text>
+      <view class="identity-chevron" aria-hidden="true"/>
+    </button>
+  </view>
+  <view class="card profile-group">
+    <button class="profile-account-entry" hover-class="profile-entry-pressed" disabled="{{!!guideSettings}}" bindtap="openSubscriptions">
+      <view class="profile-entry-icon" aria-hidden="true"><image src="/assets/icons/profile-subscriptions.png" mode="aspectFit"/></view>
+      <text class="profile-entry-label">消息订阅管理</text>
+      <view class="identity-chevron" aria-hidden="true"/>
+    </button>
+  </view>
+  <view class="card profile-group" aria-role="group" aria-label="帮助与信息">
+    <button class="profile-account-entry" hover-class="profile-entry-pressed" disabled="{{!!guideSettings}}" open-type="{{guideSettings ? '' : 'feedback'}}">
+      <view class="profile-entry-icon" aria-hidden="true"><image src="/assets/icons/profile-feedback.png" mode="aspectFit"/></view>
+      <text class="profile-entry-label">意见反馈</text>
+      <view class="identity-chevron" aria-hidden="true"/>
+    </button>
+    <button id="profile-about" class="profile-account-entry" hover-class="profile-entry-pressed" disabled="{{!!guideSettings}}" bindtap="openAbout">
+      <view class="profile-entry-icon" aria-hidden="true"><text class="profile-about-icon">i</text></view>
+      <view class="profile-entry-label"><text>关于</text><feature-dot wx:if="{{!guideSettings}}" target="about"/></view>
+      <view class="identity-chevron" aria-hidden="true"/>
+    </button>
+  </view>
+  <view class="card profile-group">
+    <button class="profile-account-entry" hover-class="profile-entry-pressed" bindtap="openSettings">
+      <view class="profile-entry-icon" aria-hidden="true"><image src="/assets/icons/profile-settings.png" mode="aspectFit"/></view>
+      <view class="profile-entry-label"><text>设置</text></view>
+      <view class="identity-chevron" aria-hidden="true"/>
+    </button>
+  </view>
+  <view class="profile-footer"><text>今天也有好好生活。</text><text>你练了么</text></view>
+</view>

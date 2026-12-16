@@ -1,0 +1,29 @@
+<!-- 作者：DBAA-LCT｜头像设置模板 -->
+<view class="avatar-setup">
+  <text class="page-kicker">你练了么</text>
+  <text class="page-title">选一个头像</text>
+  <text class="intro">这个头像会出现在你的公开打卡记录里。</text>
+
+  <view wx:if="{{loading}}" class="setup-state loading-line">
+    <app-loading size="{{40}}" label=""/>
+    <text>正在确认个人资料…</text>
+  </view>
+  <view wx:elif="{{error}}" class="setup-state">
+    <text>{{error}}</text>
+    <button class="secondary-btn" bindtap="load">重新加载</button>
+  </view>
+  <view wx:else class="setup-card card">
+    <view class="setup-avatar">
+      <user-avatar src="{{avatarPath || defaultAvatar}}" name="{{nickname}}" aria-label="{{avatarPath ? '已选头像' : '默认头像'}}"/>
+    </view>
+    <button class="secondary-btn choose-avatar" open-type="chooseAvatar" bindchooseavatar="chooseAvatar" disabled="{{saving}}">{{avatarPath ? '重新选择头像' : '选择微信头像'}}</button>
+  </view>
+
+  <view wx:if="{{!loading && !error}}" class="setup-actions">
+    <button class="primary-btn async-button" bindtap="save" disabled="{{!avatarPath || saving}}">
+      <app-loading wx:if="{{saving}}" size="{{24}}" color="var(--canvas)" label=""/>
+      <text>{{saving ? '正在保存…' : '保存并继续'}}</text>
+    </button>
+    <text class="setup-hint">以后可以在「我的」里更换。</text>
+  </view>
+</view>

@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "底部导航栏布局",
+  "navigationBarBackgroundColor": "#EFEFF1",
+  "backgroundColor": "#EFEFF1",
+  "usingComponents": {
+    "morph-icon": "/components/morph-icon/index",
+    "dock-preview": "/custom-tab-bar/index"
+  }
+}

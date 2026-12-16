@@ -1,0 +1,94 @@
+<!-- 作者：DBAA-LCT｜today-workbench模板 -->
+<template name="todayQueueHeading">
+  <view wx:if="{{activeId}}" class="queue-heading">
+    <view class="queue-title">
+      <text>今日清单</text>
+      <view wx:if="{{christmasSeason && christmasProgress}}" class="christmas-queue-progress">
+        <view class="christmas-art {{christmasProgress.complete ? 'is-lit' : ''}}" aria-hidden="true">
+          <image src="/assets/illustrations/christmas/tree.png" mode="aspectFit"/>
+          <view wx:for="{{christmasProgress.lights}}" wx:key="*this" class="christmas-light christmas-light-{{item}}"/>
+        </view>
+        <text>{{christmasProgress.done}}/{{christmasProgress.total}}</text>
+      </view>
+    </view>
+    <view class="queue-actions">
+      <button wx:if="{{checkinTimer && canResumeOutsideTimer}}" class="project-link" bindtap="resumeOutsideTimer" disabled="{{actionBusy || refreshing}}">加入今天并继续计时</button>
+      <button wx:if="{{checkinTimer && (canResumeOutsideTimer || !cardTints[checkinTimer.id])}}" class="project-link" bindtap="cancelCheckinTimer" disabled="{{actionBusy}}">取消清单外计时</button>
+      <button wx:if="{{loadError}}" class="project-link" bindtap="load">重试</button>
+      <view class="queue-tools" aria-role="group" aria-label="今日清单操作">
+        <button class="queue-create" bindtap="openCreateProject" disabled="{{undoing || actionBusy}}" aria-label="新建待办">＋</button>
+        <button class="queue-tool" bindtap="openProjects" disabled="{{undoing || actionBusy}}" aria-label="管理待办"><view class="queue-tool-icon queue-manage-icon" aria-hidden="true"/></button>
+        <button class="queue-tool" bindtap="openChecklistShare" disabled="{{undoing || actionBusy || refreshing || loadError || !hasShareableProjects}}" aria-label="分享今日清单"><image class="queue-tool-icon" src="/assets/icons/share.png" mode="aspectFit" aria-hidden="true"/></button>
+      </view>
+    </view>
+  </view>
+</template>
+
+<template name="todayQueueRows">
+  <button wx:for="{{projects}}" wx:key="id" id="queue-row-{{item.id}}" class="project-row {{!item.unplannedToday && item.checkinState === 'checkedIn' && awaitingQueueId !== item.id ? 'is-done' : ''}} {{activeId === item.id ? 'is-selected' : ''}}"
+    style="--project-tint:{{item.iconBackground}}"
+    data-id="{{item.id}}" bindtap="selectProject" catchlongpress="showProjectPlanMenu"
+    disabled="{{actionBusy || refreshing || !!favoriteBusyId || undoing}}" aria-pressed="{{activeId === item.id}}">
+    <view id="project-icon-{{item.id}}" class="project-icon row-icon" aria-hidden="true">
+      <view class="queue-idle-face">
+        <fluent-emoji project bare value="{{item.emoji || '✓'}}" style="font-size:{{item.emoji && item.emoji !== '✓' ? 80 : 42}}rpx"/>
+      </view>
+      <view wx:if="{{!item.unplannedToday && item.checkinState === 'checkedIn' && awaitingQueueId !== item.id}}" class="queue-completed-face motion-{{item.completionMotion.name}}">
+        <view wx:if="{{item.completionMotion.name === 'lift'}}" class="queue-illustration muscle-frames"><image class="muscle-strip" src="{{muscleArt}}" mode="scaleToFill"/></view>
+        <view wx:elif="{{item.completionMotion.strip}}" class="queue-illustration action-frames">
+          <image class="action-strip" src="{{item.completionMotion.strip}}" mode="scaleToFill"/>
+        </view>
+        <image wx:else class="queue-illustration queue-completed-art" src="{{item.completedIllustration}}" mode="aspectFit"/>
+        <block wx:if="{{item.completionMotion.accent === 'z'}}">
+          <text class="queue-zzz">z</text><text class="queue-zzz second">z</text><text class="queue-zzz third">Z</text>
+        </block>
+        <view wx:elif="{{item.completionMotion.accent === 'drop' || item.completionMotion.accent === 'coin' || item.completionMotion.accent === 'bubble'}}" class="queue-accent shape-{{item.completionMotion.accent}}"/>
+        <text wx:elif="{{item.completionMotion.accent}}" class="queue-accent">{{item.completionMotion.accent}}</text>
+      </view>
+    </view>
+    <view class="row-copy">
+      <view class="row-heading">
+        <text class="row-title">{{item.title}}</text>
+        <text wx:if="{{item.visibility === 'public'}}" class="checkin-public-badge">公开</text>
+        <text wx:if="{{activeId === item.id}}" class="checkin-current-badge" aria-hidden="true">当前</text>
+      </view>
+      <view wx:if="{{item.unplannedToday}}" class="row-status"><text>{{item.checkinStatusLabel}}</text></view>
+      <view wx:elif="{{checkinTimer && checkinTimer.id === item.id}}" class="row-status row-status-timer">
+        <view class="row-clock" aria-hidden="true"/>
+        <text>{{checkinTimer.stoppedAt ? '待完成打卡' : '正在计时'}} {{timerText}}</text>
+      </view>
+      <view wx:else class="row-status">
+        <view wx:if="{{item.checkinState === 'checkedIn' && item.checkinTimeText}}" class="row-clock" aria-hidden="true"/>
+        <text>{{(item.checkinState === 'checkedIn' && item.checkinTimeText) || item.checkinStatusLabel}}</text>
+      </view>
+    </view>
+    <view wx:if="{{!item.unplannedToday && item.checkinState !== 'checkedIn'}}" class="status-mark {{item.checkinState === 'skipped' ? 'is-skipped' : ''}}" aria-hidden="true"/>
+  </button>
+</template>
+
+<template name="todayDurationGoal">
+  <view class="duration-goal">
+    <view class="duration-goal-heading">
+      <text>今日时长</text>
+      <text>{{goalProgress.elapsed}} / {{goalProgress.target}} · {{goalProgress.percent}}%</text>
+    </view>
+    <view class="duration-goal-track" aria-hidden="true">
+      <view class="duration-goal-fill" style="width:{{goalProgress.percent}}%"/>
+    </view>
+  </view>
+</template>
+
+<template name="todayShareControls">
+  <view class="checklist-share-controls">
+    <text class="checklist-share-hint">{{checklistShare.selected.length ? '已选 ' + checklistShare.selected.length + ' 项' : '选择要发给好友的待办'}}</text>
+    <button class="checklist-share-select-all" bindtap="toggleAllChecklistProjects">{{checklistShare.selected.length === checklistShare.projects.length ? '取消全选' : '全选'}}</button>
+  </view>
+  <scroll-view class="checklist-share-list" style="height:{{checklistShare.rows * 56 - 8}}px" scroll-y enhanced>
+    <checkbox-group class="checklist-share-grid" bindchange="selectChecklistShare">
+      <label wx:for="{{checklistShare.projects}}" wx:key="id" class="checklist-share-option {{item.checked ? 'is-checked' : ''}}">
+        <checkbox value="{{item.id}}" color="#24231F" checked="{{item.checked}}"/>
+        <text>{{item.title}}</text>
+      </label>
+    </checkbox-group>
+  </scroll-view>
+</template>

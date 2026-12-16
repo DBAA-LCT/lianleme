@@ -1,0 +1,118 @@
+/* 作者：DBAA-LCT｜滑动确认样式 */
+/* Bencho Slide to confirm · Copyright (c) 2026 Lorenzo Cabra · MIT.
+ * The handle becomes the confirmation. It opens back across the track it crossed. */
+:host { display:block; width:100%; }
+.sld {
+  --fill-on:var(--ink);
+  --fill-slab:var(--canvas);
+  --pane-edge:var(--line);
+  --font-ui:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+  max-width:380px;
+  margin:0 auto;
+  font-family:var(--font-ui);
+  color:var(--fill-on);
+}
+.sld-track {
+  position:relative;
+  height:56px;
+  border-radius:28px;
+  /* The track is the slab and the handle is the ink. An opaque slab keeps the groove visible. */
+  background:var(--fill-slab);
+  box-shadow:inset 0 0 0 1px var(--pane-edge);
+  touch-action:none;
+  user-select:none;
+}
+.sld-track.is-disabled { opacity:.58; }
+.sld-say,.sld-arrow,.sld-result {
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:14px;
+  font-weight:500;
+  white-space:nowrap;
+  pointer-events:none;
+}
+/* Centered in the pill. The advancing cap wipes the label away rather than sitting beneath it. */
+.sld-say { color:var(--muted); }
+.sld-say-emphasis { color:var(--ink); font-weight:700; }
+.sld-track.is-skip .sld-say { left:52px; right:36%; font-size:12px; }
+.sld-reason {
+  position:absolute;
+  top:10px;
+  right:8px;
+  width:32%;
+  height:36px;
+  padding:0 8px;
+  box-sizing:border-box;
+  border-radius:18px;
+  background:var(--canvas);
+  box-shadow:inset 0 0 0 1px var(--pane-edge);
+  font-size:12px;
+  text-align:center;
+}
+.sld-track.is-dragging .sld-reason,.sld-track.is-returning .sld-reason,.sld-track.is-open .sld-reason { visibility:hidden; }
+.sld-wash {
+  position:absolute;
+  left:4px;
+  top:4px;
+  bottom:4px;
+  width:calc(48px + var(--offset));
+  border-radius:24px;
+  /* The same ink as the handle makes this its body, not a separate progress bar. */
+  background:var(--fill-on);
+  pointer-events:none;
+}
+.sld-track .sld-grip {
+  position:absolute;
+  left:calc(4px + var(--offset));
+  top:4px;
+  width:48px !important;
+  max-width:none !important;
+  height:48px;
+  box-sizing:border-box;
+  margin:0 !important;
+  padding:0;
+  border:0;
+  border-radius:24px;
+  background:var(--fill-on);
+  color:var(--fill-slab);
+  touch-action:none;
+}
+.sld-grip::after { border:0; }
+.sld-wash-label {
+  position:absolute;
+  inset:0 48px 0 0;
+  display:flex;
+  align-items:center;
+  overflow:hidden;
+  color:var(--fill-slab);
+  font-size:14px;
+  font-weight:600;
+  white-space:nowrap;
+}
+.sld-wash-label text { padding-left:16px; }
+.sld-track .sld-grip[disabled] { opacity:1; background:var(--fill-on); color:var(--fill-slab); }
+.sld-arrow-line { position:relative; width:17px; height:2px; border-radius:1px; background:currentColor; }
+.sld-arrow-line::after { content:''; position:absolute; right:0; top:-4px; width:9px; height:9px; border-top:2px solid currentColor; border-right:2px solid currentColor; transform:rotate(45deg); box-sizing:border-box; }
+.sld-result { gap:8px; padding:0 14px; }
+.sld-result-label { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.sld-check { width:13px; height:7px; border-left:2px solid currentColor; border-bottom:2px solid currentColor; transform:translateY(-2px) rotate(-45deg); }
+.sld-track.is-returning .sld-grip { transition:left .26s cubic-bezier(.2,.7,.3,1); }
+.sld-track.is-returning .sld-wash { transition:width .26s cubic-bezier(.2,.7,.3,1); }
+.sld-track.is-open .sld-grip { left:4px; right:4px; width:auto !important; }
+.sld-track.is-open .sld-wash,.sld-track.is-open .sld-say { visibility:hidden; }
+/* The right edge plants itself at 4px. Animating only left grows the handle by exactly
+   the distance its offset loses, so there is no second spring that can drift. */
+.sld-track.is-submitting .sld-grip { animation:sld-unfurl .34s cubic-bezier(.22,.75,.24,1) both; }
+.sld-track.is-submitting .sld-result { animation:sld-answer .2s .15s ease-out both; }
+.sld-track.is-submitting { animation:sld-settle .42s .1s ease-out both; }
+@keyframes sld-unfurl { from { left:calc(100% - 52px); } to { left:4px; } }
+@keyframes sld-answer { from { opacity:0; transform:scale(.8); } to { opacity:1; transform:none; } }
+/* The landing pulse belongs to the track. By then the handle has become the track. */
+@keyframes sld-settle { 0%,100% { transform:none; } 62% { transform:scale(.974); } }
+@media(prefers-reduced-motion:reduce) {
+  .sld-track.is-submitting,.sld-track.is-submitting .sld-grip,.sld-track.is-submitting .sld-result { animation:none; }
+  .sld-track.is-returning .sld-grip,.sld-track.is-returning .sld-wash { transition:none; }
+}

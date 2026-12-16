@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "使用手册",
+  "navigationBarBackgroundColor": "#FFFFFF",
+  "usingComponents": {
+    "morph-icon": "/components/morph-icon/index"
+  }
+}

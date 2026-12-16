@@ -1,0 +1,59 @@
+<!-- 作者：DBAA-LCT｜动态编辑器模板 -->
+<view class="editor-card {{compact ? 'is-compact' : ''}} {{compact && keyboardHeight ? 'is-typing' : ''}} {{compact && keyboardHeight && emojiOpen ? 'is-searching' : ''}} {{todayTopic ? 'has-topic' : ''}}" aria-busy="{{busy}}">
+<form catchsubmit="submit">
+  <view wx:if="{{privacyMenuOpen}}" class="privacy-dismiss" catchtap="closePrivacyMenu" aria-hidden="{{true}}"/>
+  <text wx:if="{{title}}" class="editor-title">{{title}}</text>
+  <view wx:if="{{todayTopic}}" class="editor-topic">
+    <text class="editor-topic-label">{{linkedTopic ? '关联话题' : '今日话题'}}</text>
+    <text class="editor-topic-text">{{linkedTopic ? '# ' : ''}}{{todayTopic}}</text>
+  </view>
+  <view class="editor-writing {{focused ? 'is-focused' : ''}}">
+  <!-- The compact sheet owns keyboard positioning. Only textarea can disable native page lifting. -->
+  <editor wx:if="{{!compact && !nativeFallback}}" class="editor-input rich-input {{focused ? 'is-focused' : ''}}" read-only="{{busy}}" placeholder="写下这次打卡的感受…" bindready="editorReady" bindfocus="focus" bindinput="input" bindblur="blur" aria-label="随笔内容"/>
+  <textarea wx:else name="content" class="editor-input {{focused ? 'is-focused' : ''}}" value="{{content}}" placeholder="写下这次打卡的感受…" maxlength="1000" disabled="{{busy}}" cursor="{{cursor}}" focus="{{requestedFocus}}" fixed="{{compact}}" hold-keyboard="{{true}}" adjust-position="{{!compact}}" cursor-spacing="24" bindfocus="focus" bindkeyboardheightchange="keyboardChange" show-confirm-bar="{{false}}" bindinput="input" bindblur="blur" aria-label="随笔内容"/>
+  <text wx:if="{{compact}}" class="writing-count">{{content.length}}/1000</text>
+  </view>
+  <scroll-view wx:if="{{photoItems.length && !(compact && keyboardHeight)}}" class="editor-photos" scroll-x show-scrollbar="{{false}}">
+    <view class="editor-photo-list"><view wx:for="{{photoItems}}" wx:key="key" class="editor-photo" data-index="{{index}}" bindtap="previewPhoto" aria-role="button" aria-label="预览第{{index + 1}}张照片"><image wx:if="{{item.path}}" src="{{item.path}}" mode="aspectFill"/><text wx:else>照片</text><button hover-class="touch-pressed" hover-start-time="0" hover-stay-time="80" class="photo-remove" data-index="{{index}}" catchtap="removePhoto" disabled="{{busy}}" aria-label="移除第{{index + 1}}张照片"><text class="photo-remove-mark">×</text></button></view></view>
+  </scroll-view>
+  <view class="editor-tools">
+  <view wx:if="{{keyboardHeight > 0 && !compact}}" class="keyboard-heading"><text>{{historical ? '继续编辑随笔' : '继续记录今天'}}</text><button hover-class="touch-pressed" hover-start-time="0" hover-stay-time="80" class="keyboard-dismiss" catchtap="dismissKeyboard" aria-label="收起键盘">收起 ⌄</button></view>
+  <view class="editor-action-row">
+  <view wx:if="{{!compact || !keyboardHeight}}" class="editor-options">
+    <button hover-class="touch-pressed" hover-start-time="0" hover-stay-time="80" class="option-button" catchtap="choosePhotos" disabled="{{busy || photos.length >= 9}}" aria-label="添加照片，当前{{photos.length}}张，最多9张"><text class="photo-symbol">＋</text><text>{{compact ? '照片' : '照片 ' + photos.length + '/9'}}</text></button>
+    <text wx:if="{{privateProject}}" class="editor-count editor-visibility">{{compact ? '仅自己' : '仅自己可见'}}</text>
+    <view wx:elif="{{quickPrivacyMenu}}" class="privacy-menu-anchor {{privacyMenuOpen ? 'is-open' : ''}}">
+      <button class="privacy-chip" hover-class="touch-pressed" hover-start-time="0" hover-stay-time="80" catchtap="togglePrivacyMenu" disabled="{{busy}}" aria-expanded="{{privacyMenuOpen}}" aria-label="可见范围，当前{{notePrivate ? '仅自己' : memberProject ? '仅成员' : '公开'}}">
+        <image src="{{notePrivate ? '/assets/icons/eye-slash.png' : '/assets/icons/eye-open.png'}}" mode="aspectFit"/>
+        <text>{{notePrivate ? '仅自己' : memberProject ? '仅成员' : '公开'}}</text>
+        <view class="privacy-chevron" aria-hidden="{{true}}"/>
+      </button>
+      <view class="privacy-menu" aria-hidden="{{!privacyMenuOpen}}">
+        <button class="privacy-choice {{!notePrivate ? 'is-selected' : ''}}" hover-class="touch-pressed" catchtap="selectPrivacy" data-private="{{false}}" disabled="{{busy || !privacyMenuOpen}}" aria-pressed="{{!notePrivate}}">
+          <image src="/assets/icons/eye-open.png" mode="aspectFit"/>
+          <text>{{memberProject ? '仅成员' : '公开'}}</text>
+          <view wx:if="{{!notePrivate}}" class="privacy-check" aria-hidden="{{true}}"/>
+        </button>
+        <button class="privacy-choice {{notePrivate ? 'is-selected' : ''}}" hover-class="touch-pressed" catchtap="selectPrivacy" data-private="{{true}}" disabled="{{busy || !privacyMenuOpen}}" aria-pressed="{{notePrivate}}">
+          <image src="/assets/icons/eye-slash.png" mode="aspectFit"/>
+          <text>仅自己</text>
+          <view wx:if="{{notePrivate}}" class="privacy-check" aria-hidden="{{true}}"/>
+        </button>
+      </view>
+    </view>
+    <button wx:else hover-class="touch-pressed" hover-start-time="0" hover-stay-time="80" class="option-button privacy-option" catchtap="togglePrivate" disabled="{{busy}}" aria-role="checkbox" aria-checked="{{notePrivate}}" aria-label="{{notePrivate ? (memberProject ? '当前仅自己可见，切换为成员可见' : '当前仅自己可见，切换为公开') : (memberProject ? '当前成员可见，切换为仅自己可见' : '当前公开，切换为仅自己可见')}}"><image src="{{notePrivate ? '/assets/icons/eye-slash.png' : '/assets/icons/eye-open.png'}}" mode="aspectFit"/><text>{{notePrivate ? '仅自己' : memberProject ? '仅成员' : '公开'}}</text></button>
+    <text wx:if="{{!compact}}" class="editor-count">{{content.length}}/1000</text>
+  </view>
+  <view class="editor-toolbar">
+    <button wx:if="{{compact && keyboardHeight}}" class="keyboard-dismiss" catchtap="dismissKeyboard" aria-label="收起键盘">收起键盘</button>
+    <button wx:if="{{!compact || !keyboardHeight}}" hover-class="touch-pressed" hover-start-time="0" hover-stay-time="80" class="emoji-toggle {{emojiOpen ? 'is-open' : ''}}" catchtap="toggleEmojiPicker" disabled="{{busy || selectingEmoji}}" aria-expanded="{{emojiOpen}}" aria-label="{{emojiOpen ? '收起表情面板' : '展开表情面板'}}">
+      <morph-icon class="emoji-toggle-icon" name="faces" active="{{emojiOpen}}"/>
+      <view class="emoji-chevron" aria-hidden="true"/>
+    </button>
+    <button hover-class="touch-pressed" hover-start-time="0" hover-stay-time="80" class="send-button" form-type="submit" disabled="{{busy || selectingEmoji || !canSubmit}}" aria-busy="{{busy}}" aria-label="{{busy ? '正在保存随笔' : submitLabel}}"><app-loading wx:if="{{busy && !compact}}" size="{{20}}" color="var(--editor-send-ink,var(--editor-ink))" label=""/><image wx:elif="{{!compact}}" src="/assets/editor/send.png" mode="aspectFit"/><text>{{busy ? '保存中' : submitLabel}}</text></button>
+  </view>
+  </view>
+  <emoji-picker wx:if="{{emojiOpen}}" class="editor-emoji-picker" disabled="{{busy || selectingEmoji}}" adjust-position="{{!compact}}" height="{{pickerHeight}}" bindkeyboardchange="keyboardChange" bindpick="insertEmoji"/>
+  </view>
+</form>
+</view>

@@ -1,0 +1,330 @@
+<!-- 作者：DBAA-LCT｜新手引导演示模板 -->
+<import src="../../utils/planner-calendar.wxml"/>
+<import src="../../pages/calendar-timeline/calendar-templates.wxml"/>
+<import src="../../utils/today-workbench.wxml"/>
+<import src="../../utils/statistics-tabs.wxml"/>
+<import src="../../utils/timeline-date-strip.wxml"/>
+<import src="../../utils/plan-manager-content.wxml"/>
+<view class="guide-navigation" style="padding-top:{{navTop}}px;">
+  <view class="guide-navigation-row" style="height:{{navHeight}}px;">
+    <button class="guide-navigation-back" bindtap="goBack" aria-label="返回">
+      <view aria-hidden="true"/>
+    </button>
+    <picker class="guide-navigation-picker" style="left:{{navInset}}px; right:{{navInset}}px;"
+      mode="selector" range="{{featureTitles}}"
+      value="{{lessonIndex}}" bindchange="pickLesson" aria-label="切换功能演示，当前为{{lesson.title}}">
+      <view class="guide-navigation-label" style="height:{{navHeight}}px;">
+        <text>{{lesson.title}}</text>
+        <view class="guide-navigation-chevron" aria-hidden="true"/>
+      </view>
+    </picker>
+  </view>
+</view>
+<view class="page guide-page guide-lesson"
+  bindtouchstart="startLessonSwipe" bindtouchend="finishLessonSwipe" bindtouchcancel="clearLessonSwipe">
+  <view class="guide-preview-tip" mark:demo="{{true}}">
+    <text class="guide-instructions-icon guide-instructions-info" aria-hidden="true">i</text>
+    <text class="guide-preview-tip-label">{{guideStep}}/{{lesson.steps.length}}</text>
+    <text wx:if="{{lesson.id === 'checkin'}}" class="guide-preview-tip-copy" aria-live="polite">{{guideStep === 1 ? lesson.steps[0].title : demoRecord ? (demoRecord.skipped ? '已跳过打卡' : '已完成打卡') : timing ? '点击完成计时打卡' : checkinPrompts[checkinMode]}}</text>
+    <text wx:elif="{{lesson.id === 'steps'}}" class="guide-preview-tip-copy">{{lesson.steps[guideStep - 1].instruction}}</text>
+    <text wx:elif="{{lesson.id === 'notes'}}" class="guide-preview-tip-copy">{{guideStep === 1 && savedDemoNote ? '点「编辑随笔」修改，或点「今日随笔」回看。' : lesson.steps[guideStep - 1].instruction}}</text>
+    <text wx:elif="{{lesson.id === 'projects' && guideStep === 2 && managerSearchReady && !joinedProject}}" class="guide-preview-tip-copy">找到「喝水」，点「加入」。</text>
+    <text wx:elif="{{pendingProject}}" class="guide-preview-tip-copy">点「{{pendingProject.title}}」，安排时间。</text>
+    <text wx:elif="{{joinedProject}}" class="guide-preview-tip-copy">加入成功，点「完成」继续安排时间。</text>
+    <text wx:elif="{{checklistShare && !lessonComplete}}" class="guide-preview-tip-copy">{{checklistShare.selected.length ? '点「发给微信好友」，演示不会发送。' : '勾选要分享的待办。'}}</text>
+    <text wx:elif="{{lessonComplete}}" class="guide-preview-tip-copy" aria-live="polite">演示已完成</text>
+    <text wx:else class="guide-preview-tip-copy">{{lesson.steps[guideStep - 1].instruction}}</text>
+    <view class="guide-tip-actions">
+      <button class="guide-tip-action" bindtap="restartLesson" aria-label="重新演示">
+        <text class="guide-tip-replay" aria-hidden="true">↻</text>
+      </button>
+      <button wx:if="{{lessonComplete && lessonIndex + 1 < featureTitles.length}}" class="guide-tip-action"
+        bindtap="openNextLesson" aria-label="下一个功能">
+        <view class="guide-tip-next" aria-hidden="true"/>
+      </button>
+    </view>
+  </view>
+  <view class="guide-exercise">
+    <view class="guide-device">
+      <image class="guide-device-frame" src="./phone-frame.jpg" mode="scaleToFill" aria-hidden="true"/>
+      <view mark:demo="{{true}}" class="guide-device-screen {{(!lessonComplete && !scheduleOpen && !joinedProject && !checklistShare && !(lesson.entry && guideStep === 1) && lesson.id !== 'notes') || (lesson.id === 'notes' && guideStep === 1 && !lessonComplete) ? 'has-spotlight' : ''}}">
+        <view class="guide-device-viewport">
+          <view class="guide-device-ui" wx:if="{{deviceViewport}}"
+            style="width:{{deviceViewport.width}}px; height:{{deviceViewport.height}}px; transform:scale({{deviceViewport.scale}})">
+            <view class="guide-device-header">
+              <view class="guide-device-label"><text>示例</text></view>
+              <text class="guide-device-title">{{lesson.entry && guideStep === 1 ? '我的' : lesson.id === 'projects' ? '待办管理' : lesson.id === 'settings' ? '设置' : lesson.screen}}</text>
+              <view class="guide-device-capsule" aria-hidden="true"><text>•••</text><view/></view>
+            </view>
+            <scroll-view class="guide-device-scroll" mark:demo="{{true}}" scroll-y="{{true}}" scroll-into-view="{{reminderOpen ? 'guide-editor' : 'demo-' + lesson.id + '-' + guideStep}}">
+              <view class="guide-device-content {{lesson.id === 'statistics' ? 'statistics-page' : ''}}" id="demo-{{lesson.id}}-{{guideStep}}">
+                <view wx:if="{{lesson.entry && guideStep === 1}}" class="practice-profile practice-{{lesson.id}}">
+                  <include src="../../pages/profile/profile.wxml"/>
+                </view>
+                <block wx:elif="{{lesson.section === 'today'}}">
+                  <stack-deck standalone="{{true}}" items="{{demoCards}}" card-tint="#D8CDE4"
+                    selection-date="{{'demo-' + exerciseRevision}}"
+                    guide-action="{{lesson.id === 'steps' ? (demoRecord ? 'completed' : guideStep === 1 ? 'step-settings' : 'goal') : lesson.id === 'goals' ? (lessonComplete ? 'completed' : 'goal') : lesson.id === 'checkin' ? (lessonComplete ? 'completed' : 'checkin') : lesson.id === 'notes' && guideStep === 1 ? (lessonComplete ? 'note-link' : 'note') : lesson.id === 'reminders' && guideStep === 1 ? 'reminder-time' : lesson.id === 'reminders' && guideStep === 3 ? (lessonComplete ? 'reminder-time' : 'reminder-toggle') : 'none'}}"
+                    timing="{{timing}}" timer-text="{{timerText}}" reminder-time-expanded="{{reminderOpen}}" viewport-scale="{{deviceViewport.scale}}"
+                    bindguidemodechange="updateCheckinMode" bindcheckin="demoCheckIn" bindcancelcheckin="resetDemo" bindtimerstart="startDemoTimer"
+                    bindtimerfinish="demoCheckIn" bindtimercancel="cancelDemoTimer"
+                    bindinvite="openSchedule" bindopen="openDemoNotes" bindeditnote="openDemoNoteEditor"
+                    bindremindertime="toggleReminderTime" bindreminderupdated="onCardReminderUpdated">
+                    <template wx:if="{{lesson.id === 'goals'}}" is="todayDurationGoal" data="{{goalProgress}}"/>
+                  </stack-deck>
+                  <view wx:if="{{reminderOpen}}" id="guide-editor" class="reminder-child-card guide-target">
+                    <view class="practice-reminders">
+                      <view class="reminder-schedule-copy">
+                        <text class="reminder-schedule-count">还会提醒 {{subscriptionCount}} 次</text>
+                        <text class="reminder-schedule-next">{{subscriptionCount ? '示例提醒 · ' + bookedTime : '暂无下次提醒'}}</text>
+                      </view>
+                      <button class="practice-add" catchtap="addSampleSubscription">+1 次订阅</button>
+                    </view>
+                    <time-scrubber value="{{reminderTime}}" viewport-scale="{{deviceViewport.scale}}" bindchange="changeReminderTime"/>
+                    <view class="reminder-child-actions">
+                      <button class="reminder-child-action reminder-child-close" bindtap="previousGuideStep">收起</button>
+                      <button class="reminder-child-action" bindtap="toggleReminderTime">完成</button>
+                    </view>
+                  </view>
+                  <view class="guide-today-queue {{lesson.id === 'sharing' && guideStep === 1 ? 'guide-share-entry' : ''}}">
+                    <view class="guide-queue-actions">
+                      <template is="todayQueueHeading" data="{{activeId: demoProjectId, hasShareableProjects: true}}"/>
+                    </view>
+                    <view class="guide-static">
+                      <template is="todayQueueRows" data="{{projects: demoProjects, activeId: demoProjectId, checkinTimer: queueTimer, timerText}}"/>
+                    </view>
+                  </view>
+
+                </block>
+                <block wx:elif="{{lesson.id === 'projects'}}">
+                  <view class="{{guideStep === 2 ? 'guide-manager-create' : ''}}">
+                    <template is="planManagerHeader"/>
+                  </view>
+                  <block wx:if="{{guideStep === 2}}">
+                    <template is="planManagerSearch" data="{{query: managerQuery}}"/>
+                    <button class="guide-sample-uid" bindtap="fillSampleUid">填入示例 UID · A1B2C3D4E5F6</button>
+                  </block>
+                  <block wx:if="{{guideStep === 2 && managerSearchReady}}">
+                    <view class="manager-section manager-panel guide-manager-join" aria-live="polite">
+                      <view class="manager-icon"><fluent-emoji project value="💧" color="#dff2ff"/></view>
+                      <view class="manager-project-copy">
+                        <text class="manager-project-title">喝水</text>
+                        <text class="manager-project-schedule">UID {{managerQuery}}</text>
+                      </view>
+                      <button class="manager-primary manager-guide-action guide-target" bindtap="joinManagerSample" aria-label="加入喝水待办">加入</button>
+                    </view>
+                  </block>
+                  <view wx:if="{{!managerSearchReady}}" class="{{pendingProject ? 'guide-pending' : ''}}">
+                    <template is="planManagerSections" data="{{sections: managerSections, guideProjectId: pendingProject.id, query: managerQuery, noMatches}}"/>
+                  </view>
+                </block>
+                <block wx:elif="{{lesson.id === 'schedule'}}">
+                  <view class="{{guideStep === 1 ? 'guide-target' : ''}}">
+                    <view class="calendar-toolbar">
+                      <view class="calendar-navigation">
+                        <picker class="calendar-date-picker" mode="date" start="{{today}}" value="{{scheduleDate}}" bindchange="changeScheduleDate">
+                          <view class="calendar-range" aria-label="{{scheduleDate + '，选择日期'}}"><text>{{scheduleDate}}</text><view class="chevron is-down"/></view>
+                        </picker>
+                        <view class="calendar-controls">
+                          <button class="calendar-arrow" data-delta="-1" disabled="{{scheduleDate <= today}}" bindtap="shiftScheduleDate" aria-label="前一天"><view class="chevron is-prev"/></button>
+                          <button class="calendar-today" bindtap="resetScheduleDate" aria-label="回到今天">今天</button>
+                          <button class="calendar-arrow" data-delta="1" bindtap="shiftScheduleDate" aria-label="后一天"><view class="chevron"/></button>
+                        </view>
+                      </view>
+                    </view>
+                    <template is="timelineDateStrip" data="{{dateStrip, today}}"/>
+                  </view>
+                  <scroll-view class="guide-timeline" scroll-y scroll-into-view="{{scheduleAnchor}}">
+                    <view class="calendar-grid">
+                      <view wx:for="{{timelineHours}}" wx:key="*this" id="hour-{{index}}" class="calendar-hour"><text>{{item}}:00</text></view>
+                      <button class="calendar-event guide-timeline-event {{guideStep === 2 && !lessonComplete ? 'guide-target' : ''}}"
+                        style="top:{{eventTop}}rpx; height:{{eventHeight}}rpx" bindtap="toggleScheduleEditor">
+                        <view class="calendar-event-title">{{demoCards[0].title}}</view>
+                        <view class="calendar-event-time">{{scheduleTime}}–{{scheduleEnd}}</view>
+                      </button>
+                    </view>
+                  </scroll-view>
+                </block>
+                <block wx:elif="{{lesson.id === 'statistics'}}">
+                  <view class="{{guideStep === 1 ? 'guide-statistics-entry' : guideStep === 2 ? 'guide-statistics-return' : ''}}">
+                    <template is="statisticsTabs" data="{{statsMode}}"/>
+                  </view>
+                  <view wx:if="{{statsMode === 'project'}}" class="statistics-section">
+                    <view class="statistics-project-list">
+                      <stacked-bars days="{{sampleDays}}" week-only="{{true}}"/>
+                      <view class="statistics-list-caption"><text>待办</text><text>本周天数</text></view>
+                      <view class="statistics-project-rows">
+                        <button class="statistics-project" bindtap="openSampleRecord">
+        <view class="statistics-project-topline">
+          <view class="statistics-project-heading">
+            <view class="statistics-icon" aria-hidden="true"><fluent-emoji project bare value="{{demoCards[0].emoji || '✓'}}"/></view>
+            <text class="statistics-name">{{demoCards[0].title}}</text>
+          </view>
+          <view class="statistics-project-end">
+            <view class="statistics-week-count"><text>{{weekCount}}</text> 天</view>
+            <view class="statistics-project-arrow" aria-hidden="true"/>
+          </view>
+        </view>
+      </button>
+                      </view>
+                    </view>
+                  </view>
+                  <view wx:else class="timeline">
+                    <view class="statistics-calendar {{guideStep === 3 ? 'guide-target' : 'guide-static'}}">
+                      <template is="plannerCalendar" data="{{week, monthDays, monthLabel, weekdays, selectedDate, today, calendarExpanded}}"/>
+                    </view>
+    <view class="timeline-heading">
+      <view class="statistics-day-title">
+        <text class="timeline-title">{{selectedDate === today ? '今日打卡' : '打卡记录'}}</text>
+        <text wx:if="{{!loading && !loadError}}" class="statistics-count-chip">{{dayCount}} 次</text>
+      </view>
+      <text class="timeline-date">{{dateLabel}}</text>
+    </view>
+                    <view wx:if="{{!dayCount}}" class="statistics-state">这一天还没有打卡</view>
+                    <view wx:else class="timeline-posts guide-static">
+                      <view class="timeline-entry is-last">
+                        <view class="timeline-marker"/><text class="timeline-entry-time">08:15</text>
+                        <moment-post class="timeline-post" record-mode="{{true}}" post="{{sampleNote}}" allow-like="{{false}}"/>
+                      </view>
+                    </view>
+                  </view>
+                </block>
+                <view wx:elif="{{lesson.id === 'settings'}}" class="guide-settings"><include src="../settings/index.wxml"/></view>
+              </view>
+            </scroll-view>
+            <view class="guide-device-footer">
+              <preview-tab-bar wx:if="{{!lesson.entry || guideStep === 1}}"
+                preview-collapsed="{{true}}" preview-expand-mode="button"
+                bindpreviewselect="selectPracticeTab" preview-tabs="{{screenTabs}}" preview-selected-id="{{lesson.section}}"/>
+              <view class="guide-device-home" aria-hidden="true"/>
+            </view>
+            <block wx:if="{{lesson.id === 'notes' && guideStep >= 2}}">
+              <view wx:if="{{guideStep === 3}}" class="guide-note-layer" mark:demo="{{true}}">
+                <view class="guide-note-shade" bindtap="closeDemoNotes"/>
+                <view class="bottom-sheet guide-note-feed" aria-role="dialog" aria-modal="{{true}}" aria-label="今日随笔">
+                  <view class="guide-note-grabber" aria-hidden="true"/>
+                  <view class="guide-note-feed-heading">
+                    <view class="guide-note-feed-title"><text>今日随笔</text><text>{{demoCards[0].title}}</text></view>
+                    <button class="bottom-sheet-close" bindtap="closeDemoNotes" aria-label="关闭随笔">
+                      <image class="guide-note-close-icon" src="/assets/illustrations/journal-close.png" mode="aspectFit" aria-hidden="true"/>
+                    </button>
+                  </view>
+                  <scroll-view class="guide-note-feed-body" scroll-y="{{true}}">
+                    <view class="guide-note-posts">
+                      <moment-post wx:if="{{savedDemoNote}}" post="{{savedDemoNote}}" bindpreview="previewSamplePhoto" allow-like="{{false}}" first/>
+                      <moment-post post="{{sampleNote}}" allow-like="{{false}}" last/>
+                    </view>
+                  </scroll-view>
+                </view>
+              </view>
+              <view wx:else class="guide-note-layer" mark:demo="{{true}}">
+                <view class="guide-note-shade"/>
+                <view class="bottom-sheet guide-note-editor" aria-role="dialog" aria-modal="{{true}}" aria-label="写随笔">
+                  <view class="bottom-sheet-heading">
+                    <view class="guide-note-editor-title"><text>{{savedDemoNote ? '编辑随笔' : '写随笔'}}</text><text class="guide-note-meta">{{demoCards[0].title}} · {{demoRecord.local_date}}</text></view>
+                    <button class="bottom-sheet-close" bindtap="closeDemoNoteEditor" aria-label="关闭随笔编辑"><view class="bottom-sheet-close-mark"/></button>
+                  </view>
+                  <view class="guide-note-editor-body">
+                    <view wx:if="{{demoRecord.werun_steps != null}}" class="guide-note-meta">打卡时累计 {{demoRecord.werun_steps}} 步 · {{samplePrivate ? '仅自己可见' : '与随笔一起公开'}}（演示）</view>
+                    <dynamic-editor title="" historical="{{true}}" compact="{{true}}" quick-privacy-menu="{{true}}"
+                      content="{{sampleNoteDraft}}" photos="{{samplePhotos}}" note-private="{{samplePrivate}}"
+                      can-submit="{{!!sampleNoteDraft.length || !!samplePhotos.length}}" submit-label="保存"
+                      bindinput="editSampleText" bindchoosephotos="addSamplePhoto" bindremovephoto="removeSamplePhoto"
+                      bindprivatechange="toggleSamplePrivacy" bindsubmit="saveSampleNote"/>
+                  </view>
+                </view>
+              </view>
+            </block>
+
+            <block wx:if="{{scheduleOpen || joinedProject}}">
+              <view class="guide-share-shade"/>
+              <view wx:if="{{joinedProject}}" class="join-overlay" mark:demo="{{true}}">
+  <view class="join-card" aria-role="dialog" aria-label="加入成功">
+    <view class="join-check" aria-hidden="true">✓</view>
+    <text class="join-title">加入成功</text>
+    <text class="join-subtitle">这个待办已经加入你的列表</text>
+    <view class="join-project">
+      <view class="join-icon"><fluent-emoji project color="{{joinedProject.color}}" value="{{joinedProject.emoji}}"/></view>
+      <view class="join-project-copy"><text class="join-project-title">{{joinedProject.title}}</text><text class="join-project-status">可在日程中查看时间安排</text></view>
+    </view>
+    <button class="join-primary" bindtap="confirmDemoJoin">完成</button>
+  </view>
+              </view>
+              <view wx:else class="bottom-sheet guide-share-panel guide-time-sheet" mark:demo="{{true}}">
+                <view class="bottom-sheet-heading">
+                  <text>调整时间</text>
+                  <button class="bottom-sheet-close" bindtap="closeDemoSheet" aria-label="关闭"><view class="bottom-sheet-close-mark"/></button>
+                </view>
+                <view class="bottom-sheet-content">
+                  <block wx:if="{{scheduleOpen}}">
+        <view class="calendar-editor-project">
+          <view class="calendar-editor-project-icon" aria-hidden="true">
+            <fluent-emoji project color="{{demoCards[0].color}}" value="{{demoCards[0].emoji}}"/>
+          </view>
+          <view class="calendar-editor-project-copy">
+            <text class="calendar-editor-project-title">{{demoCards[0].title}}</text>
+            <text class="calendar-editor-project-date">{{scheduleDate}}</text>
+          </view>
+        </view>
+                  <view class="calendar-editor-times">
+          <picker mode="time" value="{{scheduleDraft.start}}" data-field="start" bindchange="changeScheduleTime" disabled="{{savingEvent}}">
+            <template is="calendarTimeField" data="{{project: true, label: '开始时间', time: scheduleDraft.start}}"/>
+          </picker>
+          <picker mode="time" value="{{scheduleDraft.end}}" data-field="end" bindchange="changeScheduleTime" disabled="{{savingEvent}}">
+            <template is="calendarTimeField" data="{{project: true, label: '结束时间', time: scheduleDraft.end}}"/>
+          </picker>
+                  </view>
+                  <text wx:if="{{scheduleDraft.end <= scheduleDraft.start}}" class="guide-section-hint">结束时间需晚于开始时间。</text>
+                  </block>
+                </view>
+                <view class="bottom-sheet-footer">
+                  <button wx:if="{{scheduleOpen}}" class="primary-btn" disabled="{{scheduleDraft.end <= scheduleDraft.start}}" bindtap="saveScheduleTime">保存时间</button>
+                </view>
+              </view>
+            </block>
+            <view wx:if="{{checklistShare}}" class="guide-share-shade" bindtap="resetChecklistShare"/>
+            <view wx:if="{{checklistShare}}" class="bottom-sheet guide-share-panel checklist-share-sheet {{checklistShare.selected.length ? 'guide-preview-ready' : 'guide-select-share'}}" mark:demo="{{true}}">
+    <view class="bottom-sheet-heading">
+      <text>分享今日清单</text>
+      <button class="bottom-sheet-close" bindtap="resetChecklistShare" aria-label="关闭">
+        <view class="bottom-sheet-close-mark" aria-hidden="true"/>
+      </button>
+    </view>
+    <template is="todayShareControls" data="{{checklistShare}}"/>
+    <view class="bottom-sheet-footer checklist-share-footer">
+              <button class="primary-btn" bindtap="finishChecklistShare" disabled="{{!checklistShare.selected.length}}">
+        <morph-icon class="checklist-send-icon" name="share" size="{{34}}" animate="{{false}}" aria-hidden="true"/>
+                <text>发给微信好友</text>
+              </button>
+      <text class="muted">仅模拟选择和发送，不会生成链接或发给好友。</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="guide-instructions">
+    <text class="guide-instructions-title" aria-role="heading">{{lesson.title}}</text>
+    <text class="guide-instructions-copy">{{lesson.introduction}}</text>
+
+    <view class="guide-instructions-section">
+      <view class="guide-instructions-heading" aria-role="heading">
+        <text class="guide-instructions-icon" aria-hidden="true">✓</text><text>方法</text>
+      </view>
+      <view wx:for="{{lesson.steps}}" wx:key="title" class="guide-method">
+        <text class="guide-method-number">{{index + 1}}.</text>
+        <view class="guide-method-copy">
+          <text class="guide-method-title">{{item.title}}</text>
+          <text>{{item.instruction}}</text>
+        </view>
+      </view>
+    </view>
+    <text class="guide-boundary">以上仅供练习。下方入口会打开正式功能。</text>
+    <navigator class="guide-open-feature" url="{{lesson.url}}" open-type="{{lesson.tab ? 'switchTab' : 'navigate'}}"
+      hover-class="guide-open-feature-pressed">
+      <text>{{lesson.action}}</text><text aria-hidden="true">›</text>
+    </navigator>
+  </view>
+</view>

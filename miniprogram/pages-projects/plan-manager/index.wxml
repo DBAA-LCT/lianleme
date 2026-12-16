@@ -1,0 +1,48 @@
+<!-- 作者：DBAA-LCT｜计划管理模板 -->
+<import src="../../utils/plan-manager-content.wxml"/>
+<view class="page manager-page">
+  <template is="planManagerHeader" data="{{todayMode, busyId}}"/>
+  <view wx:if="{{loading}}" class="manager-state"><app-loading size="{{32}}" label="正在加载待办…"/></view>
+  <button wx:elif="{{loadError && !projects.length}}" class="manager-state manager-retry" bindtap="load">加载失败，点此重试</button>
+  <block wx:else>
+    <button wx:if="{{loadError}}" class="manager-retry" bindtap="load">刷新失败，点此重试</button>
+    <template is="planManagerSearch" data="{{query}}"/>
+    <view wx:if="{{uidLoading}}" class="manager-state"><app-loading size="{{26}}" label="正在查找待办…"/></view>
+    <view wx:elif="{{uidError}}" class="manager-state">{{uidError}}</view>
+    <block wx:else>
+    <view wx:if="{{guide}}" class="manager-section">
+      <view class="manager-section-heading"><text>新手体验</text><text>示例待办</text></view>
+      <view class="manager-project">
+        <button class="manager-project-main" bindtap="addGuideProject">
+          <view class="manager-icon" aria-hidden="true"><fluent-emoji project color="{{guideProject.color}}" value="{{guideProject.emoji}}"/></view>
+          <view class="manager-project-copy">
+            <text class="manager-project-title">{{guideProject.title}}</text>
+            <text class="manager-project-schedule">{{guide.stage === 'viewed' ? '已看过今日随笔，可以退出待办' : '体验打卡和今日随笔'}}</text>
+          </view>
+        </button>
+        <button wx:if="{{guide.stage === 'available'}}" class="manager-primary manager-guide-action" bindtap="addGuideProject">加入今天</button>
+        <button wx:else class="manager-row-action manager-guide-exit" bindtap="exitGuideProject">退出待办</button>
+      </view>
+    </view>
+    <block wx:if="{{!guide || projects.length}}">
+      <template is="planManagerSections" data="{{sections, query, todayMode, noMatches, busyId}}"/>
+    </block>
+    </block>
+    <template is="planManagerAgenda" data="{{todayMode, personalEvents, personalEventsError}}"/>
+    <view wx:if="{{todayMode}}" class="manager-footer"><text wx:if="{{addedCount}}">本次已添加 {{addedCount}} 项</text><button class="manager-primary" bindtap="finish" disabled="{{!!busyId}}">完成</button></view>
+  </block>
+</view>
+
+<view wx:if="{{joinSuccess}}" class="join-overlay" catchtouchmove="swallowJoinTouch">
+  <view class="join-card" aria-role="dialog" aria-label="加入成功">
+    <view class="join-check" aria-hidden="true">✓</view>
+    <text class="join-title">加入成功</text>
+    <text class="join-subtitle">这个待办已经加入你的列表</text>
+    <view class="join-project">
+      <view class="join-icon"><fluent-emoji project color="{{joinSuccess.color}}" value="{{joinSuccess.emoji}}"/></view>
+      <view class="join-project-copy"><text class="join-project-title">{{joinSuccess.title}}</text><text class="join-project-status">可在日程中查看时间安排</text></view>
+    </view>
+    <button class="join-primary" bindtap="setJoinedRepeat">调整重复周期</button>
+    <button class="join-later" bindtap="closeJoinSuccess">完成</button>
+  </view>
+</view>

@@ -1,0 +1,26 @@
+<!-- 作者：DBAA-LCT｜订阅计数模板 -->
+<view wx:for="{{frames}}" wx:key="key" wx:for-item="frame" class="counter {{frame.animate ? 'counter-adding' : ''}}">
+  <view class="counter-total" aria-label="{{frame.value}} 次">
+    <view class="counter-flame {{frame.value ? '' : 'counter-flame-empty'}}" aria-hidden="true">
+      <view class="counter-flame-shape"><view class="counter-flame-core"/></view>
+      <block wx:if="{{frame.animate}}">
+        <view class="counter-spark counter-spark-north"/>
+        <view class="counter-spark counter-spark-east"/>
+        <view class="counter-spark counter-spark-south"/>
+        <view class="counter-spark counter-spark-west"/>
+      </block>
+    </view>
+    <view class="counter-reel" aria-hidden="true">
+      <text wx:if="{{frame.animate}}" class="counter-number counter-previous">{{frame.value - 1}}</text>
+      <text class="counter-number counter-current">{{frame.value}}</text>
+    </view>
+    <text class="counter-unit" aria-hidden="true">次</text>
+  </view>
+  <view class="counter-window" aria-hidden="true">
+    <view class="counter-track">
+      <view wx:for="{{frame.marks}}" wx:key="*this" wx:for-item="mark" class="counter-mark-slot">
+        <view class="counter-mark {{mark > 0 ? 'counter-mark-filled' : ''}}"/>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,25 @@
+<!-- 作者：DBAA-LCT｜话题卡片模板 -->
+<!-- Lucian UX/UI Prompt #422 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#422 -->
+<template name="topic-copy">
+  <text class="u422-question">{{item.content}}</text>
+  <view class="u422-byline">
+    <text class="u422-dash" aria-hidden="{{true}}">————</text>
+    <image class="u422-avatar" src="{{item.avatar}}" mode="aspectFill" aria-hidden="{{true}}"/>
+    <text>{{item.nickname}}</text>
+  </view>
+</template>
+<view class="u422 {{choosing ? 'is-choosing' : ''}} {{reduced ? 'is-reduced' : ''}}" aria-label="{{choosing ? '从抽到的话题中选一题' : '今日话题'}}">
+  <block wx:for="{{cards}}" wx:key="key">
+    <view wx:if="{{choosing}}" class="u422-choice">
+      <button class="u422-option {{selected === index ? 'is-selected' : ''}}"
+        style="--deal-delay:{{index * 75}}ms" data-index="{{index}}" disabled="{{disabled}}"
+        aria-pressed="{{selected === index}}" bindtap="choose">
+        <view class="u422-option-row">
+          <view class="u422-radio" aria-hidden="{{true}}"/>
+          <view class="u422-option-copy"><template is="topic-copy" data="{{item: item}}"/></view>
+        </view>
+      </button>
+    </view>
+    <view wx:else class="u422-card"><template is="topic-copy" data="{{item: item}}"/></view>
+  </block>
+</view>

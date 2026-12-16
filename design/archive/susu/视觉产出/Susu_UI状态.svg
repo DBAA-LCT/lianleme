@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" width="900" height="620" style="color:#141414;background:#FFFFFF" role="img" aria-label="Susu 十二枚手绘涂鸦状态图标">
+  <title>Susu · 涂鸦状态图标精灵图</title>
+  <rect width="900" height="620" fill="#FFFFFF"/>
+
+  <defs>
+    <symbol id="pear-core" viewBox="0 0 120 145">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M60 33 C45 33 35 47 32 65 C30 80 29 95 36 105" stroke-width="4.2"/>
+        <path d="M36 105 C45 115 75 116 85 105" stroke-width="6.6"/>
+        <path d="M85 105 C91 95 91 80 88 65 C85 47 75 33 61 33" stroke-width="4.6"/>
+        <path d="M65 23 C71 15 80 13 85 16 C83 23 75 27 67 26" stroke-width="3.4"/>
+        <path d="M68 24 C74 21 79 19 83 17" stroke-width="2.2"/>
+        <path d="M32 76 C23 78 18 84 16 91" stroke-width="4.2"/>
+        <path d="M88 76 C97 78 102 84 104 90" stroke-width="4.2"/>
+        <path d="M47 113 C46 120 45 124 44 128" stroke-width="4.2"/>
+        <path d="M40 129 L49 129" stroke-width="3.6"/>
+        <path d="M73 113 C74 120 75 124 76 128" stroke-width="4.2"/>
+        <path d="M71 129 L80 129" stroke-width="3.6"/>
+      </g>
+      <g fill="currentColor" stroke="none">
+        <path d="M57 33 C59 26 61 21 65 14 C66 20 64 27 61 34 Z"/>
+        <circle cx="44" cy="54" r="2.0"/><circle cx="57" cy="49" r="1.5"/><circle cx="75" cy="53" r="1.7"/>
+        <circle cx="39" cy="96" r="1.7"/><circle cx="49" cy="103" r="1.9"/><circle cx="63" cy="105" r="1.6"/>
+        <circle cx="76" cy="100" r="2.0"/><circle cx="84" cy="95" r="1.6"/>
+        <circle cx="15" cy="92" r="3.6"/><circle cx="105" cy="91" r="3.6"/>
+      </g>
+    </symbol>
+
+    <symbol id="pear-full" viewBox="0 0 120 145">
+      <use href="#pear-core" width="120" height="145"/>
+      <g fill="currentColor" stroke="none"><circle cx="49" cy="73" r="3.3"/><circle cx="71" cy="72" r="3.1"/></g>
+      <path d="M55 85 Q60 89 65 85" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="st-01" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="currentColor" stroke="none"><circle cx="49" cy="73" r="3.3"/><circle cx="71" cy="72" r="3.1"/></g>
+        <path d="M55 85 Q60 89 65 85" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+      </g>
+      <g fill="currentColor" stroke="none"><circle cx="114" cy="27" r="2.3"/><circle cx="125" cy="22" r="1.8"/><circle cx="134" cy="30" r="2.6"/></g>
+    </symbol>
+
+    <symbol id="st-02" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="currentColor" stroke="none"><circle cx="49" cy="72" r="3.3"/><circle cx="71" cy="71" r="3.1"/></g>
+        <path d="M54 83 Q60 92 66 83" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+      </g>
+      <path d="M108 38 L116 48 L135 21" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="st-03" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="currentColor" stroke="none"><circle cx="49" cy="73" r="2.8"/><circle cx="71" cy="72" r="2.8"/></g>
+        <path d="M56 86 L64 86" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round">
+        <path d="M4 28 L22 22"/><path d="M2 39 L20 33"/><path d="M5 50 L18 45"/>
+      </g>
+    </symbol>
+
+    <symbol id="st-04" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="currentColor" stroke="none"><circle cx="49" cy="73" r="3.7"/><circle cx="71" cy="72" r="2.5"/></g>
+        <path d="M55 87 Q60 83 65 87" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M111 25 C111 17 120 14 126 18 C132 22 130 30 123 33 L123 40"/>
+      </g>
+      <circle cx="123" cy="47" r="2.8" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="st-05" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="currentColor" stroke="none"><circle cx="49" cy="73" r="3.3"/><circle cx="71" cy="72" r="3.1"/></g>
+        <path d="M55 87 L65 87" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"/>
+      </g>
+      <path d="M108 32 C114 24 119 40 125 31 C131 22 135 34 138 31" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="st-06" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M44 73 L53 73"/><path d="M67 72 L76 72"/></g>
+        <circle cx="60" cy="86" r="2.7" fill="currentColor"/>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M110 32 A16 16 0 1 1 130 47"/><path d="M130 47 L137 41 M130 47 L125 51"/>
+      </g>
+    </symbol>
+
+    <symbol id="st-07" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="currentColor" stroke="none"><circle cx="49" cy="73" r="3.3"/><circle cx="71" cy="72" r="3.1"/></g>
+        <path d="M55 89 Q60 82 65 89" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M123 18 L123 38"/></g>
+      <circle cx="123" cy="47" r="2.9" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="st-08" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="currentColor" stroke="none"><circle cx="49" cy="76" r="3.0"/><circle cx="71" cy="75" r="2.9"/></g>
+        <path d="M56 89 Q60 84 64 89" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g fill="currentColor" stroke="none"><circle cx="112" cy="30" r="3"/><circle cx="124" cy="25" r="2.4"/><circle cx="135" cy="32" r="3.2"/></g>
+    </symbol>
+
+    <symbol id="st-09" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="currentColor" stroke="none"><circle cx="49" cy="72" r="3.9"/><circle cx="71" cy="71" r="3.7"/></g>
+        <circle cx="60" cy="86" r="3.2" fill="currentColor"/>
+      </g>
+      <path d="M122 15 C124 27 127 30 138 33 C127 36 124 39 122 51 C120 39 117 36 106 33 C117 30 120 27 122 15 Z" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="st-10" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M44 73 L53 73"/><path d="M67 72 L76 72"/></g>
+        <path d="M57 87 L63 87" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M112 22 L126 22 L112 36 L126 36"/><path d="M126 44 L134 44 L126 52 L134 52"/>
+      </g>
+    </symbol>
+
+    <symbol id="st-11" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <g fill="currentColor" stroke="none"><circle cx="49" cy="72" r="3.3"/><circle cx="71" cy="71" r="3.1"/></g>
+        <path d="M54 83 Q60 91 66 83" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+      </g>
+      <path d="M122 19 L127 29 L138 32 L130 40 L132 51 L122 46 L112 51 L114 40 L106 32 L117 29 Z" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="st-12" viewBox="0 0 140 150">
+      <g transform="translate(8,2)">
+        <use href="#pear-core" width="120" height="145"/>
+        <circle cx="49" cy="73" r="3.3" fill="currentColor"/>
+        <path d="M67 72 L76 72" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M55 86 Q60 89 65 86" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+      </g>
+      <path d="M122 46 C112 38 109 29 115 25 C119 22 122 26 122 26 C122 26 126 22 130 25 C136 29 132 38 122 46 Z" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+
+  <g font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12" fill="#8A8A8A" text-anchor="middle">
+    <use href="#st-01" x="30"  y="24"  width="150" height="160"/><text x="105" y="196">01 默认</text>
+    <use href="#st-02" x="250" y="24"  width="150" height="160"/><text x="325" y="196">02 开心 / 成功</text>
+    <use href="#st-03" x="470" y="24"  width="150" height="160"/><text x="545" y="196">03 专注</text>
+    <use href="#st-04" x="690" y="24"  width="150" height="160"/><text x="765" y="196">04 疑惑</text>
+
+    <use href="#st-05" x="30"  y="216" width="150" height="160"/><text x="105" y="388">05 无语</text>
+    <use href="#st-06" x="250" y="216" width="150" height="160"/><text x="325" y="388">06 加载 / 走神</text>
+    <use href="#st-07" x="470" y="216" width="150" height="160"/><text x="545" y="388">07 抱歉 / 错误</text>
+    <use href="#st-08" x="690" y="216" width="150" height="160"/><text x="765" y="388">08 失落 / 清空</text>
+
+    <use href="#st-09" x="30"  y="408" width="150" height="160"/><text x="105" y="580">09 震惊</text>
+    <use href="#st-10" x="250" y="408" width="150" height="160"/><text x="325" y="580">10 困 / 休眠</text>
+    <use href="#st-11" x="470" y="408" width="150" height="160"/><text x="545" y="580">11 打勾 / 完成</text>
+    <use href="#st-12" x="690" y="408" width="150" height="160"/><text x="765" y="580">12 眨眼彩蛋</text>
+  </g>
+</svg>

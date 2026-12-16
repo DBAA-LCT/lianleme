@@ -1,0 +1,20 @@
+# 作者：DBAA-LCT｜忽略本地产物和环境文件
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+/backend/
+/deploy/
+/frontend/
+project.private.config.json
+*.pyc
+node_modules/
+.finesse/
+design/finesse/*.png
+miniprogram/project.private.config.json
+/*.png
+/*.jpg
+/*.jpeg
+.workbuddy/

@@ -1,0 +1,16 @@
+<!-- 作者：DBAA-LCT｜订阅提醒 页面预览 -->
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>打卡提醒 · 状态预览</title>
+<style>
+/* finesse · component: reminder-settings · register=product · tokens=inherited */
+:root{--page-bg:#F8FAFC;--canvas:#FAF9F6;--surface:#F1EFEB;--card:#FDFCF9;--ink:#24231F;--muted:#716D66;--lavender:#D2C3F7;--purple:#5B447E;--danger:#A33838;--line:rgba(50,39,61,.1)}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:var(--page-bg);color:var(--ink);font:15px/1.6 system-ui,sans-serif}main{max-width:375px;margin:auto}h1{font-size:24px}h2{font-size:17px}section{padding:16px;margin:16px 0;border:1px solid var(--line);border-radius:16px;background:var(--card)}label{display:flex;align-items:center;justify-content:space-between;min-height:52px;gap:12px;border-bottom:1px solid var(--line)}p{color:var(--muted);font-size:13px}button{width:100%;min-height:48px;padding:12px;border:1px solid var(--ink);border-radius:24px;background:var(--ink);color:var(--canvas);font:inherit;white-space:nowrap}button:active,button.is-active{opacity:.72}button:focus-visible,button.is-focus{outline:2px solid var(--purple);outline-offset:4px}button:disabled{opacity:.55;cursor:not-allowed}.error{color:var(--danger)}.success{color:var(--purple)}.empty{text-align:center;padding:24px 0;color:var(--muted)}@media(hover:hover){button:hover{opacity:.85}}@media(prefers-reduced-motion:reduce){*{transition:none;animation:none}}
+</style><main><h1>打卡提醒</h1><p>静态状态预览。从每张卡片的铃铛进入，仅订阅当前打卡项；实际小程序使用微信原生选择器和订阅弹窗。</p>
+<section><h2>默认</h2><label>打卡项 <strong>💪 练了么</strong></label><label>提醒日期 <strong>2026-11-04 ›</strong></label><label>提醒时间 <strong>20:00 ›</strong></label><p>北京时间 · 本次订阅仅提醒一次。到时已打卡，不再发送；下次提醒需重新订阅。</p><button>订阅本次提醒</button></section>
+<section><h2>按下</h2><button class="is-active">订阅本次提醒</button></section>
+<section><h2>键盘焦点</h2><button class="is-focus">订阅本次提醒</button></section>
+<section><h2>不可用</h2><p>提醒服务暂不可用，请稍后重试。</p><button disabled>订阅本次提醒</button></section>
+<section><h2>加载中</h2><button disabled aria-busy="true">正在设置…</button></section>
+<section><h2>保存失败</h2><p class="error">授权已完成，但提醒还未保存。请检查网络，可直接重试保存。</p><button>重试保存提醒</button></section>
+<section><h2>成功</h2><p class="success">本次提醒已设置，到时已打卡就不再通知。</p><label>💪 练了么 <span>待提醒</span></label><p>2026.11.04 20:00</p></section>
+<section><h2>空状态 / 未授权</h2><p class="error">未获得订阅授权，本次提醒没有设置。</p><div class="empty">还没有提醒，从上方约定一个时间吧。</div></section></main></html>

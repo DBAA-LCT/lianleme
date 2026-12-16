@@ -1,0 +1,66 @@
+<!-- 作者：DBAA-LCT｜日历模板 -->
+<import src="../../utils/statistics-tabs.wxml"/>
+<import src="../../utils/planner-calendar.wxml"/>
+<view bindtap="closeMomentMenus" class="page statistics-page" style="{{seasonalPageStyle}}">
+  <template is="statisticsTabs" data="{{fixedStatsMode, statsMode}}"/>
+  <view wx:if="{{statsMode === 'project'}}" class="statistics-section">
+    <view wx:if="{{statsLoading}}" class="statistics-state loading-line"><app-loading size="{{28}}" label=""/><text>正在加载统计…</text></view>
+    <button wx:elif="{{statsError}}" class="statistics-state statistics-retry" bindtap="loadStats">统计加载失败，点此重试</button>
+    <view wx:elif="{{!habits.length}}" class="statistics-state">完成第一次打卡后，这里会显示统计</view>
+    <view wx:else class="statistics-project-list">
+      <stacked-bars id="checkin-trend" days="{{statsDays}}" range="{{statsWeekLabel}}" week-title="{{statsWeekTitle}}" month-days="{{statsMonthDays}}"
+        month-label="{{statsMonthLabel}}" period="{{statsPeriod}}" bindperiodchange="selectStatsPeriod"
+        year-label="{{statsYearLabel}}" year-months="{{statsYearMonths}}" year-loading="{{statsYearLoading}}" year-error="{{statsYearError}}"
+        can-next="{{statsCanNext}}" window-loading="{{statsWindowLoading}}" window-error="{{statsWindowError}}"
+        bindmonthchange="selectStatsYearMonth" bindretryyear="loadYearStats"
+        bindwindowshift="shiftStatsWindow" bindwindowreset="resetStatsWindow" bindretrywindow="retryStatsWindow"/>
+      <block wx:if="{{statsPeriod === 'year' ? statsYearMonths.length : !statsWindowLoading && !statsWindowError}}">
+      <view class="statistics-list-caption">
+        <text>待办</text><text>{{statsPeriod === 'year' ? '本年天数' : statsPeriod === 'month' ? (statsCanNext ? '当月天数' : '本月天数') : (statsCanNext ? '当周天数' : '本周天数')}}</text>
+      </view>
+      <view class="statistics-project-rows">
+      <button wx:for="{{habits}}" wx:key="id" class="statistics-project" data-id="{{item.id}}" bindtap="openHabit"
+        hover-class="statistics-project-pressed"
+        aria-label="{{item.title + (statsPeriod === 'year' ? '，本年已打卡 ' + item.yearCompletedDays + ' 天' : statsPeriod === 'month' ? '，' + (statsCanNext ? '当月' : '本月') + '已打卡 ' + item.monthCompletedDays + ' 天' : (statsCanNext ? '，当周已打卡 ' : '，本周已打卡 ') + item.weekCompletedDays + ' 天，' + item.weekSummary) + '，查看详情'}}">
+        <view class="statistics-project-topline">
+          <view class="statistics-project-heading">
+            <view class="statistics-icon" aria-hidden="true"><fluent-emoji project bare value="{{item.emoji || '✓'}}"/></view>
+            <text class="statistics-name">{{item.title}}</text>
+          </view>
+          <view class="statistics-project-end">
+            <view class="statistics-week-count"><text>{{statsPeriod === 'year' ? item.yearCompletedDays : statsPeriod === 'month' ? item.monthCompletedDays : item.weekCompletedDays}}</text> 天</view>
+            <view class="statistics-project-arrow" aria-hidden="true"/>
+          </view>
+        </view>
+      </button>
+      </view>
+      </block>
+    </view>
+  </view>
+
+  <view wx:else class="timeline">
+    <view wx:if="{{selectedDate}}" class="statistics-calendar">
+      <button wx:if="{{planError}}" class="statistics-state statistics-retry" bindtap="refreshDate">日程进度加载失败，点此重试</button>
+      <template is="plannerCalendar" data="{{week, monthDays, monthLabel, weekdays, selectedDate, today, calendarExpanded}}"/>
+    </view>
+    <view class="timeline-heading">
+      <view class="statistics-day-title">
+        <text class="timeline-title">{{selectedDate === today ? '今日打卡' : '打卡记录'}}</text>
+        <text wx:if="{{!loading && !loadError}}" class="statistics-count-chip">{{dayCount}} 次</text>
+      </view>
+      <text class="timeline-date">{{dateLabel}}</text>
+    </view>
+    <view wx:if="{{loading || dayLoading}}" class="statistics-state loading-line"><app-loading size="{{28}}" label=""/><text>正在加载打卡记录…</text></view>
+    <view wx:elif="{{loadError}}" class="statistics-state timeline-retry" bindtap="refreshDate" aria-role="button">加载失败，点此重试</view>
+    <view wx:elif="{{dayError}}" class="statistics-state timeline-retry" bindtap="retryDayPosts" aria-role="button">加载失败，点此重试</view>
+    <view wx:elif="{{!dayPosts.length}}" class="statistics-state">{{selectedDate === today ? '今天还没有打卡' : '这一天还没有打卡'}}</view>
+    <view wx:else class="timeline-posts">
+      <view wx:for="{{dayPosts}}" wx:for-item="post" wx:key="id" data-index="{{index}}" class="timeline-entry {{post.image_urls.length ? 'timeline-photo-entry' : ''}} {{index === dayPosts.length - 1 ? 'is-last' : ''}}">
+        <view class="timeline-marker" aria-hidden="true"/>
+        <text class="timeline-entry-time">{{post.timeText || '时间未记录'}}</text>
+        <moment-post class="timeline-post" record-mode="{{true}}" allow-like="{{false}}" shareable="{{post.shareable}}" editable="{{!post.recordOnly && !deletingPostId}}" post="{{post}}" bindedit="onMomentEdit" binddeletepost="onMomentDelete" bindpreview="onMomentPreview" bindmenuopen="onMomentMenuOpen"/>
+      </view>
+    </view>
+  </view>
+</view>
+<checkin-note-sheet wx:if="{{noteEditor}}" checkin-id="{{noteEditor.id}}" bindclose="closeNoteEditor" bindsaved="onNoteSaved"/>

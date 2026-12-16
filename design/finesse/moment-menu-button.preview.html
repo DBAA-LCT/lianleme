@@ -1,0 +1,21 @@
+<!-- 作者：DBAA-LCT｜moment-menu-button 页面预览 -->
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>随笔菜单按钮预览</title><style>
+*{box-sizing:border-box}body{margin:0;padding:28px;background:#f8fafc;color:#242424;font:15px -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;--ink:#242424;--muted:#716d66;--purple:#5b447e;--lavender-soft:#eee7fb}h1{font-size:24px;margin:0 0 8px}p{color:#716d66;line-height:1.6}.examples{display:grid;grid-template-columns:repeat(4,minmax(160px,1fr));gap:18px;max-width:860px;margin-top:24px}.example{padding:18px;min-height:180px;border:1px solid #e4dfe8;border-radius:16px;background:#fffef9}.label{display:block;margin-bottom:14px;color:#716d66;font-size:13px}button{display:flex;align-items:center;justify-content:center;font:inherit;padding:0;border:0;background:transparent;cursor:pointer}
+button.more-button { position:absolute; right:0; top:-8.0px; width:44.0px; min-width:44px; height:44.0px; min-height:44px; border-radius:12px; color:var(--ink); }
+/* The native button owns the menu state; the three bars only reflect it. */
+.more-burger { position:relative; display:block; width:20px; height:16px; pointer-events:none; }
+.burger-line { position:absolute; top:50%; left:0; display:block; width:100%; height:2px; margin-top:-1px; border-radius:9px; background:currentColor; transform-origin:center; transition:transform .25s ease-in-out,opacity .25s ease-in-out; }
+.burger-line-top { transform:translateY(-7px) rotate(0deg); }
+.burger-line-middle { transform:scaleX(1); opacity:1; }
+.burger-line-bottom { transform:translateY(7px) rotate(0deg); }
+.more-button.is-open .burger-line-top { transform:translateY(0) rotate(45deg); }
+.more-button.is-open .burger-line-middle { transform:scaleX(0); opacity:0; }
+.more-button.is-open .burger-line-bottom { transform:translateY(0) rotate(-45deg); }
+
+.example button.more-button{position:relative;top:auto;right:auto;width:44px;height:44px}.more-button:active,.is-pressed{background:var(--lavender-soft)}.more-button:focus-visible,.is-focus{outline:2px solid var(--purple);outline-offset:2px}.more-button:disabled{opacity:.5;cursor:not-allowed}.more-button.is-hover{background:var(--lavender-soft)}.menu{margin-top:10px;padding:10px 12px;border:1px solid #e4dfe8;border-radius:10px;background:#fffef9;color:var(--ink);font-size:13px}.note{display:block;margin-top:10px;font-size:12px;color:#716d66}.spinner{width:14px;height:14px;margin-top:8px;border:2px solid #d2c3f7;border-top-color:#5b447e;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(hover:hover){button.more-button:hover{background:var(--lavender-soft)}}@media(prefers-reduced-motion:reduce){.burger-line{transition:none}.spinner{animation:none}}@media(max-width:600px){.examples{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style><h1>随笔菜单按钮</h1><p>点击三条线打开操作菜单，图标变成叉号；再次点击收起。图标 20 × 16px，触控范围 44 × 44px。</p><main class="examples" id="examples"></main><script>
+const bars='<span class="more-burger" aria-hidden="true"><span class="burger-line burger-line-top"></span><span class="burger-line burger-line-middle"></span><span class="burger-line burger-line-bottom"></span></span>';
+const states=[['default','默认 · 可点击'],['open','打开 · 可收起'],['hover','Hover'],['focus','Focus'],['pressed','按下'],['disabled','禁用'],['loading','处理中'],['error','失败后可重试']];
+document.querySelector('#examples').innerHTML=states.map(([state,label])=>'<section class="example"><span class="label">'+label+'</span><button class="more-button '+(state==='open'?'is-open':state==='default'||state==='error'?'':'is-'+state)+'" aria-label="'+(state==='open'?'收起':'展开')+'随笔操作" aria-expanded="'+(state==='open')+'" '+(['disabled','loading'].includes(state)?'disabled':'')+' onclick="toggle(this)">'+bars+'</button><div class="menu" '+(state==='open'?'':'hidden')+'>编辑　　删除</div>'+(state==='loading'?'<div class="spinner"></div>':state==='error'?'<span class="note">操作失败，可再次打开菜单重试</span>':'')+'</section>').join('');
+function toggle(button){const open=button.classList.toggle('is-open');button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',(open?'收起':'展开')+'随笔操作');button.nextElementSibling.hidden=!open}
+</script></html>

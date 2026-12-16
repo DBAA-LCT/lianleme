@@ -1,0 +1,358 @@
+<!-- 作者：DBAA-LCT｜周期排程模板 -->
+<import src="../../utils/timeline-date-strip.wxml"/>
+<import src="../../components/project-icon-grid/grid.wxml"/>
+<import src="./calendar-templates.wxml"/>
+
+<view class="calendar-screen is-{{view}} {{agendaModeAnimating ? 'is-mode-snapping' : ''}} {{christmasSeason ? 'is-christmas' : ''}}" style="{{seasonalPageStyle}}">
+  <view wx:if="{{view === 'day'}}" class="calendar-toolbar">
+    <view class="calendar-navigation">
+      <picker class="calendar-date-picker" mode="date" value="{{anchor}}" start="{{historyUnlocked ? firstDate : today}}" end="{{lastDate}}" bindchange="pickDate">
+        <view class="calendar-range" aria-label="{{rangeLabel + '，选择日期'}}"><text>{{rangeLabel}}</text><view class="chevron is-down"/></view>
+      </picker>
+      <view class="calendar-controls">
+        <button class="calendar-arrow" data-delta="-1" bindtap="shiftRange" disabled="{{atStart}}" aria-label="前一天"><view class="chevron is-prev"/></button>
+        <button class="calendar-today" bindtap="goToday" aria-label="回到今天">今天</button>
+        <button class="calendar-arrow" data-delta="1" bindtap="shiftRange" disabled="{{atEnd}}" aria-label="后一天"><view class="chevron"/></button>
+      </view>
+    </view>
+  </view>
+
+  <template wx:if="{{view === 'day' && dateStrip.length}}" is="timelineDateStrip" data="{{dateStrip, historyUnlocked, today}}"/>
+
+  <block wx:if="{{view === 'day' || agendaMode === 'preview'}}">
+    <view wx:if="{{loading}}" class="calendar-status" aria-live="polite"><app-loading size="{{24}}" label=""/>正在加载日程</view>
+    <button wx:elif="{{loadError}}" class="calendar-status calendar-retry" bindtap="retryLoad">部分日程加载失败，点此重试</button>
+  </block>
+
+  <view wx:if="{{view === 'day'}}" id="calendar-unassigned" class="calendar-tray {{projectDrag && !projectDrag.fromTray && projectDrag.overTarget ? 'is-drop-hover' : ''}}">
+    <view class="calendar-tray-heading">
+      <button id="calendar-tray-toggle" class="calendar-tray-toggle" bindtap="toggleUnassignedTray" aria-expanded="{{trayOpen}}">
+        <text>未安排</text><view class="calendar-tray-toggle-meta"><text>{{unassignedProjects.length}}</text><view class="chevron {{trayOpen ? 'is-up' : 'is-down'}}"/></view>
+      </button>
+    </view>
+    <view wx:if="{{trayOpen}}" class="calendar-tray-body" bindtouchstart="rememberTrayTouch" bindtouchmove="moveTimelineDrag" bindtouchend="endTimelineDrag" bindtouchcancel="cancelTimelineDrag">
+      <scroll-view wx:if="{{unassignedProjects.length}}" class="calendar-tray-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+        <view class="calendar-tray-items">
+          <button wx:for="{{unassignedProjects}}" wx:for-item="project" wx:key="key" class="calendar-tray-item {{projectDrag.fromTray && projectDrag.id === project.id ? 'is-dragging' : ''}}" style="{{project.colorStyle}}" data-id="{{project.id}}" data-date="{{anchor}}" data-kind="unassigned" data-edit-time="{{true}}" bindtap="openBlock" bindlongpress="startTimelineDrag">
+            <view class="calendar-tray-icon" aria-hidden="true"><fluent-emoji project value="{{project.emoji || '📅'}}"/></view>
+            <text class="calendar-clip">{{project.checked ? '✓ ' : ''}}{{project.title}}</text>
+          </button>
+        </view>
+      </scroll-view>
+      <text wx:if="{{!loading}}" class="calendar-tray-hint">{{!unassignedProjects.length ? '没有未安排的待办' : anchor < today ? '可查看当天的待办' : '长按待办，拖到时间轴安排时段'}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{view === 'day'}}" class="calendar-paper" style="--gutter:{{gutterWidth}}rpx;--empty-lane-width:{{emptyLaneWidth}}rpx">
+    <view wx:if="{{pageTurnProgress > 0}}" class="calendar-page-peek {{pageTurnDirection === 'previous' ? 'is-previous' : ''}}" aria-hidden="true">
+      <text class="calendar-page-peek-title">{{pageTurnDirection === 'previous' ? '上一天' : '下一天'}}</text>
+      <text class="calendar-page-peek-date">{{pageTurnDate}}</text>
+      <view wx:if="{{pageTurnProgress === 100}}" class="calendar-page-hold">
+        <text>保持约 1 秒</text>
+        <view class="calendar-edge-track"><view class="calendar-edge-fill"/></view>
+      </view>
+    </view>
+    <scroll-view class="calendar-scroll calendar-turn-sheet {{pageTurnProgress > 0 ? 'is-turning' : ''}} {{pageTurnDirection === 'previous' ? 'is-previous' : ''}}" style="transform:perspective(1000rpx) rotateY({{pageTurnProgress * (pageTurnDirection === 'previous' ? -0.54 : 0.54)}}deg)" scroll-x="{{gridWidth > 750 && !timelineDragging}}" scroll-y="{{!timelineDragging}}" enhanced show-scrollbar="{{false}}" scroll-left="{{timelineScrollLeft}}" scroll-into-view="{{scrollTarget}}"
+      bindscroll="trackTimelineScroll" bindtouchstart="rememberTimelineTouch" bindtouchmove="moveTimelineDrag" bindtouchend="endTimelineDrag" bindtouchcancel="cancelTimelineDrag">
+      <view class="calendar-timeline-content" style="min-width:{{gridWidth}}rpx">
+        <view class="calendar-days">
+          <view class="calendar-gutter">时间</view>
+          <view wx:for="{{columns}}" wx:key="key" class="calendar-day {{columns.length === 1 ? 'is-single' : ''}} {{item.isToday ? 'is-today' : ''}}" style="min-width:{{item.minimumWidth}}rpx" aria-label="{{item.key + ' ' + item.weekday + (item.isToday ? ' 今天' : '')}}">
+            <view class="calendar-day-label">
+              <text>{{item.label}}</text>
+              <text wx:if="{{item.isToday}}" class="calendar-day-today">今天</text>
+            </view>
+          </view>
+          <view wx:if="{{nextDate}}" class="calendar-empty-lane" aria-hidden="true"/>
+        </view>
+        <view class="calendar-grid">
+          <view class="calendar-hours" aria-hidden="true">
+            <view wx:for="{{hours}}" wx:key="hour" id="hour-{{item.hour}}" class="calendar-hour" style="height:{{hourHeight}}rpx"><text data-date="{{anchor}}" data-hour="{{item.hour}}" bindlongpress="startTimelineDrag">{{item.label}}</text></view>
+            <view class="calendar-end-hour">24:00</view>
+          </view>
+          <view class="calendar-columns">
+            <view wx:for="{{columns}}" wx:for-item="day" wx:key="key" class="calendar-column" style="min-width:{{day.minimumWidth}}rpx">
+              <template is="calendarSlots" data="{{hours, hourHeight, date: day.key, lane: 'timed'}}"/>
+              <button wx:for="{{day.blocks}}" wx:for-item="block" wx:key="key" class="calendar-event {{block.isPinned ? 'is-deadline' : day.key >= today ? 'has-time-handles' : ''}} {{dragPreview.id === block.id || (block.itemKind === 'checkin' && projectDrag.id === block.id) ? 'is-dragging' : ''}}" style="{{block.style}}" data-id="{{block.id}}" data-date="{{day.key}}" data-kind="{{block.kind}}" data-edit-time="{{true}}" bindtap="openBlock" bindlongpress="startTimelineDrag" aria-label="{{block.title + ' ' + block.timeLabel + (block.status ? ' ' + block.status : '') + (day.key >= today ? '，编辑时间' : '')}}">
+                <view wx:if="{{block.isPinned}}" class="calendar-deadline-label"><text class="calendar-deadline-time">{{block.timeLabel}}</text><text class="calendar-clip">{{block.checked ? '✓ ' : ''}}{{block.title}}</text></view>
+                <text wx:else class="calendar-clip calendar-event-title">{{block.checked ? '✓ ' : ''}}{{block.title}}</text>
+                <text wx:if="{{block.showTime}}" class="calendar-clip calendar-event-time">{{block.timeLabel}}</text>
+                <text wx:if="{{block.showStatus}}" class="calendar-clip calendar-event-time">{{block.status}}</text>
+                <block wx:if="{{!block.isPinned && day.key >= today}}">
+                  <view class="calendar-resize-handle is-start" data-edge="start" data-id="{{block.id}}" data-date="{{day.key}}" data-kind="{{block.kind}}"
+                    catchtouchstart="startTimelineDrag" catchtap="blockBackgroundScroll" catchlongpress="blockBackgroundScroll" aria-hidden="true"><view/></view>
+                  <view class="calendar-resize-handle is-end" data-edge="end" data-id="{{block.id}}" data-date="{{day.key}}" data-kind="{{block.kind}}"
+                    catchtouchstart="startTimelineDrag" catchtap="blockBackgroundScroll" catchlongpress="blockBackgroundScroll" aria-hidden="true"><view/></view>
+                </block>
+              </button>
+              <template wx:if="{{dragPreview.date === day.key && dragPreview.lane === 'timed'}}" is="calendarDragPreview" data="{{preview: dragPreview}}"/>
+            </view>
+            <view wx:if="{{nextDate}}" class="calendar-empty-lane" aria-label="长按空白处选取日程时段">
+              <template is="calendarSlots" data="{{hours, hourHeight, date: anchor, lane: 'empty'}}"/>
+              <template wx:if="{{dragPreview.lane === 'empty'}}" is="calendarDragPreview" data="{{preview: dragPreview}}"/>
+            </view>
+          </view>
+          <view wx:if="{{showToday}}" class="calendar-now" style="top:{{nowTop}}rpx" aria-label="{{'当前时间 ' + nowTime}}">
+            <text>{{nowTime}}</text>
+            <view wx:for="{{columns}}" wx:key="key" class="calendar-now-track {{item.isToday ? 'is-today' : ''}}" style="min-width:{{item.minimumWidth}}rpx"/>
+            <view wx:if="{{nextDate}}" class="calendar-empty-lane"/>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view wx:else class="calendar-agenda-stage"
+    bindtouchstart="startAgendaSwipe" bindtouchmove="moveAgendaSwipe" bindtouchend="endAgendaSwipe" bindtouchcancel="cancelAgendaSwipe">
+    <scroll-view wx:if="{{agendaMode === 'preview' || agendaProgress > 0}}" class="calendar-scroll calendar-agenda calendar-agenda-list" style="top:{{agendaStageTop}}rpx"
+      scroll-y enhanced bounces="{{false}}" show-scrollbar="{{false}}"
+      scroll-into-view="{{agendaScrollTarget}}" bindscroll="trackAgendaScroll" bindtouchstart="startHistoryPull" bindtouchmove="moveHistoryPull"
+      bindtouchend="endHistoryPull" bindtouchcancel="cancelHistoryPull">
+      <view id="calendar-agenda-top"/>
+      <view wx:if="{{agendaMode === 'preview' && !historyUnlocked}}" class="calendar-history-pull {{historyPull ? 'is-' + historyPull : 'is-resting'}}" style="height:calc(28rpx + {{historyPullOffset}}px)"
+        aria-label="大幅下拉后松手，查看历史日程">
+        <view wx:if="{{!historyPull}}" class="calendar-history-hint" aria-hidden="true">
+          <view class="calendar-history-grip chevron"/>
+          <text>下拉查看历史</text>
+        </view>
+        <view wx:else class="calendar-history-feedback">
+          <view class="calendar-history-badge" aria-hidden="true">
+            <view class="calendar-history-arrow chevron"/>
+          </view>
+          <block wx:if="{{historyPullOffset >= 60}}">
+            <text class="calendar-history-title">历史日程</text>
+            <text>{{historyPull === 'ready' ? '松手打开' : '继续下拉'}}</text>
+          </block>
+        </view>
+      </view>
+      <view wx:if="{{agendaMode === 'preview' && historyUnlocked}}" class="calendar-history-heading">
+        <text class="calendar-history-title">历史日程</text>
+      </view>
+      <template wx:if="{{agendaDays.length}}" is="calendarAgendaRow" data="{{day: agendaDays[0], morphing: true, railSize: agendaRailSize, railScale: agendaRailScale, railOpacity: agendaProgress === 1 ? 1 : 0, itemsPad: agendaItemsPad, emptyLabel: agendaProgress ? '这段时间没有日程' : '今天没有日程', loading: loading, loadError: loadError, unassignedOpen: agendaUnassignedOpen[agendaDays[0].key]}}"/>
+      <view wx:if="{{!agendaDays.length}}" class="calendar-agenda-today-body">
+        <view class="calendar-empty">今天没有日程</view>
+      </view>
+      <view class="calendar-range-goals">
+        <view class="calendar-range-goals-heading">
+          <text>阶段时长目标</text>
+          <button class="calendar-range-goal-new" bindtap="openRangeGoal" disabled="{{!readyForProjects || rangeGoalSaving}}">＋ 新建目标</button>
+        </view>
+        <button wx:if="{{rangeGoalError}}" class="calendar-range-goal-retry" bindtap="loadRangeGoals">目标加载失败，点击重试</button>
+        <text wx:elif="{{rangeGoalsLoading}}" class="calendar-range-goal-status">加载目标中…</text>
+        <text wx:elif="{{!rangeGoals.length}}" class="calendar-range-goal-status">还没有阶段目标</text>
+        <button wx:for="{{rangeGoals}}" wx:key="id" class="calendar-range-goal-card" bindtap="openRangeGoal" data-id="{{item.id}}" disabled="{{!readyForProjects || rangeGoalSaving}}">
+          <view class="calendar-range-goal-title"><text class="calendar-clip">{{item.title}}</text><text aria-hidden="true">›</text></view>
+          <text class="calendar-range-goal-period">{{item.start_date}} 至 {{item.end_date}}</text>
+          <view class="calendar-range-goal-progress" aria-hidden="true"><view style="width:{{item.percent}}%"/></view>
+          <view class="calendar-range-goal-summary">
+            <text>{{item.elapsedLabel}} / {{item.targetLabel}}</text>
+            <text>{{item.percent}}%</text>
+          </view>
+        </button>
+      </view>
+      <view class="calendar-agenda-more {{agendaProgress || agendaModeAnimating ? '' : 'is-folded'}} {{agendaMode === 'today' ? 'is-inactive' : ''}}" style="opacity:{{agendaRowsOpacity}}" aria-hidden="{{agendaMode === 'today'}}">
+        <block wx:for="{{agendaDays}}" wx:for-item="day" wx:for-index="rowIndex" wx:key="key">
+          <template wx:if="{{rowIndex}}" is="calendarAgendaRow" data="{{day: day, emptyLabel: '这段时间没有日程', loading: loading, loadError: loadError, unassignedOpen: agendaUnassignedOpen[day.key]}}"/>
+        </block>
+      </view>
+    </scroll-view>
+
+    <view wx:if="{{agendaMode === 'preview'}}" class="calendar-agenda-actions">
+      <picker wx:if="{{agendaDateJumpVisible}}" mode="date" value="{{agendaVisibleDate}}" start="{{historyUnlocked ? firstDate : today}}"
+        end="{{lastDate}}" bindchange="pickDate">
+        <view class="calendar-agenda-shortcut" aria-role="button" aria-label="选择日期">
+          <image class="calendar-agenda-jump-icon" src="/components/calendar-action-menu/jump.svg" mode="aspectFit" aria-hidden="true"/>
+        </view>
+      </picker>
+      <button wx:if="{{agendaVisibleDate && agendaVisibleDate !== today}}" class="calendar-agenda-shortcut" bindtap="goToday" aria-label="回到今天">
+        <text aria-hidden="true">今</text>
+      </button>
+      <button class="calendar-agenda-shortcut is-primary" bindtap="newAgendaProject" disabled="{{!readyForProjects}}" aria-label="新建待办">
+        <text aria-hidden="true">＋</text>
+      </button>
+    </view>
+
+    <view wx:if="{{focusDay && (agendaMode === 'preview' || agendaProgress > 0)}}" class="calendar-date-block {{focusDay.isToday ? 'is-today' : ''}} {{agendaProgress === 1 && !agendaModeAnimating ? 'is-hidden' : ''}}"
+      style="--date-block-left:{{agendaBlockLeft}}rpx;left:var(--date-block-left);width:{{agendaBlockWidth}}rpx;height:{{agendaBlockHeight}}rpx"
+      data-date="{{focusDay.key}}" bindtap="openTimeline" aria-role="button"
+      aria-label="{{focusDay.label + ' ' + focusDay.weekday + (focusDay.isToday ? ' 今天' : '') + '，查看当天时间轴'}}">
+      <view class="calendar-date-block-fill" style="opacity:{{agendaRailFill}}"/>
+      <text class="calendar-date-number is-static">{{focusDay.day}}</text>
+      <view class="calendar-date-block-bar">
+        <text class="calendar-date-number is-ghost">{{focusDay.day}}</text>
+        <view class="calendar-date-block-side" style="opacity:{{agendaBarFade}}">
+          <text class="calendar-today-weekday">{{focusDay.isToday ? '今天' : focusDay.weekday}}</text>
+          <text class="calendar-today-month">{{focusDay.month}}月</text>
+        </view>
+      </view>
+      <view class="calendar-date-block-rail">
+        <text class="calendar-date-number is-ghost">{{focusDay.day}}</text>
+        <view class="calendar-date-block-side" style="opacity:{{agendaRailFade}}">
+          <text class="calendar-date-meta {{focusDay.isToday ? 'is-today' : ''}}">{{focusDay.isToday ? '今天' : focusDay.weekday}} · {{focusDay.month}}月</text>
+          <view class="calendar-list-date-link" aria-hidden="true"><text>看时间轴</text><view class="chevron"/></view>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{agendaMode === 'today'}}" class="calendar-circal" style="left:{{agendaProgress * 750}}rpx">
+      <circal christmas="{{christmasSeason}}" goals="{{rangeGoals}}" goals-loading="{{rangeGoalsLoading}}" goals-error="{{rangeGoalError}}"
+        can-create-project="{{readyForProjects}}" bind:openpreview="openAgendaPreview" bind:newproject="newAgendaProject"
+        bind:opengoal="openCircalGoal" bind:retrygoals="loadRangeGoals" bind:sheetchange="syncCircalSheet"
+        bind:planchange="refreshCircalPlan"/>
+    </view>
+  </view>
+
+  <view wx:if="{{view === 'day'}}" class="calendar-footer">
+    <button wx:if="{{anchor >= today}}" class="calendar-subscribe" data-date="{{anchor}}" bindtap="subscribePlanDeadlineReminders"
+      disabled="{{subscribingPlan || !readyForProjects}}"><text>{{subscribingPlan ? '处理中…' : '一键订阅提醒'}}</text></button>
+    <template is="calendarAdd" data="{{readyForProjects}}"/>
+  </view>
+</view>
+
+<view wx:if="{{projectDrag}}" class="calendar-project-drag" style="left:{{projectDrag.x}}px;top:{{projectDrag.y}}px;{{projectDrag.colorStyle}}" aria-hidden="true">
+  <text class="calendar-clip">{{projectDrag.title}}</text>
+</view>
+
+<view wx:if="{{view === 'agenda' && rangeGoalDraft}}" class="calendar-overlay" style="--sheet-keyboard:{{sheetKeyboardHeight}}px">
+  <view class="bottom-sheet-shade" bindtap="closeRangeGoal" catchtouchmove="blockBackgroundScroll"/>
+  <view class="bottom-sheet calendar-editor {{sheetKeyboardHeight ? 'keyboard-open' : ''}}" aria-role="dialog" aria-modal="true" aria-label="阶段时长目标">
+    <view class="bottom-sheet-heading">
+      <text>{{rangeGoalDraft.id ? '编辑阶段目标' : '新建阶段目标'}}</text>
+      <button class="bottom-sheet-close" bindtap="closeRangeGoal" disabled="{{rangeGoalSaving}}" aria-label="关闭"><view class="bottom-sheet-close-mark" aria-hidden="true"/></button>
+    </view>
+    <scroll-view class="bottom-sheet-body" scroll-y enhanced show-scrollbar="{{false}}" scroll-into-view="{{sheetScrollTarget}}">
+      <view class="bottom-sheet-content">
+        <picker mode="selector" range="{{rangeGoalProjects}}" range-key="title" value="{{rangeGoalDraft.projectIndex}}" data-field="projectIndex" bindchange="editRangeGoal" disabled="{{rangeGoalSaving}}">
+          <view class="calendar-field"><text>待办</text><text class="calendar-clip">{{rangeGoalProjects[rangeGoalDraft.projectIndex].title}} ›</text></view>
+        </picker>
+        <picker mode="date" value="{{rangeGoalDraft.start}}" start="{{firstDate}}" end="{{lastDate}}" data-field="start" bindchange="editRangeGoal" disabled="{{rangeGoalSaving}}">
+          <view class="calendar-field"><text>开始日期</text><text>{{rangeGoalDraft.start}} ›</text></view>
+        </picker>
+        <picker mode="date" value="{{rangeGoalDraft.end}}" start="{{firstDate}}" end="{{lastDate}}" data-field="end" bindchange="editRangeGoal" disabled="{{rangeGoalSaving}}">
+          <view class="calendar-field"><text>结束日期</text><text>{{rangeGoalDraft.end}} ›</text></view>
+        </picker>
+        <label class="calendar-field calendar-range-hours">
+          <text>目标时长</text>
+          <input id="calendar-range-hours" aria-label="目标时长（小时）" type="digit" maxlength="9" placeholder="例如 100" placeholder-class="sheet-placeholder" value="{{rangeGoalDraft.hours}}" data-field="hours" data-anchor="calendar-range-hours" adjust-position="{{false}}" bindinput="editRangeGoal" bindfocus="focusSheetField" bindblur="blurSheetField" bindkeyboardheightchange="resizeSheetForKeyboard" confirm-type="done" disabled="{{rangeGoalSaving}}"/>
+          <text>小时</text>
+        </label>
+      </view>
+    </scroll-view>
+    <view class="bottom-sheet-footer calendar-editor-actions">
+      <button wx:if="{{rangeGoalDraft.id}}" class="calendar-delete" bindtap="deleteRangeGoal" disabled="{{rangeGoalSaving}}">删除</button>
+      <button class="calendar-save" bindtap="saveRangeGoal" disabled="{{rangeGoalSaving}}">{{rangeGoalSaving ? '处理中…' : '保存目标'}}</button>
+    </view>
+  </view>
+</view>
+
+<view wx:if="{{modalOpen}}" class="calendar-overlay" style="--sheet-keyboard:{{sheetKeyboardHeight}}px">
+  <view class="bottom-sheet-shade" bindtap="closeDraft" catchtouchmove="blockBackgroundScroll"/>
+  <view class="bottom-sheet calendar-editor {{sheetKeyboardHeight ? 'keyboard-open' : ''}}" aria-role="dialog" aria-modal="true" aria-label="{{modalOpen.projectId ? '调整时间' : modalOpen.id ? '编辑日程' : '添加日程'}}">
+    <view class="bottom-sheet-heading">
+      <text>{{modalOpen.projectId ? '调整时间' : modalOpen.id ? '编辑日程' : '添加日程'}}</text>
+      <button class="bottom-sheet-close" bindtap="closeDraft" disabled="{{savingEvent}}" aria-label="关闭"><view class="bottom-sheet-close-mark" aria-hidden="true"/></button>
+    </view>
+    <scroll-view class="bottom-sheet-body" scroll-y enhanced show-scrollbar="{{false}}" scroll-into-view="{{sheetScrollTarget}}">
+      <view class="bottom-sheet-content">
+        <view wx:if="{{!modalOpen.projectId && !modalOpen.id}}" class="calendar-switch calendar-editor-source">
+          <button class="calendar-option {{modalOpen.source === 'new' ? 'is-active' : ''}}" data-source="new" bindtap="selectDraftSource" disabled="{{savingEvent}}">新建待办</button>
+          <button class="calendar-option {{modalOpen.source === 'existing' ? 'is-active' : ''}}" data-source="existing" bindtap="selectDraftSource" disabled="{{savingEvent}}">已有待办</button>
+        </view>
+        <view wx:if="{{modalOpen.projectId}}" class="calendar-editor-project">
+          <view class="calendar-editor-project-icon" aria-hidden="true">
+            <fluent-emoji project color="{{modalOpen.color}}" value="{{modalOpen.emoji}}"/>
+          </view>
+          <view class="calendar-editor-project-copy">
+            <text class="calendar-editor-project-title">{{modalOpen.title}}</text>
+            <text class="calendar-editor-project-date">{{modalOpen.date}}</text>
+          </view>
+        </view>
+        <picker wx:elif="{{modalOpen.source === 'existing'}}" mode="selector" range="{{modalOpen.existingChoices}}" range-key="title" value="{{modalOpen.existingIndex}}" bindchange="pickExistingProject" disabled="{{savingEvent || !modalOpen.hasExistingChoices}}">
+          <view class="calendar-field"><text>待办</text><text>{{modalOpen.existingTitle}}{{modalOpen.hasExistingChoices ? ' ›' : ''}}</text></view>
+        </picker>
+        <input wx:else class="calendar-editor-input" id="calendar-draft-title" data-anchor="calendar-draft-title" adjust-position="{{false}}" bindfocus="focusSheetField" bindblur="blurSheetField" bindkeyboardheightchange="resizeSheetForKeyboard" confirm-type="done" placeholder-class="sheet-placeholder" placeholder="{{modalOpen.id ? '日程名称' : '待办名称'}}" aria-label="{{modalOpen.id ? '日程名称' : '待办名称'}}" value="{{modalOpen.title}}" maxlength="{{modalOpen.id ? 40 : 36}}" data-field="title" bindinput="editDraft" disabled="{{savingEvent}}"/>
+        <picker wx:if="{{modalOpen.id}}" mode="date" value="{{modalOpen.date}}" start="{{firstDate}}" end="{{lastDate}}" data-field="date" bindchange="editDraft" disabled="{{savingEvent}}"><view class="calendar-field"><text>日期</text><text>{{modalOpen.date}}</text></view></picker>
+        <block wx:elif="{{!modalOpen.projectId}}">
+          <view class="calendar-editor-choice">
+            <view class="calendar-editor-choice-label"><text>安排范围</text><text wx:if="{{modalOpen.onlyToday}}" class="calendar-editor-choice-date">{{modalOpen.date}}</text></view>
+            <view class="calendar-editor-segments {{modalOpen.onlyToday ? '' : 'is-second'}}" aria-label="安排范围">
+              <button id="calendar-scope-day" class="calendar-editor-segment {{modalOpen.onlyToday ? 'is-active' : ''}}" data-scope="day" bindtap="selectDraftScope" disabled="{{savingEvent}}" aria-pressed="{{modalOpen.onlyToday}}">仅当天</button>
+              <button id="calendar-scope-recurring" class="calendar-editor-segment {{modalOpen.onlyToday ? '' : 'is-active'}}" data-scope="recurring" bindtap="selectDraftScope" disabled="{{savingEvent || (modalOpen.source === 'existing' && modalOpen.existingSingleDay)}}" aria-pressed="{{!modalOpen.onlyToday}}">长期安排</button>
+            </view>
+          </view>
+        </block>
+        <view wx:if="{{!modalOpen.id}}" class="calendar-editor-choice">
+          <view class="calendar-editor-choice-label">时间类型</view>
+          <view class="calendar-editor-segments has-all-day {{modalOpen.timeMode === 'range' ? 'is-second' : modalOpen.timeMode === 'deadline' ? 'is-third' : ''}}" aria-label="时间类型">
+            <button wx:for="{{planTimeOptions}}" wx:key="id" id="calendar-time-{{item.id}}" class="calendar-editor-segment {{modalOpen.timeMode === item.id ? 'is-active' : ''}}" data-mode="{{item.id}}" bindtap="selectDraftTimeMode" disabled="{{savingEvent}}" aria-pressed="{{modalOpen.timeMode === item.id}}">{{item.label}}</button>
+          </view>
+        </view>
+        <picker wx:if="{{modalOpen.timeMode === 'deadline'}}" mode="time" value="{{modalOpen.deadline}}" data-field="deadline" bindchange="editDraft" disabled="{{savingEvent}}">
+          <template is="calendarTimeField" data="{{project: modalOpen.projectId, label: '截止时间', time: modalOpen.deadline}}"/>
+        </picker>
+        <view wx:elif="{{modalOpen.timeMode !== 'allDay'}}" class="calendar-editor-times">
+          <picker mode="time" value="{{modalOpen.start}}" data-field="start" bindchange="editDraft" disabled="{{savingEvent}}">
+            <template is="calendarTimeField" data="{{project: modalOpen.projectId, label: '开始时间', time: modalOpen.start}}"/>
+          </picker>
+          <picker mode="time" value="{{modalOpen.end}}" data-field="end" bindchange="editDraft" disabled="{{savingEvent}}">
+            <template is="calendarTimeField" data="{{project: modalOpen.projectId, label: '结束时间', time: modalOpen.end}}"/>
+          </picker>
+        </view>
+        <block wx:if="{{!modalOpen.id && ((modalOpen.projectId && !modalOpen.singleDayProject) || (!modalOpen.projectId && !modalOpen.onlyToday))}}">
+          <picker mode="selector" range="{{repeatLabels}}" value="{{modalOpen.repeatIndex}}" bindchange="pickRepeat" disabled="{{savingEvent}}">
+            <view wx:if="{{modalOpen.projectId}}" class="calendar-field calendar-project-repeat">
+              <view class="calendar-project-repeat-label">
+                <image src="/assets/tabs/calendar-888888.png" mode="aspectFit" aria-hidden="true"/>
+                <text>重复周期</text>
+              </view>
+              <view class="calendar-project-repeat-value">
+                <text>{{repeatLabels[modalOpen.repeatIndex]}}</text>
+                <view class="chevron" aria-hidden="true"/>
+              </view>
+            </view>
+            <view wx:else class="calendar-field"><text>重复周期</text><text>{{repeatLabels[modalOpen.repeatIndex]}} ›</text></view>
+          </picker>
+          <view wx:if="{{repeatModes[modalOpen.repeatIndex].id === 'weekly'}}" class="calendar-editor-weekdays">
+            <button wx:for="{{weekdays}}" wx:key="*this" class="{{modalOpen.selectedDays[index + 1] ? 'is-selected' : ''}}" data-day="{{index + 1}}" bindtap="toggleDraftWeekday" disabled="{{savingEvent}}" aria-pressed="{{!!modalOpen.selectedDays[index + 1]}}">{{item}}</button>
+          </view>
+          <block wx:elif="{{repeatModes[modalOpen.repeatIndex].id === 'cycle'}}">
+            <picker mode="date" value="{{modalOpen.cycleStart}}" start="{{firstDate}}" end="{{lastDate}}" data-field="cycleStart" bindchange="editDraft" disabled="{{savingEvent}}">
+              <view class="calendar-field"><text>周期开始日期</text><text>{{modalOpen.cycleStart}} ›</text></view>
+            </picker>
+            <view class="calendar-editor-times calendar-cycle-days">
+              <label class="calendar-field"><text>连续上班</text><input type="number" maxlength="3" placeholder="天数" placeholder-class="sheet-placeholder" value="{{modalOpen.workDays}}" id="calendar-work-days" data-anchor="calendar-work-days" adjust-position="{{false}}" bindfocus="focusSheetField" bindblur="blurSheetField" bindkeyboardheightchange="resizeSheetForKeyboard" confirm-type="done" data-field="workDays" bindinput="editDraft" disabled="{{savingEvent}}"/></label>
+              <label class="calendar-field"><text>连续休息</text><input type="number" maxlength="3" placeholder="天数" placeholder-class="sheet-placeholder" value="{{modalOpen.restDays}}" id="calendar-rest-days" data-anchor="calendar-rest-days" adjust-position="{{false}}" bindfocus="focusSheetField" bindblur="blurSheetField" bindkeyboardheightchange="resizeSheetForKeyboard" confirm-type="done" data-field="restDays" bindinput="editDraft" disabled="{{savingEvent}}"/></label>
+            </view>
+          </block>
+        </block>
+        <view wx:if="{{!modalOpen.projectId && !modalOpen.id && modalOpen.source === 'new'}}" class="calendar-icon-options">
+          <view class="calendar-icon-heading">
+            <text>待办图标</text>
+            <button class="calendar-more-icons" bindtap="toggleEmojiOptions" disabled="{{savingEvent}}" aria-expanded="{{modalOpen.emojiOpen}}">{{modalOpen.emojiOpen ? '收起图标' : '更多图标'}}</button>
+          </view>
+          <template is="projectIconGrid" data="{{options: suggestedEmoji, emoji: modalOpen.emoji, submitting: savingEvent}}"/>
+          <view wx:if="{{modalOpen.emojiOpen}}" wx:for="{{iconGroups}}" wx:key="title" class="calendar-icon-section">
+            <text class="calendar-icon-label">{{item.title}}</text>
+            <template is="projectIconGrid" data="{{options: item.items, emoji: modalOpen.emoji, submitting: savingEvent}}"/>
+          </view>
+        </view>
+        <view wx:if="{{modalOpen.id || (!modalOpen.projectId && modalOpen.source === 'new' && modalOpen.onlyToday)}}">
+          <text class="calendar-icon-label">日程颜色</text>
+          <view class="calendar-colors">
+            <button wx:for="{{colors}}" wx:key="value" class="calendar-color {{item.value === modalOpen.color ? 'is-selected' : ''}}" data-color="{{item.value}}" style="--event-color:{{item.value}}" bindtap="chooseColor" aria-label="{{item.label}}" aria-pressed="{{item.value === modalOpen.color}}" disabled="{{savingEvent}}"><view/></button>
+          </view>
+        </view>
+        <button wx:if="{{modalOpen.projectId}}" class="calendar-remove-arrangement" bindtap="removeDraftArrangement" disabled="{{savingEvent}}">
+          <view class="calendar-remove-icon" aria-hidden="true"/>
+          <text>移除当天安排</text>
+        </button>
+      </view>
+    </scroll-view>
+    <view class="bottom-sheet-footer calendar-editor-actions">
+      <button wx:if="{{modalOpen.id}}" class="calendar-delete" bindtap="removeEvent" disabled="{{savingEvent}}">删除</button>
+      <button wx:if="{{modalOpen.projectId}}" class="calendar-project-details" bindtap="openDraftProjectDetails" disabled="{{savingEvent}}"><text>待办详情</text></button>
+      <button wx:if="{{modalOpen.projectId}}" class="calendar-save" bindtap="saveDraftProjectTime" disabled="{{savingEvent}}">{{savingEvent ? '正在保存…' : '保存时间'}}</button>
+      <button wx:elif="{{modalOpen.id}}" class="calendar-save" bindtap="saveEvent" disabled="{{savingEvent}}">{{savingEvent ? '正在同步…' : '保存'}}</button>
+      <button wx:else class="calendar-save" bindtap="createProject" disabled="{{savingEvent || (modalOpen.source === 'existing' && !modalOpen.hasExistingChoices)}}">{{savingEvent ? '正在保存…' : modalOpen.source === 'existing' && modalOpen.existingPlanned ? (modalOpen.onlyToday ? '更新当天安排' : '更新长期安排') : modalOpen.onlyToday ? '添加到当天' : modalOpen.source === 'existing' ? '保存安排' : '创建待办'}}</button>
+    </view>
+  </view>
+</view>

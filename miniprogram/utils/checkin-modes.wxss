@@ -1,0 +1,9 @@
+/* 作者：DBAA-LCT｜checkin-modes样式 */
+.checkin-modes { position:relative; display:flex; width:264rpx; height:72rpx; flex:none; overflow:hidden; border-radius:20rpx; background:rgba(36,35,31,.07); box-shadow:inset 0 1px 3px rgba(36,35,31,.06); }
+.checkin-mode-glider { position:absolute; top:4rpx; bottom:4rpx; left:4rpx; width:calc((100% - 8rpx) / 3); border-radius:16rpx; background:#fff; box-shadow:0 2rpx 8rpx rgba(36,35,31,.12), inset 0 1px rgba(255,255,255,.8); transition:transform .2s ease, background .2s ease; }
+.checkin-mode-glider.mode-timer { transform:translateX(100%); }
+.checkin-mode-glider.mode-skip { transform:translateX(200%); background:#fff; }
+.checkin-modes button.checkin-mode { position:relative; z-index:1; flex:1; width:0; min-width:0; height:72rpx; padding:0; margin:0; border:0; background:transparent; color:#716d69; font-size:24rpx; line-height:72rpx; font-weight:500; transition:color .2s ease; }
+.checkin-modes button.checkin-mode::after { border:0; }
+.checkin-modes button.checkin-mode.is-selected { color:#24231f; font-weight:600; }
+.checkin-modes button.checkin-mode[disabled] { opacity:.45; }

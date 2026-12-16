@@ -1,0 +1,36 @@
+<!-- 作者：DBAA-LCT｜新手引导模板 -->
+<view class="page guide-directory">
+  <view class="guide-directory-header">
+    <view class="guide-directory-art" aria-hidden="true">
+      <view class="guide-directory-sheet guide-directory-sheet-back"/>
+      <view class="guide-directory-sheet guide-directory-sheet-front">
+        <image src="/assets/brand/app-icon-144.png" mode="aspectFill"/>
+        <view class="guide-directory-art-lines"><view/><view/></view>
+      </view>
+    </view>
+    <text class="guide-directory-title" aria-role="heading">你练了么使用手册</text>
+    <text class="guide-directory-caption">{{guideVersion}} · 用示例数据练习，不会改动你的记录</text>
+  </view>
+  <view wx:for="{{guideSections}}" wx:key="id" wx:for-item="section" class="guide-directory-section">
+    <button class="guide-directory-toggle" bindtap="toggleGuideSection" data-id="{{section.id}}"
+      aria-expanded="{{expandedSection === section.id}}">
+      <view class="guide-directory-icon guide-directory-icon-{{section.id}}" aria-hidden="true">
+        <morph-icon name="{{section.icon}}" size="{{36}}"/>
+      </view>
+      <view class="guide-directory-label">
+        <text class="guide-directory-name">{{section.title}}</text>
+        <text class="guide-directory-summary">{{section.summary}}</text>
+      </view>
+      <view class="guide-directory-chevron {{expandedSection === section.id ? 'is-expanded' : ''}}" aria-hidden="true"/>
+    </button>
+    <view wx:if="{{expandedSection === section.id}}" class="guide-directory-lessons">
+      <navigator wx:for="{{section.lessons}}" wx:key="id" wx:for-item="feature"
+        class="guide-directory-link" hover-class="guide-directory-link-pressed"
+        url="/pages-account/getting-started/demo?feature={{feature.id}}"
+        aria-label="演示：{{feature.title}}">
+        <text>{{feature.title}}</text>
+        <view class="guide-directory-chevron" aria-hidden="true"/>
+      </navigator>
+    </view>
+  </view>
+</view>

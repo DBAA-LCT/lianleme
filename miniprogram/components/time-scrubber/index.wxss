@@ -1,0 +1,24 @@
+/* 作者：DBAA-LCT｜时间滑块样式 */
+:host { display:block; }
+.time-scrubber { box-sizing:border-box; width:300px; max-width:100%; margin:0 auto; padding:8px 0 12px; border-radius:20px; background:#fff; color:#17181a; }
+.time-scrubber.is-disabled { opacity:.6; }
+.time-readout { display:flex; align-items:center; justify-content:center; min-height:56px; font-size:44px; font-weight:600; font-variant-numeric:tabular-nums; }
+.time-pressed { opacity:.7; }
+.time-digit { width:.66em; height:1.5em; overflow:hidden; mask-image:linear-gradient(transparent,#000 25%,#000 75%,transparent); }
+.time-strip { height:100%; transition:transform .19s cubic-bezier(.22,.61,.36,1); }
+.time-strip text { display:block; height:100%; line-height:1.5em; text-align:center; }
+.time-colon { line-height:1.5em; }
+.time-period { align-self:center; margin:14px 0 0 8px; color:#868788; font-size:13px; }
+.time-strip.roll-a { animation:time-roll-a .19s ease-out; }
+.time-strip.roll-b { animation:time-roll-b .19s ease-out; }
+@keyframes time-roll-a { 0% { filter:blur(1.4px); } 100% { filter:blur(0); } }
+@keyframes time-roll-b { 0% { filter:blur(1.4px); } 100% { filter:blur(0); } }
+.time-scrubber.reduce-motion .time-strip { transition:none; animation:none; }
+@media (prefers-reduced-motion:reduce) { .time-scrubber .time-strip { transition:none; animation:none; } }
+.time-ruler { position:relative; margin:0 auto; width:264px; max-width:100%; height:58px; overflow:hidden; touch-action:none; mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent); }
+.time-tick-group { position:absolute; top:9px; left:50%; width:0; height:27px; pointer-events:none; }
+.time-tick { position:absolute; bottom:0; left:-.5px; width:1px; height:10px; border-radius:1px; background:currentColor; transform-origin:bottom; }
+.tick-quarter { height:17px; }
+.tick-hour { height:24px; }
+.time-hour { position:absolute; left:0; top:30px; transform:translateX(-50%); color:#8a8a8b; font-size:11px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.time-marker { position:absolute; top:4px; left:50%; width:3px; height:34px; border-radius:2px; transform:translateX(-50%); background:#e5484d; pointer-events:none; }

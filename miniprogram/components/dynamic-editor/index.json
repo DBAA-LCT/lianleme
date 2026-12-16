@@ -1,0 +1,8 @@
+{
+  "component": true,
+  "usingComponents": {
+    "app-loading": "/components/app-loading/index",
+    "emoji-picker": "/components/emoji-picker/index",
+    "morph-icon": "/components/morph-icon/index"
+  }
+}

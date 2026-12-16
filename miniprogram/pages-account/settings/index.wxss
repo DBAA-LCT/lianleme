@@ -1,0 +1,15 @@
+/* 作者：DBAA-LCT｜设置样式 */
+.settings-page { --settings-inset:28rpx; --settings-row-height:48px; padding-top:32rpx; }
+.settings-group + .settings-group { margin-top:32rpx; }
+.settings-group-title { display:block; margin:0 var(--settings-inset) 12rpx; color:var(--muted); font-size:24rpx; }
+.settings-card { padding:0 var(--settings-inset); }
+.settings-row { display:flex; align-items:center; justify-content:space-between; gap:20rpx; min-height:var(--settings-row-height); padding:16rpx 0; color:var(--ink); font-size:28rpx; line-height:1.4; }
+.settings-row + .settings-row { border-top:1rpx solid var(--line); }
+.settings-statistics-row { border-top:1rpx solid var(--line); }
+.settings-selection { display:flex; align-items:center; gap:16rpx; color:var(--ink); }
+.settings-copy { display:flex; flex-direction:column; gap:6rpx; min-width:0; }
+.settings-note { color:var(--muted); font-size:24rpx; line-height:1.4; }
+.settings-row switch { flex:none; }
+.settings-page button.settings-navigation-row { width:100%; border-radius:0; background:transparent; text-align:left; }
+.settings-page button.settings-link { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:var(--settings-row-height); margin:0; padding:0 var(--settings-inset); color:var(--ink); font-size:28rpx; line-height:1.4; }
+.settings-chevron { flex:none; width:14rpx; height:14rpx; margin-right:5rpx; border:solid var(--muted); border-width:0 2rpx 2rpx 0; transform:rotate(-45deg); }

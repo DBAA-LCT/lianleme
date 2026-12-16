@@ -1,0 +1,415 @@
+<!-- 作者：DBAA-LCT｜版本说明 -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>版本更新日志</title>
+  <style>
+    body { margin: 0; background: #ededed; color: #24231f; font-family: system-ui, sans-serif; }
+    main { box-sizing: border-box; max-width: 560px; margin: auto; padding: 20px 18px 48px; }
+    h1 { margin: 0 0 16px; font-size: 18px; }
+  </style>
+  <style id="release-notes-styles">
+    .release-card { overflow: hidden; border: 1px solid var(--border-subtle, #e5e5e5); border-radius: var(--radius-card, 10px 12px 11px 9px); background: var(--card, #fff); color: var(--ink, #24231f); }
+    .release-card + .release-card { margin-top: 12px; }
+    .release-card .release-header { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; max-width: none; min-height: 44px; margin: 0; padding: 16px; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; list-style: none; }
+    .release-header::-webkit-details-marker { display: none; }
+    .release-header::after { border: 0; }
+    .release-header:active { background: var(--surface-pressed, #e7e7e7); }
+    .release-header:focus-visible { outline: 2px solid var(--ink, #24231f); outline-offset: -3px; }
+    @media (hover: hover) { .release-header:hover { background: var(--surface, #f3f3f3); } }
+    .release-heading { display: block; flex: 1; min-width: 0; }
+    .release-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: var(--text-caption, 12px); font-variant-numeric: tabular-nums; line-height: 1.4; }
+    .release-version { padding: 2px 6px; border-radius: var(--radius-control, 6px); background: var(--surface-pressed, #e7e7e7); color: var(--ink, #24231f); font-weight: 600; }
+    .release-date { color: var(--muted, #716d66); }
+    .release-title { display: block; margin: 0; font-size: 18px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+    .release-card[open] .release-title, .release-card.is-open .release-title { font-size: 20px; font-weight: 700; }
+    .release-arrow { display: block; flex: none; width: 9px; height: 9px; margin-right: 4px; border: solid currentColor; border-width: 0 2px 2px 0; color: var(--muted, #716d66); transform: rotate(45deg); }
+    .release-card[open] .release-arrow, .release-card.is-open .release-arrow { transform: rotate(225deg); }
+    .release-modules { margin: 0 12px 12px; }
+    .release-module { padding: 8px 12px 12px; border-radius: var(--radius-control, 8px); background: var(--surface, #f3f3f3); }
+    .release-module + .release-module { margin-top: 8px; }
+    .release-module-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+    .release-module-title { margin: 0; font-size: var(--text-section, 16px); font-weight: 700; line-height: 1.3; }
+    .release-module button.release-module-entry { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 6px; width: auto; min-height: 44px; margin: 0; padding: 0 4px 0 8px; border: 0; border-radius: var(--radius-control, 8px); background: transparent; color: var(--muted, #716d66); font-size: var(--text-caption, 12px); font-weight: 600; line-height: 1.3; white-space: nowrap; }
+    .release-module button.release-module-entry[hidden] { display: none; }
+    .release-module button.release-module-entry:active { background: var(--surface-pressed, #e7e7e7); color: var(--ink, #24231f); }
+    .release-module-arrow { flex: none; width: 6px; height: 6px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+    .release-example { display: flex; align-items: center; gap: 14px; margin: 6px 0 12px; padding: 14px; border-radius: 14px; background: #faf3e9; color: #50392d; font-size: 13px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+    .release-dial { display: block; width: 100%; max-width: 275px; height: auto; margin: 4px auto 12px; }
+    .release-modes { display: block; background: #edf5f1; color: #244e46; }
+    .release-mode { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+    .release-mode-name { flex: none; background: #fff; padding: 2px 9px; border-radius: 8px; font-weight: 600; }
+    .release-changes { margin: 0; padding: 0; list-style: none; }
+    .release-change { position: relative; padding-left: 10px; }
+    .release-change::before { position: absolute; top: 7px; left: 0; width: 4px; height: 4px; border-radius: 50%; background: var(--muted, #716d66); content: ''; }
+    .release-change + .release-change { margin-top: 10px; }
+    .release-change-title { display: block; font-size: var(--text-body, 14px); font-weight: 600; line-height: 1.45; }
+    .release-change-detail { margin: 3px 0 0; color: var(--muted, #716d66); font-size: var(--text-caption, 12px); line-height: 1.6; }
+    .release-change strong, .release-strong { font-weight: 700; }
+    .release-emphasis { font-style: italic; }
+    .release-change a, .release-link { color: var(--ink, #24231f); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>版本更新日志</h1>
+    <section id="release-notes">
+      <details class="release-card" open>
+        <summary class="release-header">
+          <span class="release-heading">
+            <span class="release-meta">
+              <span class="release-version">当前版本</span>
+              <time class="release-date" datetime="2026-12-13">2026-12-13</time>
+            </span>
+            <span class="release-title">在表盘上安排一天</span>
+          </span>
+          <span class="release-arrow" aria-hidden="true"></span>
+        </summary>
+        <div class="release-modules">
+          <article class="release-module">
+            <header class="release-module-header">
+              <h3 class="release-module-title">24 小时日程表盘</h3>
+              <button type="button" class="release-module-entry" data-target="schedule" hidden>查看日程<span class="release-module-arrow" aria-hidden="true"></span></button>
+            </header>
+            <img class="release-dial" src="release-dial.png" alt="24 小时日程表盘示例，睡了么已打卡">
+            <ul class="release-changes">
+              <li class="release-change">
+                <span class="release-change-title">点一下看安排，长按就能改时间</span>
+                <p class="release-change-detail">打开「日程」，每段彩色圆弧都对应一段安排。点圆弧看详情，长按修改规划，点空白处回到时钟。</p>
+              </li>
+              <li class="release-change">
+                <span class="release-change-title">接下来几天忙不忙？点「多日」看看</span>
+                <p class="release-change-detail">想细排某一天，打开「时间轴」，长按未安排的待办，把它拖到合适的时段。</p>
+              </li>
+            </ul>
+          </article>
+          <article class="release-module">
+            <header class="release-module-header">
+              <h3 class="release-module-title">待办的三种时间设置</h3>
+              <button type="button" class="release-module-entry" data-target="projects" hidden>管理待办<span class="release-module-arrow" aria-hidden="true"></span></button>
+            </header>
+            <div class="release-example release-modes">
+              <div class="release-mode"><span class="release-mode-name">全天</span>有空时给花浇水</div>
+              <div class="release-mode"><span class="release-mode-name">时段</span>18:00–20:00　自习</div>
+              <div class="release-mode"><span class="release-mode-name">截止</span>21:00 前交作业</div>
+            </div>
+            <ul class="release-changes">
+              <li class="release-change">
+                <span class="release-change-title">「打卡项」现在叫「待办」</span>
+                <p class="release-change-detail">在「我的 → 待办管理」里新建或加入待办。只要记住最晚几点完成，选「截止」就好，不用再填开始时间。</p>
+              </li>
+              <li class="release-change">
+                <span class="release-change-title">退出公开待办前，请留意重新加入的条件</span>
+                <p class="release-change-detail">公开待办默认对所有人可见。主动退出后，需要收到邀请才能重新加入。</p>
+              </li>
+            </ul>
+          </article>
+          <article class="release-module">
+            <header class="release-module-header">
+              <h3 class="release-module-title">跟着示例试一遍</h3>
+              <button type="button" class="release-module-entry" data-target="guide" hidden>打开指引<span class="release-module-arrow" aria-hidden="true"></span></button>
+            </header>
+            <p class="release-change-detail">更新日志顶部新增「使用指引」。从切换打卡模式、调整日程到查看统计，都可以跟着高亮提示，在示例里亲手操作。</p>
+          </article>
+          <article class="release-module">
+            <header class="release-module-header"><h3 class="release-module-title">圣诞装扮回来了</h3></header>
+            <p class="release-change-detail">圣诞季，底部导航换上节日装扮。「我的」里，头像也戴上了圣诞帽。</p>
+          </article>
+          <article class="release-module">
+            <header class="release-module-header">
+              <h3 class="release-module-title">打卡时记录微信步数</h3>
+              <button type="button" class="release-module-entry" data-target="projects" hidden>管理待办<span class="release-module-arrow" aria-hidden="true"></span></button>
+            </header>
+            <ul class="release-changes">
+              <li class="release-change">
+                <span class="release-change-title">哪些待办要记步，自己选</span>
+                <p class="release-change-detail">使用跑步图标的待办默认开启「记录微信步数」。每个待办都能单独开关。授权后，只在打卡时记录当天的累计步数。发布随笔后，能看到随笔的人也能看到这次步数。</p>
+              </li>
+              <li class="release-change">
+                <span class="release-change-title">点一下步数，看看大约走了多远</span>
+                <p class="release-change-detail">在「今日」卡片的打卡状态旁点步数，就能看到估算的公里数，再点一下切回步数。一天打卡多次，可以在「统计」里按日期回看每次打卡时的读数。</p>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </details>
+
+      <details class="release-card">
+        <summary class="release-header">
+          <span class="release-heading">
+            <span class="release-meta">
+              <span class="release-version">1.4.2</span>
+              <time class="release-date" datetime="2026-12-08">2026-12-08</time>
+            </span>
+            <span class="release-title">今日话题、投票与随笔分享</span>
+          </span>
+          <span class="release-arrow" aria-hidden="true"></span>
+        </summary>
+        <div class="release-modules">
+          <article class="release-module">
+            <header class="release-module-header">
+              <h3 class="release-module-title">今日话题</h3>
+              <button type="button" class="release-module-entry" data-target="today" hidden>查看今日<span class="release-module-arrow" aria-hidden="true"></span></button>
+            </header>
+            <ul class="release-changes">
+              <li class="release-change">
+                <span class="release-change-title">一次抽三题，选一道作为今日话题</span>
+                <span class="release-change-detail">每道题都显示作者署名。其他成员完成打卡前，设置人可以换题。</span>
+              </li>
+              <li class="release-change"><span class="release-change-title">二选一话题可以投票，头像会显示在选中的一方下方</span></li>
+              <li class="release-change">
+                <span class="release-change-title">获得次数后，可以在今日随笔自建话题</span>
+                <span class="release-change-detail">一周内有 5 天每天至少打卡 2 次，可获得 1 次，最多持有 3 次。自建题经人工收录后才会被其他人抽到，并保留贡献者署名。</span>
+              </li>
+            </ul>
+          </article>
+          <article class="release-module">
+            <header class="release-module-header"><h3 class="release-module-title">写随笔与分享</h3></header>
+            <ul class="release-changes">
+              <li class="release-change"><span class="release-change-title">每天可写一篇打卡随笔和一篇话题随笔，话题随笔会关联原题</span></li>
+              <li class="release-change"><span class="release-change-title">分享随笔时，可以选择在卡片上显示今日话题</span></li>
+              <li class="release-change"><span class="release-change-title">设置里可以关闭今日话题，也可以开启「打卡后自动打开随笔」</span></li>
+            </ul>
+          </article>
+          <p class="release-change-detail">修复已知问题，优化用户体验。</p>
+        </div>
+      </details>
+
+      <details class="release-card">
+        <summary class="release-header">
+          <span class="release-heading">
+            <span class="release-meta">
+              <span class="release-version">1.3.1</span>
+              <time class="release-date" datetime="2026-12-01">2026-12-01</time>
+            </span>
+            <span class="release-title">公开打卡项、今日话题与时长目标</span>
+          </span>
+          <span class="release-arrow" aria-hidden="true"></span>
+        </summary>
+        <div class="release-modules">
+          <article class="release-module">
+            <header class="release-module-header">
+              <h3 class="release-module-title">今日与打卡项</h3>
+              <button type="button" class="release-module-entry" data-target="today" hidden>查看今日<span class="release-module-arrow" aria-hidden="true"></span></button>
+            </header>
+            <ul class="release-changes">
+              <li class="release-change"><span class="release-change-title">开放「死了么」「学了么」「睡了么」三个打卡项</span></li>
+              <li class="release-change"><span class="release-change-title">今日清单新增新建、管理和分享快捷入口</span></li>
+              <li class="release-change"><span class="release-change-title">可以为每个打卡项设置个人默认打卡模式</span></li>
+              <li class="release-change"><span class="release-change-title">今日卡片加载好就能打卡，头像随后显示</span></li>
+            </ul>
+          </article>
+          <article class="release-module">
+            <header class="release-module-header"><h3 class="release-module-title">今日随笔</h3></header>
+            <ul class="release-changes">
+              <li class="release-change"><span class="release-change-title">多人打卡项新增「今日话题」</span></li>
+              <li class="release-change"><span class="release-change-title">长随笔支持展开全文</span></li>
+              <li class="release-change"><span class="release-change-title">支持六种表情表态，点过的表情会高亮</span></li>
+              <li class="release-change"><span class="release-change-title">随笔先显示文字，滑到照片附近时加载缩略图，点开可看原图</span></li>
+            </ul>
+          </article>
+          <article class="release-module">
+            <header class="release-module-header">
+              <h3 class="release-module-title">时长目标与日程</h3>
+              <button type="button" class="release-module-entry" data-target="schedule" hidden>查看日程<span class="release-module-arrow" aria-hidden="true"></span></button>
+            </header>
+            <ul class="release-changes">
+              <li class="release-change"><span class="release-change-title">支持每日和跨日期的时长目标，可查看累计进度</span></li>
+              <li class="release-change"><span class="release-change-title">调整日程的界面更清晰</span></li>
+            </ul>
+          </article>
+          <article class="release-module">
+            <header class="release-module-header"><h3 class="release-module-title">体验修复</h3></header>
+            <ul class="release-changes">
+              <li class="release-change"><span class="release-change-title">修复时间轴收起键盘后的弹窗错位</span></li>
+              <li class="release-change"><span class="release-change-title">日期统计一次加载当天各项记录，切回刚看过的日期可以直接查看</span></li>
+              <li class="release-change"><span class="release-change-title">修复注销后重新进入时找不到「重新开始」的问题</span></li>
+            </ul>
+          </article>
+        </div>
+      </details>
+
+      <details class="release-card">
+        <summary class="release-header">
+          <span class="release-heading">
+            <span class="release-meta">
+              <span class="release-version">1.2.2</span>
+              <time class="release-date" datetime="2026-11-30">2026-11-30</time>
+            </span>
+            <span class="release-title">打卡统计与提醒管理</span>
+          </span>
+          <span class="release-arrow" aria-hidden="true"></span>
+        </summary>
+        <div class="release-modules">
+          <article class="release-module">
+            <header class="release-module-header">
+              <h3 class="release-module-title">按日期统计</h3>
+              <button type="button" class="release-module-entry" data-target="statisticsDate" hidden>查看统计日历<span class="release-module-arrow" aria-hidden="true"></span></button>
+            </header>
+            <ul class="release-changes">
+              <li class="release-change">
+                <span class="release-change-title">回看每天的打卡完成情况</span>
+                <p class="release-change-detail">统计日历按当天的计划区分已打卡、已跳过和未完成。</p>
+              </li>
+            </ul>
+          </article>
+          <article class="release-module">
+            <header class="release-module-header">
+              <h3 class="release-module-title">按打卡项统计</h3>
+              <button type="button" class="release-module-entry" data-target="statisticsProject" hidden>查看打卡趋势<span class="release-module-arrow" aria-hidden="true"></span></button>
+            </header>
+            <ul class="release-changes">
+              <li class="release-change">
+                <span class="release-change-title">按周、月、年查看打卡</span>
+                <p class="release-change-detail">可翻看往期周报和月报，也可从年度总览点进某个月，查看各项打卡天数。</p>
+              </li>
+              <li class="release-change"><span class="release-change-title">修复「坚持轨迹」偶尔出现灰屏</span></li>
+            </ul>
+          </article>
+          <article class="release-module">
+            <header class="release-module-header">
+              <h3 class="release-module-title">今日清单</h3>
+              <button type="button" class="release-module-entry" data-target="today" hidden>查看今日<span class="release-module-arrow" aria-hidden="true"></span></button>
+            </header>
+            <ul class="release-changes">
+              <li class="release-change">
+                <span class="release-change-title">一键加入好友分享的清单</span>
+                <p class="release-change-detail">把可加入的项目添加到自己的今日清单，也可逐项选择。</p>
+              </li>
+              <li class="release-change">
+                <span class="release-change-title">清单标出当前打卡项</span>
+                <p class="release-change-detail">同时简化了切换打卡卡片时的动画。</p>
+              </li>
+            </ul>
+          </article>
+          <article class="release-module">
+            <header class="release-module-header">
+              <h3 class="release-module-title">日程</h3>
+              <button type="button" class="release-module-entry" data-target="schedule" hidden>查看日程<span class="release-module-arrow" aria-hidden="true"></span></button>
+            </header>
+            <ul class="release-changes">
+              <li class="release-change"><span class="release-change-title">优化今日安排与预览之间的滑动切换</span></li>
+            </ul>
+          </article>
+          <article class="release-module">
+            <header class="release-module-header">
+              <h3 class="release-module-title">今日打卡提醒</h3>
+              <button type="button" class="release-module-entry" data-target="today" hidden>查看今日<span class="release-module-arrow" aria-hidden="true"></span></button>
+            </header>
+            <ul class="release-changes">
+              <li class="release-change">
+                <span class="release-change-title">今天还没打卡，可以订阅今天的提醒</span>
+                <p class="release-change-detail">如果所选时间还来得及，提醒会优先排到今天。提醒发送前已经打卡，就会自动跳过。</p>
+              </li>
+              <li class="release-change">
+                <span class="release-change-title">提醒时间一眼可见</span>
+                <p class="release-change-detail">卡片上会显示「07:45提醒打卡」这类提示。有日程开始时间时，首次设置默认提前 15 分钟。</p>
+              </li>
+            </ul>
+          </article>
+          <article class="release-module">
+            <header class="release-module-header">
+              <h3 class="release-module-title">消息订阅管理</h3>
+              <button type="button" class="release-module-entry" data-target="subscriptions" hidden>管理订阅<span class="release-module-arrow" aria-hidden="true"></span></button>
+            </header>
+            <ul class="release-changes">
+              <li class="release-change">
+                <span class="release-change-title">在「我的」统一查看待发送提醒</span>
+                <p class="release-change-detail">打卡提醒和日程截止提醒按时间轴排列，同一时刻的提醒合在一张卡片里，可逐条关闭。</p>
+              </li>
+              <li class="release-change"><span class="release-change-title">可直接打开微信接收设置</span></li>
+            </ul>
+          </article>
+          <article class="release-module">
+            <header class="release-module-header"><h3 class="release-module-title">随笔修复</h3></header>
+            <ul class="release-changes">
+              <li class="release-change">
+                <span class="release-change-title">改善鸿蒙手机直接上传截图的兼容性</span>
+                <p class="release-change-detail">从相册选中截图后，遇到部分格式或大小限制时，会尝试压缩并重新上传。</p>
+              </li>
+              <li class="release-change">
+                <span class="release-change-title">修正键盘打开时首次保存随笔的问题</span>
+                <p class="release-change-detail">点「保存」时会提交输入法刚确认的文字。</p>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </details>
+
+      <details class="release-card">
+        <summary class="release-header">
+          <span class="release-heading">
+            <span class="release-meta">
+              <span class="release-version">1.1.1</span>
+              <time class="release-date" datetime="2026-11-25">2026-11-25</time>
+            </span>
+            <span class="release-title">日程、提醒与打卡</span>
+          </span>
+          <span class="release-arrow" aria-hidden="true"></span>
+        </summary>
+        <div class="release-modules">
+          <article class="release-module">
+            <header class="release-module-header">
+              <h3 class="release-module-title">日程与提醒</h3>
+              <button type="button" class="release-module-entry" data-target="schedule" hidden>查看日程<span class="release-module-arrow" aria-hidden="true"></span></button>
+            </header>
+            <ul class="release-changes">
+              <li class="release-change">
+                <span class="release-change-title">一键订阅当天的截止提醒</span>
+                <p class="release-change-detail">也可从今日页续订打卡提醒。</p>
+              </li>
+            </ul>
+          </article>
+          <article class="release-module">
+            <header class="release-module-header">
+              <h3 class="release-module-title">今日打卡与随笔</h3>
+              <button type="button" class="release-module-entry" data-target="today" hidden>查看今日<span class="release-module-arrow" aria-hidden="true"></span></button>
+            </header>
+            <ul class="release-changes">
+              <li class="release-change">
+                <span class="release-change-title">把今日清单分享到微信</span>
+                <p class="release-change-detail">可先选好想分享的打卡项。</p>
+              </li>
+              <li class="release-change"><span class="release-change-title">同一个项目一天能打卡多次</span></li>
+              <li class="release-change">
+                <span class="release-change-title">用表情回应随笔</span>
+                <p class="release-change-detail">写随笔时，键盘弹出后也更容易看到输入内容。</p>
+              </li>
+            </ul>
+          </article>
+          <article class="release-module">
+            <header class="release-module-header">
+              <h3 class="release-module-title">打卡项管理</h3>
+              <button type="button" class="release-module-entry" data-target="projects" hidden>查看打卡项<span class="release-module-arrow" aria-hidden="true"></span></button>
+            </header>
+            <ul class="release-changes">
+              <li class="release-change"><span class="release-change-title">受邀加入后可以设置自己的打卡周期</span></li>
+            </ul>
+          </article>
+          <article class="release-module">
+            <header class="release-module-header">
+              <h3 class="release-module-title">按打卡项统计</h3>
+              <button type="button" class="release-module-entry" data-target="statisticsProject" hidden>查看打卡趋势<span class="release-module-arrow" aria-hidden="true"></span></button>
+            </header>
+            <ul class="release-changes">
+              <li class="release-change">
+                <span class="release-change-title">查看本周打卡趋势</span>
+                <p class="release-change-detail">可以回看每天的完成和跳过情况。</p>
+              </li>
+            </ul>
+          </article>
+          <article class="release-module">
+            <header class="release-module-header"><h3 class="release-module-title">界面与更新日志</h3></header>
+            <ul class="release-changes">
+              <li class="release-change"><span class="release-change-title">统一按钮、开关和选中状态的黑白灰样式</span></li>
+              <li class="release-change"><span class="release-change-title">「我的 → 关于」新增版本更新日志</span></li>
+            </ul>
+          </article>
+        </div>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

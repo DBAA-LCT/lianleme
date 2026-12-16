@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "日程",
+  "disableScroll": true,
+  "backgroundColor": "#FFFFFF",
+  "navigationBarBackgroundColor": "#FFFFFF",
+  "usingComponents": { "circal": "../circal/index" }
+}

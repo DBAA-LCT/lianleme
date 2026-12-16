@@ -1,0 +1,94 @@
+<!-- 作者：DBAA-LCT｜待办详情模板 -->
+<template name="time-bars">
+  <button wx:for="{{bars}}" wx:key="key"
+    class="time-column {{index === selected ? 'is-selected' : ''}}" data-index="{{index}}" catchtap="selectTimeBar"
+    aria-label="{{(item.heading || item.month + '月') + '，' + item.label}}" aria-pressed="{{index === selected}}">
+    <view class="time-bar-track"><view class="time-bar-fill" style="height:{{item.height}}%"/></view>
+    <text class="time-bar-heading">{{item.heading || item.month + '月'}}</text>
+  </button>
+</template>
+<view bindtap="closeMomentMenus" class="page habit-detail-page">
+  <view wx:if="{{loading}}" class="detail-loading"><app-loading size="{{40}}" label=""/><text>正在整理坚持轨迹…</text></view>
+  <view wx:elif="{{loadError}}" class="detail-error">
+    <text class="detail-error-title">暂时无法打开这条轨迹</text>
+    <text class="detail-error-copy">待办可能不存在，或网络暂时不可用。</text>
+    <button wx:if="{{projectId}}" class="detail-error-action" bindtap="load">重新加载</button><button wx:else class="detail-error-action" bindtap="goBack">返回</button>
+  </view>
+  <block wx:elif="{{habit}}">
+    <view class="detail-content {{reduceMotion ? '' : 'detail-content-enter'}}">
+    <view class="detail-hero">
+      <view class="hero-top">
+        <view class="hero-icon"><fluent-emoji project color="{{habit.color}}" value="{{habit.emoji || '✓'}}"/></view>
+        <text class="hero-title">{{habit.title}}</text>
+      </view>
+      <view class="stats-row">
+        <view class="stat"><text class="stat-number">{{habit.completed_days}}</text><text class="stat-label">累计完成（天）</text></view>
+        <view class="stat"><text class="stat-number">{{habit.skipped_days}}</text><text class="stat-label">累计跳过（天）</text></view>
+        <view class="stat"><text class="stat-number">{{habit.current_streak}}</text><text class="stat-label">当前连续（天）</text></view>
+      </view>
+    </view>
+
+    <view wx:if="{{habit.stepStats}}" class="time-chart card">
+      <view class="time-chart-header"><text class="steps-heading">近 7 天步数</text><text class="stat-label">每日最高打卡读数</text></view>
+      <view class="steps-bars">
+        <view class="steps-day" wx:for="{{habit.stepStats.days}}" wx:key="date">
+          <text>{{item.steps == null ? '—' : item.steps}}</text>
+          <view class="steps-axis"><view class="steps-bar {{item.reached ? 'reached' : ''}}" style="height:{{item.height}}%"/></view>
+          <text class="steps-date">{{item.label}}</text>
+        </view>
+      </view>
+      <view class="stats-row">
+        <view class="stat"><text class="stat-number">{{habit.stepStats.average}}</text><text class="stat-label">本月日均步数</text></view>
+        <view class="stat"><text class="stat-number">{{habit.stepStats.best}}</text><text class="stat-label">本月最高步数</text></view>
+        <view class="stat"><text class="stat-number">{{habit.stepStats.count}}</text><text class="stat-label">本月记录天数</text></view>
+      </view>
+      <view class="steps-caption" wx:if="{{habit.step_goal}}">按当前目标 {{habit.step_goal}} 步，本月达标 {{habit.stepStats.achieved}} 天</view>
+      <view class="steps-caption">{{habit.stepStats.km ? '本月累计约 ' + habit.stepStats.km + ' 公里 · ' : ''}}无记录的日期不计入日均</view>
+    </view>
+
+    <view wx:if="{{timeChart}}" class="time-chart card">
+      <view class="time-chart-header">
+        <view class="time-chart-summary">
+          <text wx:if="{{timeMode === 'week'}}" class="time-chart-picker">上月和本月计时</text>
+          <picker wx:else mode="selector" range="{{timeYears}}" value="{{timeYearIndex}}" bindchange="selectTimeYear">
+            <view class="time-chart-picker" aria-label="选择统计年份">{{timeYear}} 年计时 <text aria-hidden="true">⌄</text></view>
+          </picker>
+          <text class="time-chart-total">{{timeMode === 'week' ? (timeWeekChart ? timeWeekChart.total : '—') : timeChart.total}}</text>
+        </view>
+        <view class="time-chart-switch">
+          <button class="time-mode {{timeMode === 'week' ? 'is-selected' : ''}}" data-mode="week" catchtap="selectTimeMode" aria-pressed="{{timeMode === 'week'}}">按周</button>
+          <button class="time-mode {{timeMode === 'month' ? 'is-selected' : ''}}" data-mode="month" catchtap="selectTimeMode" aria-pressed="{{timeMode === 'month'}}">按月</button>
+        </view>
+      </view>
+      <view wx:if="{{timeMode === 'month' || timeWeekChart}}" class="time-chart-body">
+        <view class="time-chart-axis" aria-hidden="true"><text wx:for="{{timeMode === 'week' ? timeWeekChart.ticks : timeChart.ticks}}" wx:key="*this">{{item}}</text></view>
+        <view class="time-chart-columns" style="--bar-count:{{timeMode === 'week' ? timeWeekChart.bars.length : 12}}">
+          <template is="time-bars" data="{{bars: timeMode === 'week' ? timeWeekChart.bars : timeChart.months, selected: timeMode === 'week' ? timeWeekIndex : timeMonth - 1}}"/>
+        </view>
+      </view>
+      <view wx:elif="{{timeWeekError}}" class="time-chart-state"><button class="time-chart-retry" catchtap="retryTimeWeek">加载失败，重试</button></view>
+      <view wx:else class="time-chart-state"><text>正在加载计时记录…</text></view>
+      <view wx:if="{{timeMode === 'month'}}" class="time-chart-reading"><text>{{timeMonth}} 月</text><text>{{timeChart.months[timeMonth - 1].label}}</text></view>
+      <view wx:elif="{{timeWeekChart}}" class="time-chart-reading"><text>{{timeWeekChart.bars[timeWeekIndex].detail}}</text><text>{{timeWeekChart.bars[timeWeekIndex].label}}</text></view>
+    </view>
+
+    <view class="calendar-section">
+      <habit-date-picker year="{{year}}" month="{{month}}" cells="{{cells}}" selected-date="{{selectedDate}}" loading="{{calendarLoading}}" error="{{monthError}}" binddatechange="onCalendarDate" bindmonthchange="onCalendarMonth" bindmonthshift="onCalendarShift" bindtoday="goToday" bindretry="retryCalendarMonth"/>
+      <view class="day-feed">
+        <view class="day-feed-heading">
+          <text>{{selectedLabel}} · 随笔</text>
+          <text class="selected-status {{selectedEntry && !selectedEntry.skipped ? 'done' : ''}}">{{selectedEntry ? (selectedEntry.skipped ? '已跳过' : '已打卡') : (selectedFuture ? '尚未到来' : '未打卡')}}</text>
+        </view>
+        <view wx:if="{{selectedFuture}}" class="day-feed-state">还没到这一天</view>
+        <view wx:elif="{{dayLoading}}" class="day-feed-state loading-line"><app-loading size="{{28}}" label=""/><text>正在加载我的当天随笔…</text></view>
+        <view wx:elif="{{dayError}}" class="day-feed-state day-feed-retry" bindtap="retryDayPosts" aria-role="button">加载失败，点此重试</view>
+        <view wx:elif="{{!dayPosts.length}}" class="day-feed-state">{{selectedEntry ? '这一天没有随笔' : '这一天你还没有打卡'}}</view>
+        <view wx:else class="day-post-list {{reduceMotion ? '' : 'day-post-list-enter'}}">
+          <moment-post allow-like="{{false}}" shareable="{{post.shareable}}" editable="{{!deletingPostId}}" wx:for="{{dayPosts}}" wx:for-item="post" wx:key="id" post="{{post}}" first="{{index === 0}}" last="{{index === dayPosts.length - 1}}" bindedit="onMomentEdit" binddeletepost="onMomentDelete" bindpreview="onMomentPreview" bindreactionchange="onMomentReaction" bindmenuopen="onMomentMenuOpen"/>
+        </view>
+      </view>
+    </view>
+    </view>
+  </block>
+</view>
+<checkin-note-sheet wx:if="{{noteEditor}}" checkin-id="{{noteEditor.id}}" bindclose="closeNoteEditor" bindsaved="onNoteSaved"/>

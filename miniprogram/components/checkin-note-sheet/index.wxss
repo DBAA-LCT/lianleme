@@ -1,0 +1,25 @@
+/* 作者：DBAA-LCT｜打卡随笔面板样式 */
+@import "../../utils/bottom-sheet.wxss";
+.note-overlay { position:fixed; inset:0; z-index:2000; display:flex; align-items:flex-end; }
+.note-sheet { --sheet-bottom-space:4rpx; }
+.note-sheet .bottom-sheet-heading { border-bottom:0; padding-top:16rpx; padding-bottom:6rpx; }
+.note-sheet button.bottom-sheet-close { background:transparent; }
+.note-sheet button.bottom-sheet-close:active { background:var(--surface-pressed); }
+.note-sheet.keyboard-open { padding-bottom:0; }
+.note-sheet.keyboard-open .bottom-sheet-heading { height:104rpx; min-height:44px; padding-top:0; padding-bottom:0; }
+.note-heading-copy { display:flex; flex:1; flex-direction:column; gap:6rpx; min-width:0; }
+.note-heading-meta { display:flex; align-items:center; gap:8rpx; color:var(--muted); font-size:24rpx; font-weight:400; }
+.note-heading-meta::before { width:4rpx; height:4rpx; border-radius:50%; background:currentColor; order:1; content:''; }
+.note-heading-project { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+button.note-retry { display:flex; align-items:center; justify-content:center; width:auto; min-height:44px; margin:0; border:0; border-radius:var(--radius-control); background:var(--surface); color:var(--ink); }
+button.note-retry::after { border:0; }
+.note-steps { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6rpx 16rpx; margin:0 0 12rpx; font-size:23rpx; color:var(--muted); }
+.note-steps text:first-child { color:var(--ink); font-weight:600; }
+.note-scroll { flex:0 1 auto; width:100%; min-height:0; }
+.note-date { flex:none; order:2; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.note-editor { margin:12rpx var(--page-gutter) 12rpx; }
+.keyboard-open .note-editor { margin-top:8px; margin-bottom:6px; }
+.note-state { display:flex; flex-direction:column; align-items:center; gap:16rpx; padding:32rpx 24rpx; text-align:center; color:var(--muted); font-size:24rpx; }
+button.note-retry { padding:0 24rpx; font-size:24rpx; }
+.note-draft-notice { display:flex; flex-direction:column; gap:16rpx; margin:8rpx var(--page-gutter) 16rpx; padding:16rpx 20rpx; border-radius:22rpx; background:var(--surface); color:var(--muted); font-size:24rpx; }
+.note-draft-actions { display:flex; flex-wrap:wrap; gap:16rpx; }

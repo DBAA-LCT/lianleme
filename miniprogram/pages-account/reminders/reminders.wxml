@@ -1,0 +1,35 @@
+<!-- 作者：DBAA-LCT｜订阅提醒模板 -->
+<view class="page reminders-page">
+  <text class="page-title">打卡提醒</text>
+  <text class="intro">为这张卡片，约一个提醒时间。</text>
+  <view wx:if="{{loading}}" class="reminder-state"><app-loading size="{{32}}" label=""/><text>正在加载提醒…</text></view>
+  <view wx:elif="{{loadError}}" class="reminder-state"><text>{{loadError}}</text><button class="secondary-btn" bindtap="load">重新加载</button><button class="secondary-btn" bindtap="goHome">返回首页</button></view>
+  <block wx:else>
+    <view class="reminder-form card">
+      <text class="reminder-section-title">设置一次提醒</text>
+      <text wx:if="{{!enabled}}" class="reminder-unavailable">提醒服务暂不可用，请稍后重试。</text>
+      <text wx:elif="{{!projects.length}}" class="reminder-unavailable">先在首页添加一个待办，再来设置提醒。</text>
+      <block wx:else>
+        <view class="reminder-field"><text>待办</text><view><fluent-emoji project color="{{projects[0].color}}" value="{{projects[0].emoji}}"/><text>{{projects[0].title}}</text></view></view>
+        <picker mode="date" value="{{date}}" start="{{minDate}}" end="{{maxDate}}" bindchange="changeDate" disabled="{{saving || accepted}}">
+          <view class="reminder-field" hover-class="reminder-pressed"><text>提醒日期</text><view><text>{{date}}</text><text class="reminder-chevron">›</text></view></view>
+        </picker>
+        <view class="reminder-time">
+          <text class="reminder-time-label">提醒时间 · 北京时间</text>
+          <time-scrubber value="{{time}}" bindchange="changeTime" disabled="{{saving || accepted}}"/>
+        </view>
+        <text class="reminder-note">{{projects[0].today_only ? '仅在安排当天提醒一次。当天已经打卡会跳过发送。' : '本次订阅提醒一次。以后完成这个待办的打卡时，也会按此时间申请次日提醒。提醒当天已打卡则跳过发送。'}}</text>
+        <button class="primary-btn async-button" bindtap="subscribe" disabled="{{saving || !enabled}}" hover-class="reminder-pressed"><app-loading wx:if="{{saving}}" size="{{24}}" color="var(--canvas)" label=""/><text>{{saving ? '正在设置…' : (accepted ? '重试保存提醒' : '订阅本次提醒')}}</text></button>
+        <button wx:if="{{accepted}}" class="reminder-discard" bindtap="discardIntent" disabled="{{saving}}">放弃未保存的设置</button>
+      </block>
+    </view>
+    <view class="reminder-feedback" aria-live="polite"><text wx:if="{{error}}" class="reminder-error">{{error}}</text><text wx:elif="{{success}}" class="reminder-success">{{success}}</text></view>
+    <view class="reminder-list-heading"><text class="reminder-section-title">这张卡片的提醒</text><button bindtap="load" hover-class="reminder-pressed">刷新</button></view>
+    <view wx:if="{{!reminders.length}}" class="reminder-empty">还没有提醒，从上方约定一个时间吧。</view>
+    <view wx:for="{{reminders}}" wx:key="id" class="reminder-item">
+      <view class="reminder-item-icon"><fluent-emoji project color="{{projects[0].color || item.color}}" value="{{projects[0].emoji || item.emoji}}"/></view>
+      <view class="reminder-item-copy"><text>{{item.project_title}}</text><text>{{item.when}}</text><text class="reminder-status {{item.active ? 'reminder-active' : ''}}">{{item.statusText}}</text></view>
+      <button wx:if="{{item.cancellable}}" class="reminder-cancel" data-id="{{item.id}}" bindtap="cancelReminder" disabled="{{!!cancellingId}}" hover-class="reminder-pressed">{{cancellingId === item.id ? '取消中' : '取消'}}</button>
+    </view>
+  </block>
+</view>

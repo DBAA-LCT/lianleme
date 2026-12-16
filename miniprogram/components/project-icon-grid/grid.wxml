@@ -1,0 +1,8 @@
+<!-- 作者：DBAA-LCT｜grid模板 -->
+<template name="projectIconGrid">
+  <view class="suggested-emoji-grid">
+    <button wx:for="{{options}}" wx:key="value" class="suggested-emoji {{emoji === item.value ? 'selected' : ''}}" data-value="{{item.value}}" bindtap="pickEmoji" disabled="{{submitting}}" aria-pressed="{{emoji === item.value}}" aria-label="{{item.label}}">
+      <view class="option-icon-plate" style="background-color:{{item.tint}}"><image class="option-icon-image" src="{{item.src}}" mode="aspectFit" aria-hidden="true"/></view>
+    </button>
+  </view>
+</template>

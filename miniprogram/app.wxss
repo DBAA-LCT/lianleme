@@ -1,0 +1,31 @@
+/* 作者：DBAA-LCT｜应用启动样式 */
+/* finesse · register=h5 · morph=A-app-shell · shell=habit-journal · palette=wechat-gray+muted-accents · motion=feedback-only */
+page { --page-bg:#EDEDED; --canvas:#FFFFFF; --surface:#F3F3F3; --surface-pressed:#E7E7E7; --border-subtle:#E5E5E5; --card:#FFFFFF; --ink:#24231F; --muted:#716D66; --lime:#E8E4D8; --danger:#A33838; --line:rgba(46,39,30,.16); background:var(--page-bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; font-size:28rpx; }
+view,text,button,input,textarea,scroll-view,swiper,swiper-item { box-sizing:border-box; } button { margin:0; border:0; padding:0; font:inherit; } button::after { border:0; } button[disabled] { opacity:.55; } button:active { opacity:.85; }
+.page { position:relative; z-index:0; min-height:100vh; padding:32rpx 36rpx calc(184rpx + env(safe-area-inset-bottom)); background:var(--page-bg); }
+.page-kicker { display:block; color:var(--muted); font-size:22rpx; line-height:1.6; margin-bottom:12rpx; }
+.page-title,.heading { display:block; font-size:62rpx; line-height:1.2; letter-spacing:-2rpx; font-weight:700; color:var(--ink); overflow-wrap:anywhere; }
+.intro { display:block; margin-top:18rpx; font-size:25rpx; line-height:1.8; color:var(--muted); }
+.card { background:var(--card); border:1rpx solid var(--line); border-radius:var(--radius-card); }
+.primary-btn { width:100%; height:96rpx; line-height:96rpx; border-radius:var(--radius-control); text-align:center; color:var(--canvas); background:var(--ink); font-weight:600; font-size:28rpx; }
+.secondary-btn { background:var(--surface); color:var(--ink); border-radius:var(--radius-control); height:88rpx; line-height:88rpx; text-align:center; }
+.label { display:block; margin-bottom:20rpx; color:var(--ink); font-size:25rpx; font-weight:600; }
+.input { height:96rpx; padding:0 24rpx; border:1rpx solid var(--line); border-radius:var(--radius-control); background:var(--card); color:var(--ink); font-size:28rpx; }
+.muted { color:var(--muted); }.empty { padding:80rpx 24rpx; text-align:center; color:var(--muted); line-height:1.8; }
+@media(prefers-reduced-motion:reduce) { view,text,button,image { animation:none!important; transition:none!important; } }
+
+button.primary-btn,button.secondary-btn { width:100%; max-width:100%; }.modal-sheet button,.feed-sheet button { max-width:100%; }
+
+
+.loading-line { display:flex; align-items:center; justify-content:center; gap:14rpx; }
+button.async-button { display:flex; align-items:center; justify-content:center; gap:14rpx; }
+
+/* Shared native screen rhythm: consistent controls and type. */
+page { --page-gutter:32rpx; --radius-card:20rpx 24rpx 22rpx 18rpx; --radius-control:12rpx 16rpx 14rpx 12rpx; --text-title:44rpx; --text-section:30rpx; --text-body:28rpx; --text-caption:24rpx; --success:#2C7656; --skip:#89641E; }
+.page { padding-left:var(--page-gutter); padding-right:var(--page-gutter); }
+.page-title,.heading,.section-page-title { font-size:var(--text-title); line-height:1.3; letter-spacing:0; font-weight:700; color:var(--ink); }
+.section-page-title { display:block; }
+.tab-nav-title { position:absolute; left:50%; transform:translate(-50%, -50%); color:var(--ink); font-size:17px; line-height:1.3; font-weight:600; }
+input:focus,textarea:focus { border-color:var(--muted); }
+button:focus-visible { outline:3rpx solid var(--ink); outline-offset:4rpx; }
+.primary-btn,.secondary-btn { min-height:44px; }

@@ -1,0 +1,13 @@
+{
+  "component": true,
+  "usingComponents": {
+    "step-reading": "/components/step-reading/index",
+    "reminder-button": "/components/reminder-button/index",
+    "checkin-button": "/components/checkin-button/index",
+    "slide-to-confirm": "/components/slide-to-confirm/index",
+    "app-loading": "/components/app-loading/index",
+    "fluent-emoji": "/components/fluent-emoji/index",
+    "user-avatar": "/components/user-avatar/index",
+    "morph-icon": "/components/morph-icon/index"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "设置头像",
+  "usingComponents": {
+    "user-avatar": "/components/user-avatar/index"
+  }
+}

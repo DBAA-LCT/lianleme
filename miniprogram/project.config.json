@@ -1,0 +1,70 @@
+{
+  "appid": "wx7ba4ac13996f5f7d",
+  "projectname": "你练了么",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "./",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "postcss": false,
+    "compileWorklet": false,
+    "minified": true,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "simulatorPluginLibVersion": {
+    "wxext14566970e7e9f62": "2.27.3"
+  },
+  "packOptions": {
+    "ignore": [
+      {
+        "value": "^assets/brand/app-icon(?:-512\\.png|-master\\.png|\\.svg)$",
+        "type": "regexp"
+      },
+      {
+        "value": "^assets/morphicons/checkin\\.png$",
+        "type": "regexp"
+      },
+      {
+        "value": "^assets/icons/favorite-off\\.png$",
+        "type": "regexp"
+      },
+      {
+        "value": "assets/icons/*.svg",
+        "type": "glob"
+      },
+      {
+        "value": "assets/emoji-picker/*.svg",
+        "type": "glob"
+      },
+      {
+        "value": "^assets/editor/(?:happy|sad)\\.png$",
+        "type": "regexp"
+      },
+      {
+        "value": "assets/audio/checkin-success.wav",
+        "type": "file"
+      },
+      {
+        "value": ".js.map",
+        "type": "suffix"
+      }
+    ],
+    "include": []
+  },
+  "editorSetting": {},
+  "projectArchitecture": "multiPlatform"
+}

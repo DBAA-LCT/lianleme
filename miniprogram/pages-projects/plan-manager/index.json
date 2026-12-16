@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "待办安排",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "morph-icon": "/components/morph-icon/index",
+    "user-avatar": "/components/user-avatar/index"
+  }
+}

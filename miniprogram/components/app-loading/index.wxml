@@ -1,0 +1,16 @@
+<!-- 作者：DBAA-LCT｜加载动画模板 -->
+<!--
+From Uiverse.io by dovatgabriel - https://uiverse.io/dovatgabriel/kind-cougar-54
+MIT License, Copyright (c) dovatgabriel (Gabriel)
+-->
+<template name="graphic">
+  <view class="loading-frame" style="width:{{size}}px;height:{{size}}px;color:{{color}};" aria-hidden="true">
+    <view class="app-loading-jelly-stage" style="transform:translate(-50%,-50%) scale({{size / 40}});">
+      <view class="app-loading-jelly"/>
+    </view>
+  </view>
+</template>
+<view wx:if="{{overlay}}" class="loading-overlay" catchtap="stopTouch" catchtouchmove="stopTouch" aria-busy="true" aria-label="{{label}}">
+  <view class="loading-dialog"><template is="graphic" data="{{size, color}}"/><text class="loading-label">{{label}}</text></view>
+</view>
+<view wx:else class="loading-inline" aria-label="{{label}}" aria-hidden="{{!label}}"><template is="graphic" data="{{size, color}}"/></view>

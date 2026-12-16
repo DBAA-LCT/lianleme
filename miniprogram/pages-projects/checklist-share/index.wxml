@@ -1,0 +1,22 @@
+<!-- 作者：DBAA-LCT｜清单分享模板 -->
+<view class="page shared-checklist">
+  <app-loading wx:if="{{loading}}" label="正在加载清单"/>
+  <view wx:elif="{{error}}" class="card shared-checklist-state">
+    <text>{{error}}</text>
+    <button wx:if="{{retryable}}" class="secondary-btn" bindtap="loadChecklist">重试</button>
+  </view>
+  <block wx:elif="{{checklist}}">
+    <text class="shared-checklist-date">{{checklist.date}}</text>
+    <view class="card shared-checklist-projects">
+      <view wx:for="{{checklist.projects}}" wx:key="index" class="shared-checklist-project">
+        <text class="shared-checklist-title">{{item.title}}</text>
+        <text wx:if="{{item.added}}" class="shared-checklist-status">已加入</text>
+        <button wx:elif="{{item.joinable}}" class="shared-checklist-join" data-index="{{item.index}}"
+          aria-label="加入{{item.title}}" disabled="{{joining}}" bindtap="joinOne">加入</button>
+        <text wx:else class="shared-checklist-status">仅查看</text>
+      </view>
+    </view>
+    <button wx:if="{{checklist.remaining}}" class="primary-btn shared-checklist-join-all" loading="{{joining}}"
+      disabled="{{joining}}" bindtap="joinAll">一键加入今日清单</button>
+  </block>
+</view>

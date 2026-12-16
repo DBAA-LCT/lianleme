@@ -1,0 +1,32 @@
+/* 作者：DBAA-LCT｜日历操作菜单样式 */
+.calendar-action-menu { --menu-ink:#161616; position:relative; width:54px; height:54px; }
+.calendar-menu-blob {
+  position:absolute; left:-9px; top:-9px; width:232px; height:72px; pointer-events:none;
+  transform:rotate(90deg); transform-origin:36px 36px;
+}
+.calendar-menu-frame-window { position:relative; width:100%; height:100%; overflow:hidden; clip-path:inset(0); }
+.calendar-menu-frames {
+  position:absolute; left:var(--menu-frame-x); top:var(--menu-frame-y);
+  display:block; width:1856px; height:360px; max-width:none;
+}
+.calendar-menu-toggle,.calendar-menu-option {
+  position:absolute; display:flex; align-items:center; justify-content:center; box-sizing:border-box;
+  min-width:0; max-width:none; margin:0; padding:0; border:0; border-radius:50%; line-height:1; font-weight:700;
+  background:var(--menu-ink); color:#fff;
+}
+.calendar-menu-toggle { left:0; top:0; z-index:1; width:54px; height:54px; font-size:13px; }
+.calendar-menu-option { left:5px; top:5px; width:44px; height:44px; visibility:hidden; pointer-events:none; }
+.calendar-action-menu.has-progress .calendar-menu-option,.calendar-action-menu.is-open .calendar-menu-option { visibility:visible; }
+.calendar-action-menu.is-open .calendar-menu-option { pointer-events:auto; }
+.calendar-menu-date { transform:translateY(calc(58px * var(--menu-progress))); }
+.calendar-menu-create { transform:translateY(calc(110px * var(--menu-progress))); }
+.calendar-menu-today { transform:translateY(calc(162px * var(--menu-progress))); }
+.calendar-menu-picker-icon { display:flex; align-items:center; justify-content:center; width:44px; height:44px; }
+.calendar-menu-icon { display:block; width:22px; height:22px; opacity:clamp(0,calc((var(--menu-progress) - .35) * 2.4),1); }
+.calendar-menu-glyph { display:flex; align-items:center; justify-content:center; font-size:18px; }
+.calendar-menu-glyph.is-plus { font-size:27px; font-weight:400; }
+.calendar-menu-option.is-disabled .calendar-menu-icon { opacity:.5; }
+@media (prefers-reduced-motion:reduce) {
+  .calendar-action-menu { --menu-progress:0!important; --menu-frame-x:0px!important; --menu-frame-y:0px!important; }
+  .calendar-action-menu.is-open { --menu-progress:1!important; --menu-frame-y:-288px!important; }
+}

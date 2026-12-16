@@ -1,0 +1,31 @@
+/* 作者：DBAA-LCT｜加载动画样式 */
+/*
+ * From Uiverse.io by dovatgabriel - https://uiverse.io/dovatgabriel/kind-cougar-54
+ * MIT License, Copyright (c) dovatgabriel (Gabriel)
+ */
+@import "./jelly-mask.wxss";
+
+:host { display:inline-block; vertical-align:middle; flex:none; line-height:0; }
+.loading-inline { display:flex; align-items:center; justify-content:center; flex:none; pointer-events:none; }
+.loading-frame { position:relative; display:block; flex:none; pointer-events:none; }
+.app-loading-jelly-stage { position:absolute; left:50%; top:50%; width:40px; height:40px; }
+.app-loading-jelly {
+  width:100%;
+  height:100%;
+  background:currentColor;
+  animation:app-loading-jelly-shift .8s steps(48) infinite,
+            app-loading-jelly-rotate 1.6s step-end infinite;
+}
+@keyframes app-loading-jelly-shift {
+  from { -webkit-mask-position:0 0; mask-position:0 0; }
+  to { -webkit-mask-position:0 -1920px; mask-position:0 -1920px; }
+}
+@keyframes app-loading-jelly-rotate {
+  0% { transform:none; }
+  50% { transform:rotate(90deg); }
+  100% { transform:none; }
+}
+.loading-overlay { position:fixed; inset:0; z-index:10000; display:flex; align-items:center; justify-content:center; line-height:1.5; }
+.loading-dialog { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; min-width:132px; min-height:132px; max-width:80vw; padding:24px; border-radius:20px; background:var(--ink,#24231F); color:var(--canvas,#FFFFFF); box-shadow:0 10px 32px var(--line,rgba(36,35,31,.1)); }
+.loading-label { font-size:14px; text-align:center; line-height:1.5; }
+@media(prefers-reduced-motion:reduce) { .app-loading-jelly { animation:none; } }

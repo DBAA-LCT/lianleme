@@ -1,0 +1,24 @@
+<!-- 作者：DBAA-LCT｜时间滑块模板 -->
+<view class="time-scrubber {{disabled ? 'is-disabled' : ''}} {{reduceMotion ? 'reduce-motion' : ''}}">
+  <picker mode="time" value="{{time}}" disabled="{{disabled}}" bindchange="pickTime">
+    <view class="time-readout" aria-label="提醒时间 {{displayTime}} {{period}}，点按选择时间" hover-class="time-pressed">
+      <block wx:for="{{timeDigits}}" wx:key="slot">
+        <text wx:if="{{item.value === ':'}}" class="time-colon" aria-hidden="true">:</text>
+        <view wx:else class="time-digit" aria-hidden="true">
+          <view class="time-strip roll-{{item.motion}}" style="transform:translateY({{item.value * -100}}%)">
+            <text wx:for="{{digits}}" wx:for-item="digit" wx:key="*this">{{digit}}</text>
+          </view>
+        </view>
+      </block>
+      <text class="time-period" aria-hidden="true">{{period}}</text>
+    </view>
+  </picker>
+  <view class="time-ruler" aria-hidden="true" bindtouchstart="startDrag" catchtouchmove="moveDrag"
+    bindtouchend="endDrag" bindtouchcancel="cancelDrag">
+    <view wx:for="{{ticks}}" wx:key="minute" class="time-tick-group" style="transform:translateX({{item.x}}px);opacity:{{item.opacity}}">
+      <view class="time-tick tick-{{item.kind}}" style="transform:scaleY({{item.scale}})"/>
+      <text wx:if="{{item.label}}" class="time-hour">{{item.label}}</text>
+    </view>
+    <view class="time-marker"/>
+  </view>
+</view>

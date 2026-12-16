@@ -1,0 +1,23 @@
+<!-- 作者：DBAA-LCT｜额度卡片模板 -->
+<view class="gradient-quota-card theme-{{theme}} {{active && !reduced ? 'is-animated' : ''}}"
+  bindtouchstart="onTouchStart" bindtouchmove="onTouchMove" bindtouchend="onTouchEnd" bindtouchcancel="onTouchEnd">
+  <view class="quota-colour-field" style="transform:translate3d({{offsetX}}px,{{offsetY}}px,0)" aria-hidden="true">
+    <view class="quota-colour quota-colour-one"/>
+    <view class="quota-colour quota-colour-two"/>
+    <view class="quota-colour quota-colour-three"/>
+    <view class="quota-colour quota-colour-four"/>
+  </view>
+  <view class="quota-grade" aria-hidden="true"/>
+  <image wx:if="{{theme}}" class="quota-pattern" src="/assets/card-textures/quota-pattern-{{theme}}.png" mode="aspectFill"
+    style="transform:translate3d({{-offsetX / 2}}px,{{-offsetY / 2}}px,0)" aria-hidden="true"/>
+  <view class="quota-grain" aria-hidden="true">
+    <image wx:for="{{grainTiles}}" wx:key="*this" src="/assets/card-textures/quota-grain.png" mode="scaleToFill"/>
+  </view>
+  <view class="quota-light" style="transform:translate3d({{lightX}}px,{{lightY}}px,0);opacity:{{light}}" aria-hidden="true"/>
+  <view class="quota-card-edge" aria-hidden="true"/>
+  <view class="gradient-quota-copy">
+    <text class="gradient-quota-kicker">自建话题 · 内测权益</text>
+    <text class="gradient-quota-amount" aria-hidden="true">∞</text>
+    <text class="gradient-quota-caption">不限次数</text>
+  </view>
+</view>

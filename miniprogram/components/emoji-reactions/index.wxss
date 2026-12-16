@@ -1,0 +1,82 @@
+/* 作者：DBAA-LCT｜表情互动样式 */
+/* Bencho Emoji reactions · native mini-program adaptation. See LICENSE. */
+:host { display:block; }
+.rxn { position:relative; color:var(--ink); font-family:inherit; }
+.rxn button { display:flex; box-sizing:border-box; align-items:center; justify-content:center; margin:0; padding:0; border:0; font:inherit; line-height:1; }
+.rxn button::after { border:0; }
+.rxn button[disabled] { opacity:.65; }
+.rxn button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+
+/* One pill whose width and corner ease between the message and the picker.
+   The message keeps its layout height even when it is several paragraphs long. */
+.rxn-message { position:relative; }
+.rxn-message.is-open { min-height:48px; }
+.rxn-copy { position:relative; z-index:2; display:flow-root; transition:opacity 220ms ease 80ms, filter 220ms ease 80ms, transform 220ms ease 80ms; }
+.rxn-message.is-open .rxn-copy { opacity:0; filter:blur(4px); transform:scale(.96); pointer-events:none; transition:opacity 90ms, filter 90ms, transform 90ms; }
+.rxn-morph { position:absolute; z-index:1; left:0; top:0; width:100%; height:100%; border-radius:var(--radius-control); background:var(--surface); opacity:0; pointer-events:none; transition:width 220ms cubic-bezier(.24,1.25,.38,1), border-radius 220ms ease, opacity 160ms ease; }
+.rxn-message.is-empty .rxn-morph { top:auto; bottom:0; opacity:0; }
+.rxn-message.is-open .rxn-morph { z-index:3; width:276px; max-width:100%; height:48px; border-radius:24px; opacity:1; pointer-events:auto; box-shadow:inset 0 0 0 1px var(--line); }
+
+/* Six equal targets fit the width of the note on narrow screens. */
+.rxn-picker { display:flex; align-items:center; padding:2px 6px; }
+.rxn button.rxn-emo { position:relative; flex:1 1 0; width:auto; min-width:0; height:44px; overflow:visible; border-radius:20px; background:transparent; animation:rxn-rise 220ms cubic-bezier(.24,1.34,.38,1) both; }
+.rxn-glyph,.rxn-chip-e { display:block; font-size:20px; line-height:1; transform-origin:50% 90%; }
+.rxn-emo.is-active .rxn-glyph { transform:scale(1.17); }
+.rxn button.rxn-emo.is-mine { background:#e8edff; box-shadow:inset 0 0 0 1px #8c9bea; }
+.rxn-glyph { transition:transform 220ms cubic-bezier(.24,1.34,.38,1); }
+.rxn-tip { display:none; position:absolute; left:50%; bottom:calc(100% + 6px); transform:translateX(-50%); padding:4px 8px; border-radius:6px; background:var(--ink); color:var(--canvas); font-size:11px; white-space:nowrap; pointer-events:none; }
+
+.rxn-emo.is-active .rxn-tip { display:block; }
+@media (hover:hover) {
+  .rxn-emo:hover .rxn-glyph { transform:scale(1.17); }
+  .rxn-emo:hover .rxn-tip { display:block; }
+}
+
+.rxn-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; }
+.rxn button.rxn-chip,.rxn button.rxn-add { height:44px; min-width:44px; border-radius:999px; background:var(--surface); color:var(--ink); transition:background-color 160ms ease, transform 160ms ease; }
+.rxn button.rxn-chip { flex:0 0 auto; width:auto; gap:5px; padding:0 9px; font-size:13px; font-weight:500; }
+.rxn button.rxn-add { flex:0 0 44px; width:44px; color:var(--muted); }
+.rxn button.rxn-add.is-open,.rxn button.rxn-add.is-pressed { color:var(--ink); background:var(--surface-pressed); transform:scale(.97); }
+.rxn button.rxn-chip.is-mine {
+  background:#e8edff; color:#2438ad; box-shadow:inset 0 0 0 1px #7284df; font-weight:700;
+}
+.rxn-chip-e.is-hidden { opacity:0; }
+.rxn-smile { position:relative; width:17px; height:17px; border:1.5px solid currentColor; border-radius:50%; }
+.rxn-smile::before { content:""; position:absolute; left:3px; top:4px; width:2px; height:2px; border-radius:50%; background:currentColor; box-shadow:5px 0 currentColor; }
+.rxn-smile-mouth { position:absolute; left:4px; bottom:3px; width:6px; height:4px; border-bottom:1.5px solid currentColor; border-radius:50%; }
+.rxn-plus { position:absolute; top:-5px; right:-7px; width:11px; height:11px; border-radius:50%; background:var(--surface); color:currentColor; font-size:13px; font-weight:600; }
+
+.rxn-count { display:flex; font-variant-numeric:tabular-nums; }
+.rxn-col { height:1.4em; overflow:hidden; line-height:1.4em; }
+.rxn-strip { display:flex; flex-direction:column; transition:transform 220ms cubic-bezier(.24,1.34,.38,1); }
+.rxn-strip text { display:block; height:1.4em; }
+
+/* The copy arcs from the picker to the measured chip, then the count moves. */
+.rxn-fly { position:absolute; z-index:4; left:0; top:0; width:24px; height:24px; margin:-12px 0 0 -12px; text-align:center; line-height:24px; font-size:20px; pointer-events:none; animation:rxn-arc 600ms cubic-bezier(.35,0,.3,1) both; }
+@keyframes rxn-arc {
+  0% { transform:translate(var(--fx),var(--fy)) scale(1.4); }
+  45% { transform:translate(var(--mx),var(--my)) scale(1.25) rotate(-14deg); }
+  100% { transform:translate(var(--tx),var(--ty)) scale(1); }
+}
+@keyframes rxn-rise {
+  from { opacity:0; filter:blur(3px); transform:translateY(8px) scale(.5); }
+  to { opacity:1; filter:blur(0); transform:none; }
+}
+
+/* Motion plays on arrival or when hovering over an option. */
+.rxn-chip-e.beat,.rxn-emo.is-active .beat { animation:rxn-beat 620ms ease-in-out; }
+.rxn-chip-e.nod,.rxn-emo.is-active .nod { animation:rxn-nod 520ms cubic-bezier(.3,1.4,.4,1); }
+.rxn-chip-e.clap,.rxn-emo.is-active .clap { animation:rxn-clap 460ms cubic-bezier(.3,1.6,.4,1); }
+@keyframes rxn-beat { 0%,30%,60%,100% { transform:scale(1); } 15% { transform:scale(1.26); } 45% { transform:scale(1.18); } }
+@keyframes rxn-nod { 0%,100% { transform:rotate(0); } 35% { transform:rotate(-16deg) translateY(-2px); } }
+@keyframes rxn-clap { 0%,100% { transform:none; } 25% { transform:scale(1.18,.82); } 55% { transform:scale(.95,1.14); } }
+.rxn-chip-e.glance,.rxn-emo.is-active .glance { animation:rxn-glance 460ms ease-in-out; }
+.rxn-chip-e.launch,.rxn-emo.is-active .launch { animation:rxn-launch 500ms ease-out; }
+@keyframes rxn-glance { 0%,100% { transform:none; } 35% { transform:translateX(-2px); } 65% { transform:translateX(2px); } }
+@keyframes rxn-launch { 0%,100% { transform:none; } 45% { transform:translate(2px,-5px) scale(1.12); } }
+
+@media (prefers-reduced-motion:reduce) {
+  .rxn .rxn-copy,.rxn .rxn-morph,.rxn .rxn-glyph,.rxn .rxn-strip { transition:none; }
+  .rxn .rxn-emo,.rxn .rxn-chip-e,.rxn .rxn-glyph { animation:none!important; }
+  .rxn .rxn-fly { opacity:0; animation-duration:1ms; }
+}

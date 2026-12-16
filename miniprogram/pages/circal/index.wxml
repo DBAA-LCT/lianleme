@@ -1,0 +1,114 @@
+<!-- 作者：DBAA-LCT｜时钟表盘模板 -->
+<view class="circal-page">
+  <view class="circal-header {{christmas ? 'is-christmas' : ''}}">
+    <view class="circal-day" wx:if="{{date}}" aria-label="{{date}} 今天">
+      <view class="circal-day-weekday">今天<view wx:if="{{christmas}}" class="circal-season-dot" aria-hidden="true"/></view>
+      <text class="circal-day-date">{{month}}{{day}}日</text>
+    </view>
+    <view class="circal-header-actions">
+      <view class="circal-tools">
+        <button class="circal-tool" hover-class="is-pressed" bindtap="openPreview" aria-label="切换到多日日程">多日</button>
+        <button class="circal-tool" hover-class="is-pressed" bindtap="openTimeline" aria-label="查看今天的时间轴">
+          <view class="circal-tool-icon" aria-hidden="true"><view class="circal-clock"/></view>
+          <text>时间轴</text>
+        </button>
+        <button class="circal-tool" hover-class="is-pressed" data-date="{{date}}" bindtap="subscribePlanDeadlineReminders"
+          disabled="{{subscribingPlan || !readyForProjects}}" aria-label="一键订阅今天的日程提醒">
+          <view class="circal-tool-icon" aria-hidden="true"><view class="circal-bell"/></view>
+          <text>{{subscribingPlan ? '处理中' : '订阅提醒'}}</text>
+        </button>
+      </view>
+      <button bindtap="chooseNewEntry" disabled="{{!canCreateProject}}" class="circal-add" aria-label="新建待办"><view class="circal-plus" aria-hidden="true"/></button>
+    </view>
+  </view>
+
+  <view class="circal-stage" aria-label="24 小时日程表盘，点按色弧查看详情，点按空白处返回时钟，长按修改规划"
+    bindtouchstart="startFace" catchtouchmove="moveFace" bindtouchend="endFace" bindtouchcancel="cancelFace">
+    <image class="circal-face-image" src="{{faceSnapshot}}" mode="scaleToFill" aria-hidden="true"/>
+    <view wx:if="{{canvasError}}" class="circal-empty circal-face-error">表盘加载失败，仍可使用下方日程列表</view>
+  </view>
+
+  <scroll-view class="circal-scroll" scroll-y enhanced show-scrollbar="{{false}}" bindtap="clearReadout">
+    <view class="circal-agenda">
+      <view wx:if="{{planLoading}}" class="circal-empty" aria-live="polite">正在读取安排…</view>
+      <view wx:if="{{agendaRows.length || planError}}" class="circal-live">
+        <view class="circal-section-heading">今日待办</view>
+        <button wx:if="{{planError}}" class="circal-retry" bindtap="loadPlanDay">打卡状态加载不全，点击重试</button>
+        <view wx:if="{{agendaRows.length}}" class="circal-task-list">
+          <view wx:for="{{agendaRows}}" wx:key="id" class="circal-task-card" style="--task-color:{{item.color}}">
+            <button class="circal-task-copy" data-id="{{item.id}}" bindtap="openEntry" bindlongpress="holdEntry">
+              <view class="circal-task-marker" aria-hidden="true"/>
+              <view class="circal-task-label">
+                <text class="circal-task-title circal-ellipsis">{{item.title}}</text>
+                <text class="circal-task-time">{{item.timeLabel}}{{!item.pending && item.status ? ' · ' + item.status : ''}}</text>
+              </view>
+            </button>
+            <text class="circal-task-chevron" aria-hidden="true">›</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="circal-goals">
+        <view class="circal-section-heading">
+          <text>目标</text>
+          <button class="circal-goal-new" bindtap="openGoals" disabled="{{!canCreateProject}}">＋ 新建目标</button>
+        </view>
+        <button wx:if="{{goalsError}}" class="circal-goal-status" bindtap="loadGoals">目标加载失败，点击重试</button>
+        <text wx:elif="{{goalsLoading}}" class="circal-goal-status">加载目标中…</text>
+        <text wx:elif="{{!goals.length}}" class="circal-goal-status">还没有阶段时长目标</text>
+        <button wx:for="{{goals}}" wx:key="id" class="circal-goal-card" bindtap="openGoals" data-id="{{item.id}}" disabled="{{!canCreateProject}}">
+          <view class="circal-goal-title"><text class="circal-ellipsis">{{item.title}}</text><text class="circal-goal-chevron" aria-hidden="true">›</text></view>
+          <text class="circal-goal-period">{{item.start_date}} 至 {{item.end_date}}</text>
+          <view class="circal-goal-progress" aria-hidden="true"><view style="width:{{item.percent}}%"/></view>
+          <view class="circal-goal-summary">
+            <text>{{item.elapsedLabel}} / {{item.targetLabel}}</text>
+            <text>{{item.percent}}%</text>
+          </view>
+        </button>
+      </view>
+    </view>
+  </scroll-view>
+  <canvas id="circal-face" type="2d" class="circal-face-render" disable-scroll="{{true}}" aria-hidden="true"/>
+
+  <view wx:if="{{planDraft}}" class="circal-overlay">
+    <view class="bottom-sheet-shade" bindtap="closePlanDraft"/>
+    <view class="bottom-sheet" aria-role="dialog" aria-modal="true" aria-label="规划时间">
+      <view class="bottom-sheet-heading">
+        <text class="circal-detail-title">{{planDraft.title}}</text>
+        <button class="bottom-sheet-close" bindtap="closePlanDraft" aria-label="关闭"><view class="bottom-sheet-close-mark"/></button>
+      </view>
+      <view class="bottom-sheet-body circal-detail-body">
+        <view class="circal-detail-line"><text>打卡状态</text>
+          <text class="circal-status {{planDraft.checked ? 'is-checked' : ''}}">{{planDraft.status || '待打卡'}}</text>
+        </view>
+        <view wx:if="{{planDraft.repeatLabel}}" class="circal-detail-line"><text>重复</text><text>{{planDraft.repeatLabel}}</text></view>
+        <view class="circal-detail-line"><text>规划时间</text>
+          <view wx:if="{{planDraft.date >= today}}" class="checkin-modes circal-plan-modes" aria-label="规划时间模式">
+            <view wx:if="{{planDraft.timeMode !== 'unassigned'}}" class="checkin-mode-glider {{planDraft.timeMode === 'range' ? 'mode-timer' : planDraft.timeMode === 'deadline' ? 'mode-skip' : ''}}" aria-hidden="true"/>
+            <button wx:for="{{planTimeOptions}}" wx:key="id" class="checkin-mode {{planDraft.timeMode === item.id ? 'is-selected' : ''}}" data-mode="{{item.id}}" bindtap="editPlanMode">{{item.label}}</button>
+          </view>
+          <text wx:else>{{planDraft.timeLabel}}</text>
+        </view>
+        <view wx:if="{{planDraft.date >= today && planDraft.timeMode === 'unassigned'}}" class="circal-detail-line"><text>当前未安排</text></view>
+        <block wx:if="{{planDraft.date >= today}}">
+          <block wx:if="{{planDraft.timeMode === 'range'}}">
+            <picker mode="time" value="{{planDraft.startTime}}" data-field="startTime" bindchange="editPlanTime">
+              <view class="circal-field"><text>开始时间</text><text>{{planDraft.startTime}}</text></view>
+            </picker>
+            <picker mode="time" value="{{planDraft.endTime}}" data-field="endTime" bindchange="editPlanTime">
+              <view class="circal-field"><text>结束时间</text><text>{{planDraft.endTime}}</text></view>
+            </picker>
+          </block>
+          <picker wx:elif="{{planDraft.timeMode === 'deadline'}}" mode="time" value="{{planDraft.deadline}}" data-field="deadline" bindchange="editPlanTime">
+            <view class="circal-field"><text>截止时间</text><text>{{planDraft.deadline}}</text></view>
+          </picker>
+          <view class="circal-detail-line"><text>生效范围</text><text>{{planDraft.dayDate || '从今天起'}}</text></view>
+        </block>
+      </view>
+      <view class="bottom-sheet-footer circal-editor-actions">
+        <button class="circal-more-plan" bindtap="openFullPlan" disabled="{{savingPlan}}">更多规划设置</button>
+        <button wx:if="{{planDraft.date >= today}}" bindtap="savePlanDraft" class="circal-save" disabled="{{savingPlan || planDraft.timeMode === 'unassigned'}}">保存</button>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,25 @@
+<!-- 作者：DBAA-LCT｜打卡按钮模板 -->
+<view class="action-slot {{finishing ? 'is-finishing' : ''}} {{reversing ? 'is-reversing' : ''}} {{compactFeedback ? 'compact-feedback' : ''}} {{compactFeedback && (done || finishing) ? 'is-confirmed' : ''}}" catchtap="stopTap">
+  <view class="action-shell">
+  <button class="checkin-button {{done ? 'is-done' : ''}} {{pending && !finishing ? 'is-pending' : ''}}" catchtap="activate" disabled="{{done || busy || pending || finishing || reversing}}" aria-label="{{reversing ? '正在恢复待打卡' : done ? (skipped ? '今日已跳过' : '已打卡') : (compactFeedback ? (pending ? '正在打卡' : timed ? label + '，结束计时并完成打卡' : label) : label + '，打卡')}}" aria-disabled="{{done || busy || pending || finishing || reversing}}" aria-busy="{{(pending && !finishing) || reversing}}">
+    <view wx:if="{{pending && !finishing}}" class="action-pending"><app-loading size="{{20}}" color="var(--canvas)" label=""/></view>
+    <view wx:if="{{timed && !pending && !finishing && !done && !reversing}}" class="action-label timer-action-label">
+      <view class="timer-side">
+        <text>结束计时</text>
+        <view class="timer-chevron" aria-hidden="true"/>
+      </view>
+      <text class="timer-elapsed">{{label}}</text>
+      <view class="timer-side">
+        <view class="timer-chevron timer-chevron-reverse" aria-hidden="true"/>
+        <text>完成打卡</text>
+      </view>
+    </view>
+    <text wx:else class="action-label">{{compactFeedback ? (pending || finishing ? '正在打卡…' : done ? '已打卡' : label) : (done && !finishing ? '✓ 已打卡' : label)}}</text>
+    <view wx:if="{{compactFeedback && (done || finishing || reversing)}}" class="compact-mark" aria-hidden="true">
+      <image class="compact-mark-sprite {{skipped ? 'is-skipped' : ''}}" src="/assets/reminders/checkbox.png" mode="scaleToFill"/>
+    </view>
+    <view wx:elif="{{!compactFeedback}}" class="completion-tick" aria-hidden="true"><view class="tick-short"></view><view class="tick-long"></view></view>
+  </button>
+  </view>
+  <view wx:if="{{!compactFeedback}}" class="success-sparks" aria-hidden="true"><view class="spark s1"></view><view class="spark s2"></view><view class="spark s3"></view><view class="spark s4"></view><view class="spark s5"></view><view class="spark s6"></view></view>
+</view>

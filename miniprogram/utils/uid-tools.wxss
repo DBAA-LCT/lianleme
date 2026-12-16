@@ -1,0 +1,9 @@
+/* 作者：DBAA-LCT｜uid-tools样式 */
+button.uid-tool { display:flex; flex:none; align-items:center; justify-content:center; width:44px; height:44px; margin:0; padding:0; background:transparent; color:var(--ink); }
+.copy-icon { position:relative; width:33rpx; height:33rpx; transform:rotate(-4deg); }
+.copy-icon::before,.copy-icon::after { content:''; position:absolute; width:20rpx; height:23rpx; border:1.5px solid currentColor; border-radius:4rpx 5rpx 4rpx 3rpx; }
+.copy-icon::before { top:0; left:0; }
+.copy-icon::after { right:0; bottom:0; background:var(--card); }
+.copy-check { width:29rpx; height:29rpx; }
+.regenerate-icon { position:relative; width:28rpx; height:28rpx; border:1.5px solid currentColor; border-right-color:transparent; border-radius:49% 53% 46% 52%; transform:rotate(-18deg); }
+.regenerate-icon::after { content:''; position:absolute; top:-1rpx; right:-3rpx; width:10rpx; height:10rpx; border:solid currentColor; border-width:0 1.5px 1.5px 0; border-radius:1rpx; transform:rotate(10deg); }

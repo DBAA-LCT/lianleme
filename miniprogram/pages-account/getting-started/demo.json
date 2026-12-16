@@ -1,0 +1,14 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTextStyle": "black",
+  "usingComponents": {
+    "dynamic-editor": "/components/dynamic-editor/index",
+    "stack-deck": "/components/stack-deck/index",
+    "moment-post": "/components/moment-post/index",
+    "time-scrubber": "/components/time-scrubber/index",
+    "stacked-bars": "/components/stacked-bars/index",
+    "morph-icon": "/components/morph-icon/index",
+    "user-avatar": "/components/user-avatar/index",
+    "preview-tab-bar": "/custom-tab-bar/index"
+  }
+}

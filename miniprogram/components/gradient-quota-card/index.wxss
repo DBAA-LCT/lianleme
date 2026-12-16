@@ -1,0 +1,63 @@
+/* 作者：DBAA-LCT｜额度卡片样式 */
+:host { display:block; min-width:0; width:100%; }
+.gradient-quota-card {
+  --top:#4a2d43; --bottom:#281923; --one:#715568; --two:#592b48; --three:#77334b; --four:#a76879;
+  position:relative; isolation:isolate; display:flex; align-items:center; justify-content:center;
+  width:100%; min-width:0; box-sizing:border-box; aspect-ratio:1.62; overflow:hidden;
+  border-radius:var(--quota-card-radius,18px); border:1px solid rgba(246,237,225,.14);
+  background:linear-gradient(180deg,var(--top),var(--bottom)); color:#fffaf6;
+}
+.theme-1 { --top:#544239; --bottom:#281f1b; --one:#89786a; --two:#625045; --three:#704b36; --four:#ad8060; }
+.theme-2 { --top:#293e55; --bottom:#152333; --one:#526978; --two:#3c5877; --three:#29535e; --four:#587e9c; }
+.theme-3 { --top:#30463e; --bottom:#172820; --one:#5b7261; --two:#3e6051; --three:#54684b; --four:#7e8962; }
+.theme-4 { --top:#463855; --bottom:#241d34; --one:#6d6280; --two:#514362; --three:#563969; --four:#867092; }
+.theme-5 { --top:#594146; --bottom:#332328; --one:#87777a; --two:#644954; --three:#855348; --four:#ae7a69; }
+.quota-colour-field { position:absolute; inset:-12%; pointer-events:none; }
+.quota-colour {
+  position:absolute; width:102%; height:102%; opacity:.85;
+  background:radial-gradient(ellipse,var(--colour),transparent 68%);
+  animation:quota-drift var(--duration) ease-in-out var(--delay) infinite alternate;
+  animation-play-state:paused;
+}
+.quota-colour-one { --colour:var(--one); --duration:24s; --delay:-4s; left:-29%; top:-29%; }
+.quota-colour-two { --colour:var(--two); --duration:28s; --delay:-9s; right:-24%; top:-20%; animation-direction:alternate-reverse; }
+.quota-colour-three { --colour:var(--three); --duration:20s; --delay:-5s; left:-24%; bottom:-28%; animation-direction:alternate-reverse; }
+.quota-colour-four { --colour:var(--four); --duration:26s; --delay:-12s; right:-21%; bottom:-27%; }
+.is-animated .quota-colour { animation-play-state:running; }
+@keyframes quota-drift {
+  from { transform:translate(-4%,-4%) scale(1.03); }
+  to { transform:translate(5%,4%) scale(1.13); }
+}
+.quota-grade,.quota-grain,.quota-pattern { position:absolute; inset:0; pointer-events:none; }
+.quota-grade {
+  background:radial-gradient(ellipse at 50% 50%,rgba(23,17,34,.22),transparent 67%),
+    linear-gradient(180deg,transparent,rgba(23,17,34,.26));
+}
+.quota-pattern { width:100%; height:100%; opacity:.74; }
+.quota-grain {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr));
+  opacity:.42;
+}
+.quota-grain > image { width:100%; height:100%; }
+.quota-light {
+  position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none;
+  background:radial-gradient(ellipse,rgba(255,250,246,.33),rgba(255,250,246,.1) 24%,transparent 60%);
+  mix-blend-mode:soft-light;
+}
+.quota-card-edge {
+  position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+  box-shadow:inset 0 1px 0 rgba(255,248,237,.29), inset 0 -1px 0 rgba(31,23,42,.16);
+}
+.gradient-quota-copy { position:relative; display:flex; flex-direction:column; align-items:center; gap:5px; }
+.gradient-quota-kicker {
+  color:#fff7ec; font-size:12px; font-weight:500; line-height:1.4; letter-spacing:.09em;
+}
+.gradient-quota-amount {
+  display:block; color:rgba(245,237,226,.94); font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(70px,23vw,94px); font-weight:400; line-height:.9;
+}
+.gradient-quota-caption { color:#fff7ec; font-size:14px; font-weight:600; line-height:1.4; letter-spacing:.12em; }
+@media(prefers-reduced-motion:reduce) {
+  .gradient-quota-card .quota-colour { animation:none; }
+  .quota-light { display:none; }
+}

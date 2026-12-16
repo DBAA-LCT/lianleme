@@ -1,0 +1,51 @@
+<!-- 作者：DBAA-LCT｜订阅管理模板 -->
+<view class="page subscriptions-page">
+  <button class="card subscriptions-settings" bindtap="openWechatSettings" hover-class="subscriptions-pressed">
+    <view class="subscriptions-copy">
+      <text>微信接收设置</text>
+      <text class="subscriptions-note">管理订阅消息的接收权限</text>
+    </view>
+    <text wx:if="{{permission}}" class="subscriptions-note">{{permission}}</text>
+    <view class="subscriptions-chevron" aria-hidden="true"/>
+  </button>
+
+  <view class="subscriptions-section">
+    <text class="subscriptions-heading">待发送提醒</text>
+    <view wx:if="{{loading}}" class="card subscriptions-state" aria-live="polite">
+      <app-loading size="{{32}}" label=""/><text>正在加载提醒…</text>
+    </view>
+    <view wx:elif="{{loadError}}" class="card subscriptions-state">
+      <text>提醒暂时加载失败</text>
+      <button class="subscriptions-action" bindtap="load">重新加载</button>
+    </view>
+    <view wx:elif="{{!reminderDays.length}}" class="card subscriptions-state">
+      <text>暂无待发送提醒</text>
+      <text class="subscriptions-note">可以在「今日」订阅打卡提醒，或在「日程」订阅截止提醒。</text>
+    </view>
+    <view wx:else class="subscriptions-timeline">
+      <view wx:for="{{reminderDays}}" wx:for-item="day" wx:key="date" class="subscription-day">
+        <view class="subscription-day-heading">
+          <text class="subscription-date">{{day.dateLabel}}</text>
+          <text class="subscriptions-note">{{day.dayLabel}}</text>
+        </view>
+        <view wx:for="{{day.slots}}" wx:for-item="slot" wx:key="time" class="subscription-row">
+          <text class="subscription-time">{{slot.time}}</text>
+          <view class="subscription-track" aria-hidden="true"><view class="subscription-dot"/></view>
+          <view class="card subscription-card">
+            <view wx:for="{{slot.reminders}}" wx:for-item="reminder" wx:key="id" class="subscription-item">
+              <view class="subscriptions-copy">
+                <text class="subscription-title">{{reminder.project_title || '日程截止提醒'}}</text>
+                <text wx:if="{{reminder.project_title}}" class="subscriptions-note">{{reminder.kind === 'deadline' ? '日程截止提醒' : '打卡提醒'}}</text>
+              </view>
+              <switch wx:if="{{reminder.cancellable}}" class="subscription-switch" color="#24231F"
+                checked="{{cancellingId !== reminder.id}}" disabled="{{!!cancellingId}}" bindchange="cancelReminder"
+                data-date="{{day.date}}" data-time="{{slot.time}}" data-id="{{reminder.id}}" data-kind="{{reminder.kind}}"
+                aria-label="{{reminder.project_title || '日程截止'}}在{{reminder.when}}的提醒"/>
+              <text wx:else class="subscriptions-note">{{reminder.statusText}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

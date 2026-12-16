@@ -1,0 +1,30 @@
+<!-- 作者：DBAA-LCT｜touch 页面预览 -->
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>你练了么 · 触感原型</title><link rel="stylesheet" href="touch.css"></head>
+<body><div class="app">
+ <header class="top"><span class="brand">你练了么<span class="brand-dot"></span></span><span class="prototype">交互原型</span></header>
+ <main id="today" class="view">
+  <div class="page-heading"><h1>今天</h1><span data-date></span></div>
+  <section class="summary" aria-label="今日打卡进度"><svg class="ring" viewBox="0 0 110 110" aria-hidden="true"><circle class="track" cx="55" cy="55" r="44"/><circle class="fill" cx="55" cy="55" r="44"/><path d="m45 55 7 7 14-15"/></svg><div><span class="summary-label">今天，完成了</span><div class="fraction"><strong data-count>0</strong><span> / 4</span></div><p data-summary-copy>小事一件件，日子一天天。</p></div></section>
+  <div class="section-heading"><h2>今天的小事</h2><button class="text-button" id="reset">重新体验 ↺</button></div>
+  <div class="habit-list" id="habit-list"></div>
+  <section class="favorites"><div class="section-heading"><div><h2>我的收藏</h2><p>叠起来收好，展开慢慢选。</p></div><button class="text-button" id="expand" aria-expanded="false" aria-controls="stack">展开 ＋</button></div><div class="stack" id="stack"></div></section>
+  <p class="demo-note">全部为示例数据 · 点击打卡可体验完成反馈</p>
+ </main>
+ <main id="calendar" class="view" hidden>
+  <div class="page-heading"><h1>日历</h1><span>回看每一小步</span></div>
+  <p class="lead">滑到这一件，再看它的坚持。</p>
+  <div class="snap-wrap"><div class="snap-guide" aria-hidden="true"></div><div class="snap-rail" id="snap-rail" tabindex="0" aria-label="左右滑动切换习惯"></div></div>
+  <div class="pager" id="pager"></div>
+  <section class="calendar-panel"><header><h2 id="month-title"></h2><span id="calendar-habit"></span></header><div class="month" id="month"></div><p class="calendar-legend"><span></span> 仅演示今天的打卡状态</p></section>
+  <p class="demo-note">支持触摸滑动、方向键与指示点切换。<br>卡片吸附到中间后，连接线才开始绘制。</p>
+ </main>
+ <main id="profile" class="view" hidden>
+  <div class="page-heading"><h1>我的</h1><span>留一点时间给自己</span></div>
+  <div class="profile-card"><div class="avatar">你</div><h2>微信用户</h2><p>每一次开始，都值得记录。</p><label for="nickname">昵称</label><input id="nickname" maxlength="40" placeholder="填写你的昵称"><button class="primary" id="save-profile">保存修改</button><span class="save-feedback" role="status"></span></div>
+  <p class="demo-note">原型不读取微信资料，不连接现有账号。</p>
+ </main>
+ <nav class="tabbar" aria-label="主导航"><span class="tab-highlight" aria-hidden="true"></span><button data-tab="today" class="selected" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m8 12 3 3 5-6"/></svg><span>今日</span></button><button data-tab="calendar"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 11h16"/></svg><span>日历</span></button><button data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span>我的</span></button></nav>
+ <dialog id="note-dialog" aria-labelledby="note-title"><div class="grabber" aria-hidden="true"></div><header><h2 id="note-title">今天的随笔</h2><button id="close-note" aria-label="关闭随笔">×</button></header><p id="note-habit"></p><textarea id="note-content" maxlength="1000" placeholder="今天有什么想记住的？" aria-label="随笔内容"></textarea><button class="primary" id="save-note">保存随笔</button><button class="undo" id="undo">撤销今天的打卡</button></dialog>
+ <div class="announcement" role="status" aria-live="polite"></div>
+</div><script src="touch.js"></script></body></html>

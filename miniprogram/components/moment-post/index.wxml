@@ -1,0 +1,58 @@
+<!-- 作者：DBAA-LCT｜动态卡片模板 -->
+<template name="copy">
+    <text wx:if="{{post.topic && post.topic.content}}" class="post-copy subtle"># {{post.topic.content}}</text>
+    <text wx:if="{{post.skipped}}" class="post-copy subtle">已跳过</text>
+    <text wx:elif="{{post.recordOnly}}" class="post-copy subtle">已打卡，暂无随笔</text>
+    <text wx:elif="{{post.checkinCount > 1}}" class="post-copy subtle">已打卡 ×{{post.checkinCount}}</text>
+    <view wx:if="{{post.skipped && post.skip_reason}}" class="post-copy"><fluent-emoji value="{{post.skip_reason}}"/></view>
+    <view wx:if="{{post.content}}" class="post-copy"><fluent-emoji value="{{expanded || !previewText ? post.content : previewText}}"/></view>
+    <text wx:elif="{{post.kind !== 'topic' && !post.skipped && !post.recordOnly && !(post.checkinCount > 1) && !post.image_urls.length}}" class="post-copy subtle">已打卡</text>
+    <button wx:if="{{previewText}}" class="text-toggle" catchtap="toggleText" aria-expanded="{{expanded}}">{{expanded ? '收起' : '查看全文'}}</button>
+</template>
+<template name="media">
+    <view wx:if="{{post.thumbnailPaths.length || post.previewImages.length}}" class="photos count-{{post.thumbnailPaths.length || post.previewImages.length}}">
+      <view wx:for="{{post.thumbnailPaths ? post.image_urls : post.previewImages}}" wx:for-item="photo" wx:key="*this" class="photo" data-index="{{index}}" catchtap="preview" aria-role="button" aria-label="查看第{{index + 1}}张原图">
+        <image wx:if="{{!post.thumbnailPaths || post.thumbnailPaths[index]}}" src="{{post.thumbnailPaths ? post.thumbnailPaths[index] : photo}}" mode="aspectFill" show-menu-by-longpress="{{false}}" lazy-load/>
+      </view>
+    </view>
+</template>
+<view class="moment {{recordMode ? 'record-moment' : ''}} {{first ? 'timeline-first' : ''}} {{last ? 'timeline-last' : ''}}">
+  <view wx:if="{{!recordMode}}" class="avatar">
+    <user-avatar src="{{post.avatar}}" name="{{post.user.nickname}}"/>
+  </view>
+  <view class="moment-main">
+    <view class="post-header {{editable || shareable ? 'has-actions' : ''}}">
+      <view wx:if="{{recordMode}}" class="record-icon" aria-hidden="true"><fluent-emoji project color="{{post.color}}" value="{{post.emoji}}"/></view>
+      <text class="author">{{recordMode ? post.project_title : post.user.nickname}}</text>
+      <step-reading wx:if="{{recordMode && post.werun_steps != null}}" steps="{{post.werun_steps}}"/>
+      <button wx:if="{{editable || shareable}}" class="more-button {{actionsOpen ? 'is-open' : ''}}" catchtap="toggleActions" disabled="{{busy}}" aria-label="{{actionsOpen ? '收起随笔操作' : '展开随笔操作'}}" aria-expanded="{{actionsOpen}}">
+        <view class="more-burger" aria-hidden="true">
+          <view class="burger-line burger-line-top"></view>
+          <view class="burger-line burger-line-middle"></view>
+          <view class="burger-line burger-line-bottom"></view>
+        </view>
+      </button>
+      <view wx:if="{{actionsOpen && (editable || shareable)}}" class="post-actions {{actionsAbove ? 'is-above' : ''}}" aria-role="menu">
+        <button wx:if="{{shareable}}" class="post-action" catchtap="sharePost" aria-role="menuitem">分享</button>
+        <button wx:if="{{editable}}" class="post-action" catchtap="edit" aria-role="menuitem">编辑</button>
+        <button wx:if="{{editable}}" class="post-action delete-action" catchtap="deletePost" aria-role="menuitem">删除</button>
+      </view>
+    </view>
+    <view wx:if="{{!recordMode && post.werun_steps != null && !post.post_deleted && (post.content || post.image_urls.length)}}" class="post-steps">
+      <text>打卡时累计</text><step-reading steps="{{post.werun_steps}}"/>
+    </view>
+    <emoji-reactions wx:if="{{allowLike && !recordMode}}" class="post-reactions" reaction="{{reaction}}" busy="{{busy}}"
+      has-copy="{{!!(post.skipped || post.recordOnly || post.checkinCount > 1 || post.content || !post.image_urls.length)}}"
+      bindopen="onReactionOpen" bindchoose="saveReaction">
+      <view slot="copy"><template is="copy" data="{{post, expanded, previewText}}"/></view>
+      <view slot="media"><template is="media" data="{{post}}"/></view>
+    </emoji-reactions>
+    <block wx:else>
+      <template is="copy" data="{{post, expanded, previewText}}"/>
+      <template is="media" data="{{post}}"/>
+    </block>
+    <view wx:if="{{!recordMode || post.note_private}}" class="post-footer">
+      <view class="post-meta"><text wx:if="{{!recordMode}}" class="timeline-time">{{post.timeText}}</text><text wx:if="{{post.note_private}}" class="private">仅自己可见</text></view>
+    </view>
+  </view>
+</view>

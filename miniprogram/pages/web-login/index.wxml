@@ -1,0 +1,10 @@
+<!-- 作者：DBAA-LCT｜电脑端登录授权确认页面 -->
+<view class="login">
+  <view class="title">你练了么 · 电脑端</view>
+  <view class="message">{{message}}</view>
+  <block wx:if="{{ready}}">
+    <button type="primary" disabled="{{busy}}" data-action="confirm" bindtap="decide">确认登录</button>
+    <button disabled="{{busy}}" data-action="cancel" bindtap="decide">取消登录</button>
+  </block>
+  <button wx:else bindtap="back">返回首页</button>
+</view>

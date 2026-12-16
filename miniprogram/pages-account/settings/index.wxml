@@ -1,0 +1,58 @@
+<!-- 作者：DBAA-LCT｜设置模板 -->
+<view class="page settings-page">
+  <view class="settings-group">
+    <text class="settings-group-title">显示</text>
+    <view class="card settings-card">
+      <view class="settings-row">
+        <view class="settings-copy">
+          <text>减少动画</text>
+          <text class="settings-note">直接显示打卡完成状态，减少清单和页面动效</text>
+        </view>
+        <switch checked="{{reduceMotion}}" color="#24231F" bindchange="changeReduceMotion" aria-label="减少动画"/>
+      </view>
+      <picker mode="selector" range="{{statisticsViews}}" range-key="label" value="{{statisticsViewIndex}}" bindchange="changeStatisticsView">
+        <view class="settings-row settings-statistics-row">
+          <text>统计默认视图</text>
+          <view class="settings-selection">
+            <text>{{statisticsViews[statisticsViewIndex].label}}</text>
+            <view class="settings-chevron" aria-hidden="true"/>
+          </view>
+        </view>
+      </picker>
+      <view class="settings-row">
+        <view><text>打卡后自动打开随笔</text></view>
+        <switch checked="{{autoOpenNote}}" color="#24231F" bindchange="changeAutoOpenNote"
+          aria-label="打卡后自动打开随笔"/>
+      </view>
+      <view wx:if="{{!guideSettings}}" class="settings-row">
+        <view><text>显示今日话题</text></view>
+        <switch checked="{{todayTopicVisible}}" color="#24231F" bindchange="changeTodayTopic" aria-label="显示今日话题"/>
+      </view>
+      <button wx:if="{{!guideSettings}}" class="settings-row settings-navigation-row" bindtap="openTopicQuota">
+        <view><text>自建话题次数</text></view>
+        <view class="settings-selection">
+          <text wx:if="{{customTopicQuotaLabel}}" class="settings-note">{{customTopicQuotaLabel}}</text>
+          <view class="settings-chevron" aria-hidden="{{true}}"/>
+        </view>
+      </button>
+      <view wx:if="{{!guideSettings}}" class="settings-row">
+        <view>
+          <text>显示牛马时钟跳转入口</text>
+        </view>
+        <switch checked="{{niumaClockLinkEnabled}}" color="#24231F" bindchange="changeNiumaClockLink"
+          aria-label="显示牛马时钟跳转入口"/>
+      </view>
+      <button wx:if="{{!guideSettings}}" class="settings-row settings-navigation-row" bindtap="openTabLayout">
+        <view><text>底部导航栏布局</text></view>
+        <view class="settings-chevron" aria-hidden="true"/>
+      </button>
+    </view>
+  </view>
+  <view wx:if="{{canDeleteAccount}}" class="settings-group">
+    <text class="settings-group-title">账号</text>
+    <button class="card settings-link" bindtap="openAccountPrivacy">
+      <text>账号与隐私</text>
+      <view class="settings-chevron" aria-hidden="true"/>
+    </button>
+  </view>
+</view>

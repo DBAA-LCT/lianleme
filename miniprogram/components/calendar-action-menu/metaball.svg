@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1856" height="360" viewBox="0 0 1856 360">
+  <!-- SVG frames from the public LeiBox Metaball Menu recreation specification. -->
+  <defs>
+    <filter id="metaball" filterUnits="userSpaceOnUse" x="0" y="0" width="232" height="72">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="blur"/>
+      <feColorMatrix in="blur" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 28 -11" result="shape"/>
+      <feFlood flood-color="#161616" result="ink"/>
+      <feComposite in="ink" in2="shape" operator="in"/>
+    </filter>
+  </defs>
+  <g transform="translate(0 0)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="36.000" cy="36" r="22"/><circle cx="36.000" cy="36" r="22"/><circle cx="36.000" cy="36" r="22"/></g></g>
+  <g transform="translate(232 0)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="37.812" cy="36" r="22"/><circle cx="39.438" cy="36" r="22"/><circle cx="41.062" cy="36" r="22"/></g></g>
+  <g transform="translate(464 0)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="39.625" cy="36" r="22"/><circle cx="42.875" cy="36" r="22"/><circle cx="46.125" cy="36" r="22"/></g></g>
+  <g transform="translate(696 0)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="41.438" cy="36" r="22"/><circle cx="46.312" cy="36" r="22"/><circle cx="51.188" cy="36" r="22"/></g></g>
+  <g transform="translate(928 0)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="43.250" cy="36" r="22"/><circle cx="49.750" cy="36" r="22"/><circle cx="56.250" cy="36" r="22"/></g></g>
+  <g transform="translate(1160 0)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="45.062" cy="36" r="22"/><circle cx="53.188" cy="36" r="22"/><circle cx="61.312" cy="36" r="22"/></g></g>
+  <g transform="translate(1392 0)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="46.875" cy="36" r="22"/><circle cx="56.625" cy="36" r="22"/><circle cx="66.375" cy="36" r="22"/></g></g>
+  <g transform="translate(1624 0)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="48.688" cy="36" r="22"/><circle cx="60.062" cy="36" r="22"/><circle cx="71.438" cy="36" r="22"/></g></g>
+  <g transform="translate(0 72)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="50.500" cy="36" r="22"/><circle cx="63.500" cy="36" r="22"/><circle cx="76.500" cy="36" r="22"/></g></g>
+  <g transform="translate(232 72)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="52.312" cy="36" r="22"/><circle cx="66.938" cy="36" r="22"/><circle cx="81.562" cy="36" r="22"/></g></g>
+  <g transform="translate(464 72)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="54.125" cy="36" r="22"/><circle cx="70.375" cy="36" r="22"/><circle cx="86.625" cy="36" r="22"/></g></g>
+  <g transform="translate(696 72)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="55.938" cy="36" r="22"/><circle cx="73.812" cy="36" r="22"/><circle cx="91.688" cy="36" r="22"/></g></g>
+  <g transform="translate(928 72)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="57.750" cy="36" r="22"/><circle cx="77.250" cy="36" r="22"/><circle cx="96.750" cy="36" r="22"/></g></g>
+  <g transform="translate(1160 72)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="59.562" cy="36" r="22"/><circle cx="80.688" cy="36" r="22"/><circle cx="101.812" cy="36" r="22"/></g></g>
+  <g transform="translate(1392 72)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="61.375" cy="36" r="22"/><circle cx="84.125" cy="36" r="22"/><circle cx="106.875" cy="36" r="22"/></g></g>
+  <g transform="translate(1624 72)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="63.188" cy="36" r="22"/><circle cx="87.562" cy="36" r="22"/><circle cx="111.938" cy="36" r="22"/></g></g>
+  <g transform="translate(0 144)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="65.000" cy="36" r="22"/><circle cx="91.000" cy="36" r="22"/><circle cx="117.000" cy="36" r="22"/></g></g>
+  <g transform="translate(232 144)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="66.812" cy="36" r="22"/><circle cx="94.438" cy="36" r="22"/><circle cx="122.062" cy="36" r="22"/></g></g>
+  <g transform="translate(464 144)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="68.625" cy="36" r="22"/><circle cx="97.875" cy="36" r="22"/><circle cx="127.125" cy="36" r="22"/></g></g>
+  <g transform="translate(696 144)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="70.438" cy="36" r="22"/><circle cx="101.312" cy="36" r="22"/><circle cx="132.188" cy="36" r="22"/></g></g>
+  <g transform="translate(928 144)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="72.250" cy="36" r="22"/><circle cx="104.750" cy="36" r="22"/><circle cx="137.250" cy="36" r="22"/></g></g>
+  <g transform="translate(1160 144)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="74.062" cy="36" r="22"/><circle cx="108.188" cy="36" r="22"/><circle cx="142.312" cy="36" r="22"/></g></g>
+  <g transform="translate(1392 144)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="75.875" cy="36" r="22"/><circle cx="111.625" cy="36" r="22"/><circle cx="147.375" cy="36" r="22"/></g></g>
+  <g transform="translate(1624 144)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="77.688" cy="36" r="22"/><circle cx="115.062" cy="36" r="22"/><circle cx="152.438" cy="36" r="22"/></g></g>
+  <g transform="translate(0 216)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="79.500" cy="36" r="22"/><circle cx="118.500" cy="36" r="22"/><circle cx="157.500" cy="36" r="22"/></g></g>
+  <g transform="translate(232 216)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="81.312" cy="36" r="22"/><circle cx="121.938" cy="36" r="22"/><circle cx="162.562" cy="36" r="22"/></g></g>
+  <g transform="translate(464 216)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="83.125" cy="36" r="22"/><circle cx="125.375" cy="36" r="22"/><circle cx="167.625" cy="36" r="22"/></g></g>
+  <g transform="translate(696 216)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="84.938" cy="36" r="22"/><circle cx="128.812" cy="36" r="22"/><circle cx="172.688" cy="36" r="22"/></g></g>
+  <g transform="translate(928 216)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="86.750" cy="36" r="22"/><circle cx="132.250" cy="36" r="22"/><circle cx="177.750" cy="36" r="22"/></g></g>
+  <g transform="translate(1160 216)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="88.562" cy="36" r="22"/><circle cx="135.688" cy="36" r="22"/><circle cx="182.812" cy="36" r="22"/></g></g>
+  <g transform="translate(1392 216)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="90.375" cy="36" r="22"/><circle cx="139.125" cy="36" r="22"/><circle cx="187.875" cy="36" r="22"/></g></g>
+  <g transform="translate(1624 216)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="92.188" cy="36" r="22"/><circle cx="142.562" cy="36" r="22"/><circle cx="192.938" cy="36" r="22"/></g></g>
+  <g transform="translate(0 288)"><g filter="url(#metaball)"><circle cx="36" cy="36" r="27"/><circle cx="94.000" cy="36" r="22"/><circle cx="146.000" cy="36" r="22"/><circle cx="198.000" cy="36" r="22"/></g></g>
+</svg>

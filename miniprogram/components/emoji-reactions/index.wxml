@@ -1,0 +1,39 @@
+<!-- 作者：DBAA-LCT｜表情互动模板 -->
+<view class="rxn">
+  <!-- The pill borrows the message surface. Keep the copy in flow so a long note cannot jump the scroll position. -->
+  <view class="rxn-message {{open ? 'is-open' : ''}} {{hasCopy ? '' : 'is-empty'}}">
+    <view class="rxn-copy" aria-hidden="{{open}}"><slot name="copy"/></view>
+    <view class="rxn-morph" aria-hidden="{{!open}}">
+      <view class="rxn-picker" wx:if="{{open}}">
+        <button wx:for="{{options}}" wx:key="key" class="rxn-emo rxn-picker-{{item.key}} {{active === item.key ? 'is-active' : ''}} {{reaction.mine === item.key ? 'is-mine' : ''}}"
+          style="animation-delay:{{20 + index * 18}}ms" data-key="{{item.key}}" catchtap="pick"
+          hover-class="is-active" aria-label="{{item.label}}" aria-pressed="{{reaction.mine === item.key}}">
+          <text class="rxn-glyph {{item.motion}}">{{item.emoji}}</text>
+          <text class="rxn-tip" aria-hidden="true">{{item.label}}</text>
+        </button>
+      </view>
+    </view>
+  </view>
+  <slot name="media"/>
+  <view class="rxn-row" aria-busy="{{busy}}">
+    <button wx:for="{{chips}}" wx:key="key" class="rxn-chip {{item.mine ? 'is-mine' : ''}}"
+      data-key="{{item.key}}" catchtap="press" disabled="{{busy || !!flight}}" aria-pressed="{{item.mine}}"
+      aria-label="{{item.label + '，' + item.count + ' 个'}}">
+      <text class="rxn-chip-e rxn-target-{{item.key}} {{item.hidden ? 'is-hidden' : ''}} {{landed === item.key ? item.motion : ''}}">{{item.emoji}}</text>
+      <view class="rxn-count" aria-hidden="true">
+        <view wx:for="{{item.columns}}" wx:for-item="column" wx:key="place" class="rxn-col">
+          <view class="rxn-strip" style="transform:translateY({{column.offset}}em)">
+            <text wx:for="{{digits}}" wx:for-item="digit" wx:key="*this">{{digit}}</text>
+          </view>
+        </view>
+      </view>
+    </button>
+    <button class="rxn-add {{open ? 'is-open' : ''}}" aria-label="{{open ? '收起表情' : '添加表情'}}" aria-expanded="{{open}}"
+      disabled="{{busy || !!flight}}" catchtap="togglePicker" bindtouchstart="beginTouch" catchtouchmove="moveTouch"
+      bindtouchend="endTouch" bindtouchcancel="cancelTouch" bindlongpress="holdPicker" hover-class="is-pressed">
+      <app-loading wx:if="{{busy}}" size="{{20}}" color="var(--ink)" label=""/>
+      <view wx:else class="rxn-smile" aria-hidden="true"><view class="rxn-smile-mouth"/><text class="rxn-plus">+</text></view>
+    </button>
+  </view>
+  <text wx:if="{{flight}}" class="rxn-fly" style="{{flight.style}}" bindanimationend="finishFlight" aria-hidden="true">{{flight.emoji}}</text>
+</view>

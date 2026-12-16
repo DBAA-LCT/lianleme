@@ -1,0 +1,341 @@
+<!-- 作者：DBAA-LCT｜由 scripts/build-release-notes.mjs 生成版本说明 -->
+<template name="release-cover">
+  <view class="release-cover-art" aria-hidden="true">
+    <view class="release-cover-orbit"/>
+    <view class="release-cover-orbit release-cover-orbit-small"/>
+    <text class="release-cover-sparkle">✦</text>
+  </view>
+  <view class="release-cover-copy">
+    <view class="release-cover-meta">
+      <text>{{release.date}}</text>
+      <text wx:if="{{!detail && index === 0}}" class="release-cover-latest">最新一期</text>
+    </view>
+    <text class="release-cover-version">{{release.version}}</text>
+    <text class="release-cover-title">{{release.title}}</text>
+  </view>
+  <view wx:if="{{!detail}}" class="release-cover-action" aria-hidden="true">查看 <text>›</text></view>
+</template>
+<view class="page release-page">
+  <block wx:if="{{selected}}">
+    <view class="release-cover release-hero release-palette-{{selectedIndex % 3}}">
+      <template is="release-cover" data="{{release: selected, detail: true}}"/>
+    </view>
+    <block wx:if="{{selectedIndex === 0}}">
+        <view class="release-modules">
+          <view class="release-module">
+            <view class="release-module-header">
+              <image class="release-module-art" src="./art/calendar.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">24 小时日程表盘</text>
+              <button class="release-module-entry" data-target="schedule" bindtap="openModule">查看日程<view class="release-module-arrow" aria-hidden="true"></view></button>
+            </view>
+            <image mode="widthFix" class="release-dial" src="./art/release-dial.png" aria-label="24 小时日程表盘示例，睡了么已打卡"/>
+            <view class="release-changes">
+              <view class="release-change">
+                <view class="release-change-title">点一下看安排，长按就能改时间</view>
+                <view class="release-change-detail">打开「日程」，每段彩色圆弧都对应一段安排。点圆弧看详情，长按修改规划，点空白处回到时钟。</view>
+              </view>
+              <view class="release-change">
+                <view class="release-change-title">接下来几天忙不忙？点「多日」看看</view>
+                <view class="release-change-detail">想细排某一天，打开「时间轴」，长按未安排的待办，把它拖到合适的时段。</view>
+              </view>
+            </view>
+          </view>
+          <view class="release-module">
+            <view class="release-module-header">
+              <image class="release-module-art" src="./art/check.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">待办的三种时间设置</text>
+              <button class="release-module-entry" data-target="projects" bindtap="openModule">管理待办<view class="release-module-arrow" aria-hidden="true"></view></button>
+            </view>
+            <view class="release-example release-modes">
+              <view class="release-mode"><view class="release-mode-name">全天</view>有空时给花浇水</view>
+              <view class="release-mode"><view class="release-mode-name">时段</view>18:00–20:00　自习</view>
+              <view class="release-mode"><view class="release-mode-name">截止</view>21:00 前交作业</view>
+            </view>
+            <view class="release-changes">
+              <view class="release-change">
+                <view class="release-change-title">「打卡项」现在叫「待办」</view>
+                <view class="release-change-detail">在「我的 → 待办管理」里新建或加入待办。只要记住最晚几点完成，选「截止」就好，不用再填开始时间。</view>
+              </view>
+              <view class="release-change">
+                <view class="release-change-title">退出公开待办前，请留意重新加入的条件</view>
+                <view class="release-change-detail">公开待办默认对所有人可见。主动退出后，需要收到邀请才能重新加入。</view>
+              </view>
+            </view>
+          </view>
+          <view class="release-module">
+            <view class="release-module-header">
+              <image class="release-module-art" src="./art/journal.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">跟着示例试一遍</text>
+              <button class="release-module-entry" data-target="guide" bindtap="openModule">打开指引<view class="release-module-arrow" aria-hidden="true"></view></button>
+            </view>
+            <view class="release-change-detail">更新日志顶部新增「使用指引」。从切换打卡模式、调整日程到查看统计，都可以跟着高亮提示，在示例里亲手操作。</view>
+          </view>
+          <view class="release-module">
+            <view class="release-module-header"><image class="release-module-art" src="/assets/illustrations/christmas/avatar-hat.png" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">圣诞装扮回来了</text></view>
+            <view class="release-change-detail">圣诞季，底部导航换上节日装扮。「我的」里，头像也戴上了圣诞帽。</view>
+          </view>
+          <view class="release-module">
+            <view class="release-module-header">
+              <image class="release-module-art" src="./art/check.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">打卡时记录微信步数</text>
+              <button class="release-module-entry" data-target="projects" bindtap="openModule">管理待办<view class="release-module-arrow" aria-hidden="true"></view></button>
+            </view>
+            <view class="release-changes">
+              <view class="release-change">
+                <view class="release-change-title">哪些待办要记步，自己选</view>
+                <view class="release-change-detail">使用跑步图标的待办默认开启「记录微信步数」。每个待办都能单独开关。授权后，只在打卡时记录当天的累计步数。发布随笔后，能看到随笔的人也能看到这次步数。</view>
+              </view>
+              <view class="release-change">
+                <view class="release-change-title">点一下步数，看看大约走了多远</view>
+                <view class="release-change-detail">在「今日」卡片的打卡状态旁点步数，就能看到估算的公里数，再点一下切回步数。一天打卡多次，可以在「统计」里按日期回看每次打卡时的读数。</view>
+              </view>
+            </view>
+          </view>
+        </view>
+    </block>
+    <block wx:if="{{selected.series === '1.4'}}">
+        <view class="release-modules">
+          <view class="release-module">
+            <view class="release-module-header">
+              <image class="release-module-art" src="./art/topic.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">今日话题</text>
+              <button class="release-module-entry" data-target="today" bindtap="openModule">查看今日<view class="release-module-arrow" aria-hidden="true"></view></button>
+            </view>
+            <view class="release-changes">
+              <view class="release-change">
+                <view class="release-change-title">一次抽三题，选一道作为今日话题</view>
+                <view class="release-change-detail">每道题都显示作者署名。其他成员完成打卡前，设置人可以换题。</view>
+              </view>
+              <view class="release-change"><view class="release-change-title">二选一话题可以投票，头像会显示在选中的一方下方</view></view>
+              <view class="release-change">
+                <view class="release-change-title">获得次数后，可以在今日随笔自建话题</view>
+                <view class="release-change-detail">一周内有 5 天每天至少打卡 2 次，可获得 1 次，最多持有 3 次。自建题经人工收录后才会被其他人抽到，并保留贡献者署名。</view>
+              </view>
+            </view>
+          </view>
+          <view class="release-module">
+            <view class="release-module-header"><image class="release-module-art" src="./art/journal.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">写随笔与分享</text></view>
+            <view class="release-changes">
+              <view class="release-change"><view class="release-change-title">每天可写一篇打卡随笔和一篇话题随笔，话题随笔会关联原题</view></view>
+              <view class="release-change"><view class="release-change-title">分享随笔时，可以选择在卡片上显示今日话题</view></view>
+              <view class="release-change"><view class="release-change-title">设置里可以关闭今日话题，也可以开启「打卡后自动打开随笔」</view></view>
+            </view>
+          </view>
+          <view class="release-change-detail">修复已知问题，优化用户体验。</view>
+        </view>
+    </block>
+    <block wx:if="{{selected.series === '1.3'}}">
+        <view class="release-modules">
+          <view class="release-module">
+            <view class="release-module-header">
+              <image class="release-module-art" src="./art/check.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">今日与打卡项</text>
+              <button class="release-module-entry" data-target="today" bindtap="openModule">查看今日<view class="release-module-arrow" aria-hidden="true"></view></button>
+            </view>
+            <view class="release-changes">
+              <view class="release-change"><view class="release-change-title">开放「死了么」「学了么」「睡了么」三个打卡项</view></view>
+              <view class="release-change"><view class="release-change-title">今日清单新增新建、管理和分享快捷入口</view></view>
+              <view class="release-change"><view class="release-change-title">可以为每个打卡项设置个人默认打卡模式</view></view>
+              <view class="release-change"><view class="release-change-title">今日卡片加载好就能打卡，头像随后显示</view></view>
+            </view>
+          </view>
+          <view class="release-module">
+            <view class="release-module-header"><image class="release-module-art" src="./art/journal.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">今日随笔</text></view>
+            <view class="release-changes">
+              <view class="release-change"><view class="release-change-title">多人打卡项新增「今日话题」</view></view>
+              <view class="release-change"><view class="release-change-title">长随笔支持展开全文</view></view>
+              <view class="release-change"><view class="release-change-title">支持六种表情表态，点过的表情会高亮</view></view>
+              <view class="release-change"><view class="release-change-title">随笔先显示文字，滑到照片附近时加载缩略图，点开可看原图</view></view>
+            </view>
+          </view>
+          <view class="release-module">
+            <view class="release-module-header">
+              <image class="release-module-art" src="./art/calendar.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">时长目标与日程</text>
+              <button class="release-module-entry" data-target="schedule" bindtap="openModule">查看日程<view class="release-module-arrow" aria-hidden="true"></view></button>
+            </view>
+            <view class="release-changes">
+              <view class="release-change"><view class="release-change-title">支持每日和跨日期的时长目标，可查看累计进度</view></view>
+              <view class="release-change"><view class="release-change-title">调整日程的界面更清晰</view></view>
+            </view>
+          </view>
+          <view class="release-module">
+            <view class="release-module-header"><image class="release-module-art" src="./art/news.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">体验修复</text></view>
+            <view class="release-changes">
+              <view class="release-change"><view class="release-change-title">修复时间轴收起键盘后的弹窗错位</view></view>
+              <view class="release-change"><view class="release-change-title">日期统计一次加载当天各项记录，切回刚看过的日期可以直接查看</view></view>
+              <view class="release-change"><view class="release-change-title">修复注销后重新进入时找不到「重新开始」的问题</view></view>
+            </view>
+          </view>
+        </view>
+    </block>
+    <block wx:if="{{selected.series === '1.2'}}">
+        <view class="release-modules">
+          <view class="release-module">
+            <view class="release-module-header">
+              <image class="release-module-art" src="./art/stats.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">按日期统计</text>
+              <button class="release-module-entry" data-target="statisticsDate" bindtap="openModule">查看统计日历<view class="release-module-arrow" aria-hidden="true"></view></button>
+            </view>
+            <view class="release-changes">
+              <view class="release-change">
+                <view class="release-change-title">回看每天的打卡完成情况</view>
+                <view class="release-change-detail">统计日历按当天的计划区分已打卡、已跳过和未完成。</view>
+              </view>
+            </view>
+          </view>
+          <view class="release-module">
+            <view class="release-module-header">
+              <image class="release-module-art" src="./art/stats.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">按打卡项统计</text>
+              <button class="release-module-entry" data-target="statisticsProject" bindtap="openModule">查看打卡趋势<view class="release-module-arrow" aria-hidden="true"></view></button>
+            </view>
+            <view class="release-changes">
+              <view class="release-change">
+                <view class="release-change-title">按周、月、年查看打卡</view>
+                <view class="release-change-detail">可翻看往期周报和月报，也可从年度总览点进某个月，查看各项打卡天数。</view>
+              </view>
+              <view class="release-change"><view class="release-change-title">修复「坚持轨迹」偶尔出现灰屏</view></view>
+            </view>
+          </view>
+          <view class="release-module">
+            <view class="release-module-header">
+              <image class="release-module-art" src="./art/check.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">今日清单</text>
+              <button class="release-module-entry" data-target="today" bindtap="openModule">查看今日<view class="release-module-arrow" aria-hidden="true"></view></button>
+            </view>
+            <view class="release-changes">
+              <view class="release-change">
+                <view class="release-change-title">一键加入好友分享的清单</view>
+                <view class="release-change-detail">把可加入的项目添加到自己的今日清单，也可逐项选择。</view>
+              </view>
+              <view class="release-change">
+                <view class="release-change-title">清单标出当前打卡项</view>
+                <view class="release-change-detail">同时简化了切换打卡卡片时的动画。</view>
+              </view>
+            </view>
+          </view>
+          <view class="release-module">
+            <view class="release-module-header">
+              <image class="release-module-art" src="./art/calendar.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">日程</text>
+              <button class="release-module-entry" data-target="schedule" bindtap="openModule">查看日程<view class="release-module-arrow" aria-hidden="true"></view></button>
+            </view>
+            <view class="release-changes">
+              <view class="release-change"><view class="release-change-title">优化今日安排与预览之间的滑动切换</view></view>
+            </view>
+          </view>
+          <view class="release-module">
+            <view class="release-module-header">
+              <image class="release-module-art" src="./art/calendar.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">今日打卡提醒</text>
+              <button class="release-module-entry" data-target="today" bindtap="openModule">查看今日<view class="release-module-arrow" aria-hidden="true"></view></button>
+            </view>
+            <view class="release-changes">
+              <view class="release-change">
+                <view class="release-change-title">今天还没打卡，可以订阅今天的提醒</view>
+                <view class="release-change-detail">如果所选时间还来得及，提醒会优先排到今天。提醒发送前已经打卡，就会自动跳过。</view>
+              </view>
+              <view class="release-change">
+                <view class="release-change-title">提醒时间一眼可见</view>
+                <view class="release-change-detail">卡片上会显示「07:45提醒打卡」这类提示。有日程开始时间时，首次设置默认提前 15 分钟。</view>
+              </view>
+            </view>
+          </view>
+          <view class="release-module">
+            <view class="release-module-header">
+              <image class="release-module-art" src="./art/news.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">消息订阅管理</text>
+              <button class="release-module-entry" data-target="subscriptions" bindtap="openModule">管理订阅<view class="release-module-arrow" aria-hidden="true"></view></button>
+            </view>
+            <view class="release-changes">
+              <view class="release-change">
+                <view class="release-change-title">在「我的」统一查看待发送提醒</view>
+                <view class="release-change-detail">打卡提醒和日程截止提醒按时间轴排列，同一时刻的提醒合在一张卡片里，可逐条关闭。</view>
+              </view>
+              <view class="release-change"><view class="release-change-title">可直接打开微信接收设置</view></view>
+            </view>
+          </view>
+          <view class="release-module">
+            <view class="release-module-header"><image class="release-module-art" src="./art/journal.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">随笔修复</text></view>
+            <view class="release-changes">
+              <view class="release-change">
+                <view class="release-change-title">改善鸿蒙手机直接上传截图的兼容性</view>
+                <view class="release-change-detail">从相册选中截图后，遇到部分格式或大小限制时，会尝试压缩并重新上传。</view>
+              </view>
+              <view class="release-change">
+                <view class="release-change-title">修正键盘打开时首次保存随笔的问题</view>
+                <view class="release-change-detail">点「保存」时会提交输入法刚确认的文字。</view>
+              </view>
+            </view>
+          </view>
+        </view>
+    </block>
+    <block wx:if="{{selected.series === '1.1'}}">
+        <view class="release-modules">
+          <view class="release-module">
+            <view class="release-module-header">
+              <image class="release-module-art" src="./art/calendar.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">日程与提醒</text>
+              <button class="release-module-entry" data-target="schedule" bindtap="openModule">查看日程<view class="release-module-arrow" aria-hidden="true"></view></button>
+            </view>
+            <view class="release-changes">
+              <view class="release-change">
+                <view class="release-change-title">一键订阅当天的截止提醒</view>
+                <view class="release-change-detail">也可从今日页续订打卡提醒。</view>
+              </view>
+            </view>
+          </view>
+          <view class="release-module">
+            <view class="release-module-header">
+              <image class="release-module-art" src="./art/journal.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">今日打卡与随笔</text>
+              <button class="release-module-entry" data-target="today" bindtap="openModule">查看今日<view class="release-module-arrow" aria-hidden="true"></view></button>
+            </view>
+            <view class="release-changes">
+              <view class="release-change">
+                <view class="release-change-title">把今日清单分享到微信</view>
+                <view class="release-change-detail">可先选好想分享的打卡项。</view>
+              </view>
+              <view class="release-change"><view class="release-change-title">同一个项目一天能打卡多次</view></view>
+              <view class="release-change">
+                <view class="release-change-title">用表情回应随笔</view>
+                <view class="release-change-detail">写随笔时，键盘弹出后也更容易看到输入内容。</view>
+              </view>
+            </view>
+          </view>
+          <view class="release-module">
+            <view class="release-module-header">
+              <image class="release-module-art" src="./art/check.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">打卡项管理</text>
+              <button class="release-module-entry" data-target="projects" bindtap="openModule">查看打卡项<view class="release-module-arrow" aria-hidden="true"></view></button>
+            </view>
+            <view class="release-changes">
+              <view class="release-change"><view class="release-change-title">受邀加入后可以设置自己的打卡周期</view></view>
+            </view>
+          </view>
+          <view class="release-module">
+            <view class="release-module-header">
+              <image class="release-module-art" src="./art/stats.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">按打卡项统计</text>
+              <button class="release-module-entry" data-target="statisticsProject" bindtap="openModule">查看打卡趋势<view class="release-module-arrow" aria-hidden="true"></view></button>
+            </view>
+            <view class="release-changes">
+              <view class="release-change">
+                <view class="release-change-title">查看本周打卡趋势</view>
+                <view class="release-change-detail">可以回看每天的完成和跳过情况。</view>
+              </view>
+            </view>
+          </view>
+          <view class="release-module">
+            <view class="release-module-header"><image class="release-module-art" src="./art/news.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">界面与更新日志</text></view>
+            <view class="release-changes">
+              <view class="release-change"><view class="release-change-title">统一按钮、开关和选中状态的黑白灰样式</view></view>
+              <view class="release-change"><view class="release-change-title">「我的 → 关于」新增版本更新日志</view></view>
+            </view>
+          </view>
+        </view>
+    </block>
+  </block>
+  <block wx:else>
+    <navigator class="release-guide-link" url="/pages-account/getting-started/index" hover-class="release-cover-pressed"
+      aria-label="你练了么 {{releases[0].version}} Beta 版使用指引">
+      <view class="release-guide-art" aria-hidden="true"/>
+      <image class="release-guide-mark" src="/assets/brand/app-icon-144.png" mode="aspectFill" aria-hidden="true"/>
+      <view class="release-guide-copy">
+        <text class="release-guide-brand">你练了么</text>
+        <text class="release-guide-version">{{releases[0].version}}</text>
+        <text class="release-guide-caption">Beta 版使用指引</text>
+      </view>
+      <view class="release-guide-action" aria-hidden="true">查看 <text>›</text></view>
+    </navigator>
+    <navigator wx:for="{{releases}}" wx:key="series" class="release-cover release-palette-{{index % 3}}"
+      url="/pages-account/release-notes/index?version={{item.version}}" hover-class="release-cover-pressed"
+      aria-label="{{item.version}} {{item.title}}，查看详情">
+      <template is="release-cover" data="{{release: item, index: index}}"/>
+    </navigator>
+  </block>
+</view>

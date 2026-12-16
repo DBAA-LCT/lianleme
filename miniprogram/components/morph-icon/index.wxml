@@ -1,0 +1,4 @@
+<!-- 作者：DBAA-LCT｜变形图标模板 -->
+<view class="morph-icon" style="width: var(--morph-icon-size, {{size}}rpx); height: var(--morph-icon-size, {{size}}rpx)" aria-hidden="true">
+  <image class="sprite" src="/assets/morphicons/{{name}}.png" mode="scaleToFill" style="left: -{{frame * 100}}%"/>
+</view>

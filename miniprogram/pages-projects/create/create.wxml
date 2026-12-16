@@ -1,0 +1,55 @@
+<!-- 作者：DBAA-LCT｜创建待办模板 -->
+<import src="../../components/project-icon-grid/grid.wxml"/>
+<view class="page create">
+  <text class="heading">新建待办</text><view class="project-preview"><view class="preview-emoji"><fluent-emoji project color="{{color}}" value="{{emoji}}"/></view><view><text class="preview-title">{{previewTitle}}</text><text class="preview-meta">可以邀请好友一起打卡</text></view></view>
+  <view class="field">
+    <text class="label">名字</text>
+    <view class="name-input {{nameError ? 'has-error' : ''}}">
+      <input placeholder="练、学、早睡、喝水…" maxlength="36" value="{{title}}" focus="{{nameFocused}}" disabled="{{submitting}}" bindinput="setTitle" bindblur="blurName" aria-label="{{nameError ? '待办名称，' + nameError : '待办名称'}}"/>
+      <text>了么</text>
+    </view>
+    <text wx:if="{{nameError}}" class="form-error" aria-live="polite">{{nameError}}</text>
+  </view>
+  <view wx:if="{{existingProject}}" class="existing-project"><view class="existing-title"><fluent-emoji project color="{{existingProject.color}}" value="{{existingProject.emoji}}"/><text> 已有「{{existingProject.title}}」{{existingProject.hidden ? ' · 已隐藏' : ''}}</text></view><text>{{existingProject.hidden ? '这个同名待办已被你隐藏。点击下方“恢复待办并加入今天”可继续使用，原有记录和日常安排会保留；也可以修改名称新建。' : '你已创建过同名待办，可以直接加入今天，保留原有记录和日常安排。'}}</text></view><view wx:elif="{{checkingProjects && !submitting}}" class="name-check-state loading-line"><app-loading size="{{22}}" label=""/><text>正在检查是否已有同名待办…</text></view><view wx:elif="{{projectLoadError && !submitError && !submitting}}" class="name-check-state">名称检查未完成，提交时会重试。</view>
+  <view wx:if="{{!existingProject}}" class="field">
+    <text class="label">安排</text>
+    <view class="create-time-fields">
+      <view class="create-time-row"><text>重复周期</text><text>每天</text></view>
+      <picker mode="selector" range="{{timeLabels}}" value="{{timeIndex}}" bindchange="pickTimeMode" disabled="{{submitting}}">
+        <view class="create-time-row"><text>时间类型</text><text>{{timeLabels[timeIndex]}} ›</text></view>
+      </picker>
+      <picker wx:if="{{timeMode === 'deadline'}}" mode="time" value="{{deadline}}" data-field="deadline" bindchange="pickTime" disabled="{{submitting}}">
+        <view class="create-time-row"><text>截止时间</text><text>{{deadline}} ›</text></view>
+      </picker>
+      <block wx:elif="{{timeMode === 'range'}}">
+        <picker mode="time" value="{{start}}" data-field="start" bindchange="pickTime" disabled="{{submitting}}"><view class="create-time-row"><text>开始时间</text><text>{{start}} ›</text></view></picker>
+        <picker mode="time" value="{{end}}" data-field="end" bindchange="pickTime" disabled="{{submitting}}"><view class="create-time-row"><text>结束时间</text><text>{{end}} ›</text></view></picker>
+      </block>
+    </view>
+  </view>
+  <view class="field">
+    <text class="label">选个图标</text>
+    <template is="projectIconGrid" data="{{options: suggestedEmoji, emoji: emoji, submitting: submitting}}"/>
+    <button class="open-emoji-picker" bindtap="toggleEmojiPicker" disabled="{{submitting}}" aria-expanded="{{emojiOpen}}">
+      <text>展开更多图标</text><view class="emoji-picker-chevron" aria-hidden="true"/>
+    </button>
+  </view>
+  <view class="submit-bar"><text wx:if="{{submitError}}" class="form-error submit-error" aria-live="polite">{{submitError}}</text><button class="primary-btn async-button" disabled="{{submitting}}" bindtap="{{existingProject.hidden ? 'restoreExisting' : 'submit'}}"><app-loading wx:if="{{submitting}}" size="{{22}}" color="var(--canvas)" label=""/><text>{{submitting ? '正在提交…' : existingProject.hidden ? '恢复待办并加入今天' : submitError ? '重试' : existingProject ? '使用已有待办' : '创建待办'}}</text></button></view>
+  <view wx:if="{{emojiOpen}}" class="emoji-picker-layer">
+    <view class="bottom-sheet-shade" bindtap="toggleEmojiPicker" catchtouchmove="ignoreSheetTouch" aria-hidden="true"/>
+    <view class="bottom-sheet" aria-role="dialog" aria-modal="true" aria-label="选择待办图标">
+      <view class="bottom-sheet-heading">
+        <text>待办图标</text>
+        <button class="bottom-sheet-close" bindtap="toggleEmojiPicker" disabled="{{submitting}}" aria-label="关闭图标库"><view class="bottom-sheet-close-mark" aria-hidden="true"/></button>
+      </view>
+      <scroll-view class="bottom-sheet-body project-icon-library" scroll-y enhanced show-scrollbar="{{false}}">
+        <view class="bottom-sheet-content">
+          <view wx:for="{{iconGroups}}" wx:for-item="group" wx:key="title" class="project-icon-group">
+            <text class="project-icon-group-title">{{group.title}}</text>
+            <template is="projectIconGrid" data="{{options: group.items, emoji: emoji, submitting: submitting}}"/>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

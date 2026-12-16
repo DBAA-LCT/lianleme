@@ -1,0 +1,128 @@
+<!-- 作者：DBAA-LCT｜堆叠条形图模板 -->
+<view class="trend-panel">
+  <view class="stacked-bars">
+    <view class="stacked-bars-head">
+      <text class="stacked-bars-title">打卡趋势</text>
+      <view wx:if="{{!weekOnly}}" class="trend-period {{period === 'year' ? 'is-year' : period === 'month' ? 'is-month' : ''}}" aria-label="统计周期">
+        <view class="trend-period-glider" aria-hidden="true"/>
+        <button class="trend-period-option {{period === 'week' ? 'is-active' : ''}}" data-period="week" bindtap="selectPeriod" aria-pressed="{{period === 'week'}}">周</button>
+        <button class="trend-period-option {{period === 'month' ? 'is-active' : ''}}" data-period="month" bindtap="selectPeriod" aria-pressed="{{period === 'month'}}">月</button>
+        <button class="trend-period-option {{period === 'year' ? 'is-active' : ''}}" data-period="year" bindtap="selectPeriod" aria-pressed="{{period === 'year'}}">年</button>
+      </view>
+    </view>
+    <view class="trend-summary">
+      <view wx:if="{{period === 'year' ? yearGrid.length : !windowLoading && !windowError}}" class="stacked-bars-figure">
+        <text class="stacked-bars-total">{{total}}</text><text>项次打卡</text>
+      </view>
+      <view wx:if="{{!weekOnly && period !== 'year'}}" class="trend-window">
+        <button class="trend-window-arrow" data-delta="-1" bindtap="shiftWindow" aria-label="{{period === 'week' ? '上一周' : '上个月'}}">
+          <view class="trend-window-chevron is-previous" aria-hidden="true"/>
+        </button>
+        <button class="trend-window-date" bindtap="resetWindow" disabled="{{!canNext}}" aria-live="polite"
+          aria-label="{{period === 'week' ? weekTitle + '，' + range + (canNext ? '，回到本周' : '') : monthLabel + (canNext ? '，回到本月' : '')}}">
+          <text>{{period === 'week' ? weekTitle : monthLabel}}</text>
+          <text wx:if="{{period === 'week'}}" class="trend-window-range">{{range}}</text>
+        </button>
+        <button class="trend-window-arrow" data-delta="1" bindtap="shiftWindow" disabled="{{!canNext}}" aria-label="{{period === 'week' ? '下一周' : '下个月'}}">
+          <view class="trend-window-chevron" aria-hidden="true"/>
+        </button>
+      </view>
+    </view>
+    <view wx:if="{{period !== 'year' && windowLoading}}" class="trend-year-status loading-line"><app-loading size="{{28}}" label=""/>正在加载统计…</view>
+    <button wx:elif="{{period !== 'year' && windowError}}" class="trend-year-status trend-year-retry" bindtap="retryWindow">统计加载失败，点此重试</button>
+    <view wx:else class="trend-content">
+      <view class="trend-visual {{period === 'month' ? 'is-month' : ''}}">
+        <block wx:if="{{period === 'week'}}">
+          <view class="stacked-bars-plot" aria-label="周一至周日打卡趋势">
+            <view class="stacked-bars-baseline" aria-hidden="true"/>
+            <button wx:for="{{columns}}" wx:key="date" class="stacked-bars-day {{item.isToday ? 'is-today' : ''}} {{selected.date === item.date ? 'is-selected' : ''}}" disabled="{{item.future}}"
+              data-date="{{item.date}}" bindtap="selectDay" aria-pressed="{{selected.date === item.date}}"
+              aria-label="{{item.weekday + (item.future ? '，未到' : '，普通打卡 ' + item.complete + '，计时打卡 ' + item.timed + '，跳过 ' + item.skipped)}}">
+              <view class="stacked-bars-positive" style="gap:{{gap}}rpx" aria-hidden="true">
+                <view wx:for="{{item.projects}}" wx:for-item="project" wx:key="id"
+                  class="stacked-bars-segment tone-{{project.tone}} {{selected.date === item.date && selectedProject === project.id ? 'is-focused' : ''}}"
+                  style="height:{{unit}}rpx" data-date="{{item.date}}" data-project-id="{{project.id}}" data-state="{{project.state}}" catchtap="selectProject"/>
+                <view wx:if="{{!item.future && !item.complete && !item.timed}}" class="stacked-bars-zero"/>
+              </view>
+              <view class="stacked-bars-negative" aria-hidden="true">
+                <view wx:if="{{item.skipped}}" class="stacked-bars-segment is-skipped {{selected.date === item.date && selectedState === 'skipped' ? 'is-focused' : ''}}"
+                  style="height:{{item.skippedHeight}}rpx" data-date="{{item.date}}" data-state="skipped" catchtap="selectProject"/>
+              </view>
+              <text class="stacked-bars-weekday">{{item.weekday}}</text>
+            </button>
+          </view>
+          <view class="stacked-bars-footer heatmap-footer">
+            <text>点色块查看待办</text>
+          </view>
+        </block>
+        <block wx:elif="{{period === 'month'}}">
+          <view class="trend-heatmap" aria-label="{{monthLabel + '打卡热力图'}}">
+            <view class="heatmap-row">
+              <text wx:for="{{['一', '二', '三', '四', '五', '六', '日']}}" wx:key="*this" class="heatmap-weekday">{{item}}</text>
+            </view>
+            <view wx:for="{{heatmapWeeks}}" wx:for-item="row" wx:key="start" class="heatmap-row {{row.isCurrent ? 'is-current-week' : ''}}"
+              data-period="{{row.isCurrent ? 'week' : ''}}" bindtap="selectPeriod">
+              <block wx:for="{{row.dates}}" wx:key="date">
+                <view wx:if="{{item.outside}}" aria-hidden="true"/>
+                <button wx:else class="heatmap-day level-{{item.level}} {{item.isToday ? 'is-today' : ''}} {{selected.date === item.date ? 'is-selected' : ''}}"
+                  disabled="{{item.future}}" data-date="{{item.date}}" catchtap="selectDay" aria-pressed="{{selected.date === item.date}}"
+                  aria-label="{{item.date + (item.future ? '，未到' : '，已打卡 ' + (item.complete + item.timed) + ' 项，跳过 ' + item.skipped + ' 项') + (row.isCurrent ? '，本周' : '')}}">
+                  {{item.day}}
+                </button>
+              </block>
+              <button wx:if="{{row.isCurrent}}" class="heatmap-week-marker" data-period="week" catchtap="selectPeriod" aria-label="查看本周打卡统计">
+                <text>本周</text>
+              </button>
+            </view>
+          </view>
+          <view class="stacked-bars-footer heatmap-footer">
+            <view class="heatmap-legend" aria-label="待办数由少到多">
+              <text>少</text>
+              <view wx:for="{{[0, 1, 2, 3, 4]}}" wx:key="*this" class="heatmap-key level-{{item}}" aria-hidden="true"/>
+              <text>多</text>
+            </view>
+          </view>
+        </block>
+        <block wx:else>
+          <view wx:if="{{yearLoading}}" class="trend-year-status loading-line"><app-loading size="{{28}}" label=""/>正在加载本年统计…</view>
+          <button wx:elif="{{yearError}}" class="trend-year-status trend-year-retry" bindtap="retryYear">本年统计加载失败，点此重试</button>
+          <block wx:else>
+            <scroll-view class="trend-year-scroll" scroll-x enhanced show-scrollbar="{{false}}" scroll-into-view="{{yearScrollTarget}}" aria-label="{{yearLabel + '打卡热力图，左右滑动查看各月'}}">
+              <view class="trend-year-grid">
+                <button wx:for="{{yearGrid}}" wx:for-item="group" wx:key="month" id="trend-month-{{group.month}}" class="trend-year-tile {{group.current ? 'is-current' : ''}}"
+                  data-month="{{group.month}}" bindtap="selectYearMonth" disabled="{{group.future}}"
+                  aria-label="{{group.month + (group.future ? '，未到' : '，打卡 ' + group.completed + ' 项次，查看月热力图')}}">
+                  <text class="trend-year-tile-label">{{group.label}}</text>
+                  <view class="trend-year-mini-grid" aria-hidden="true">
+                    <view wx:for="{{group.days}}" wx:key="date" class="trend-year-mini-cell {{item.outside ? 'is-outside' : 'level-' + item.level}} {{item.future ? 'is-future' : ''}}"/>
+                  </view>
+                </button>
+              </view>
+            </scroll-view>
+            <view class="stacked-bars-footer">
+              <text>{{yearLabel}}</text><text>左右滑动 · 点月份查看</text>
+            </view>
+          </block>
+        </block>
+      </view>
+    </view>
+  </view>
+  <view wx:if="{{selected && !windowLoading && !windowError}}" class="stacked-bars-detail" aria-live="polite">
+    <text class="trend-detail-date">{{selected.weekday}} · {{selected.day}} 日</text>
+    <view wx:for="{{selected.groups}}" wx:for-item="group" wx:key="state" class="trend-detail-group">
+      <view class="trend-detail-heading {{selectedState === group.state ? 'is-focused' : ''}}">
+        <text>{{group.label}}</text><text>{{group.projects.length}} 项</text>
+      </view>
+      <view class="trend-detail-items">
+        <button wx:for="{{group.projects}}" wx:for-item="project" wx:key="id"
+          class="trend-detail-item {{selectedProject === project.id ? 'is-focused' : ''}}"
+          data-date="{{selected.date}}" data-project-id="{{project.id}}" data-state="{{group.state}}" bindtap="selectProject"
+          aria-pressed="{{selectedProject === project.id}}">
+          <view class="stacked-bars-key {{group.state === 'skipped' ? 'is-skipped' : 'tone-' + project.tone}}" aria-hidden="true"/>
+          <text>{{project.title}}</text>
+        </button>
+      </view>
+    </view>
+    <text wx:if="{{!selected.groups.length}}" class="trend-detail-empty">当天没有打卡或跳过记录</text>
+  </view>
+</view>

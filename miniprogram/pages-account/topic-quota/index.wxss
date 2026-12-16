@@ -1,0 +1,34 @@
+/* 作者：DBAA-LCT｜话题额度样式 */
+.quota-page { min-height:100vh; padding:24rpx var(--page-gutter) calc(48rpx + env(safe-area-inset-bottom)); }
+.quota-hero {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:240px;
+  padding:24px 16px; border:1rpx solid #d7b8a9; border-radius:24rpx; background:#ebcbbb; color:#3d2921;
+}
+.quota-art { width:112px; height:72px; margin-bottom:8px; }
+.quota-amount { display:flex; align-items:baseline; gap:6px; font-size:16px; }
+.quota-amount > text:first-child { font-size:58px; font-weight:650; line-height:1; font-variant-numeric:tabular-nums; }
+.quota-caption { margin-top:8px; font-size:14px; }
+button.quota-retry { min-height:44px; background:transparent; color:inherit; font-size:14px; }
+.quota-paper { margin-top:12px; padding:0 16px; border:1rpx solid var(--line); border-radius:var(--radius-card); background:var(--card); }
+.quota-section { padding:16px 0; }
+.quota-section + .quota-section { border-top:1rpx solid var(--line); }
+.quota-section-title { display:block; margin-bottom:6px; color:var(--ink); font-size:16px; font-weight:600; }
+.quota-description { display:block; color:var(--muted); font-size:14px; line-height:1.65; }
+.quota-progress { margin-top:12px; }
+.quota-progress-label { display:flex; justify-content:space-between; gap:8px; margin-bottom:6px; font-size:12px; color:var(--muted); }
+.quota-progress-track { height:5px; overflow:hidden; border-radius:99px; background:var(--surface-pressed); }
+.quota-progress-track > view { height:100%; border-radius:99px; background:#975848; }
+
+.quota-unlimited {
+  --quota-card-radius:18px;
+  --quota-gold:#d9bf88; --quota-copy:#d0c4ac; --quota-line:rgba(217,191,136,.19);
+  background:#181917;
+}
+.quota-unlimited .quota-paper {
+  width:100%; margin-top:14px; padding:0 18px; border-radius:var(--quota-card-radius);
+  border-color:var(--quota-line); background:#22221d;
+}
+.quota-unlimited .quota-section { padding:18px 0; }
+.quota-unlimited .quota-section + .quota-section { border-color:var(--quota-line); }
+.quota-unlimited .quota-section-title { margin-bottom:7px; color:var(--quota-gold); font-size:16px; }
+.quota-unlimited .quota-description { color:var(--quota-copy); }

@@ -1,0 +1,159 @@
+<!-- 作者：DBAA-LCT｜排程编辑模板 -->
+<import src="../../components/project-icon-grid/grid.wxml"/>
+<import src="../../utils/checkin-modes.wxml"/>
+<view class="page schedule-page">
+  <view wx:if="{{loading}}" class="schedule-loading"><app-loading size="{{36}}" label="正在加载安排…"/></view>
+  <button wx:elif="{{loadError}}" class="schedule-save" bindtap="load">加载失败，点此重试</button>
+  <block wx:else>
+    <view class="schedule-profile">
+      <button class="schedule-avatar" data-sheet="icon" bindtap="openSheet" aria-label="更换待办图标">
+        <fluent-emoji project color="{{project.color}}" value="{{project.emoji}}"/>
+      </button>
+      <text class="schedule-project">{{project.title}}</text>
+    </view>
+    <view class="schedule-card schedule-fields">
+      <view wx:if="{{!demoMode}}" class="schedule-option schedule-uid-row">
+        <text>UID</text>
+        <view class="schedule-field-end">
+          <button wx:if="{{uidError}}" class="schedule-uid-retry" bindtap="loadUid">重试</button>
+          <text wx:else class="schedule-field-value schedule-uid">{{uidRecord.uid || uidRecord.code || '加载中…'}}</text>
+          <button class="uid-tool" bindtap="copyUid" disabled="{{!uidRecord || saving}}" aria-label="{{uidCopied ? '已复制 UID' : '复制 UID'}}">
+            <image wx:if="{{uidCopied}}" class="copy-check" src="/assets/illustrations/journal-check.png" mode="aspectFit" aria-hidden="true"/>
+            <view wx:else class="copy-icon" aria-hidden="true"/>
+          </button>
+          <button class="uid-tool" bindtap="confirmUidReset" disabled="{{!uidRecord || saving}}" aria-label="重新生成 UID">
+            <view class="regenerate-icon" aria-hidden="true"/>
+          </button>
+        </view>
+      </view>
+      <view class="schedule-option">
+        <text>待办成员</text>
+        <text class="schedule-field-value {{membersLabel === '私密' ? 'schedule-private' : ''}}">{{membersLabel}}</text>
+      </view>
+      <view wx:if="{{project.today_only}}" class="schedule-option">
+        <text>安排日期</text><text class="schedule-field-value">{{repeatLabel}}</text>
+      </view>
+      <button wx:else class="schedule-option schedule-detail-action" data-sheet="schedule" bindtap="openSheet">
+        <text>重复周期</text>
+        <view class="schedule-field-end"><text class="schedule-field-value">{{repeatLabel}}</text><text class="schedule-chevron" aria-hidden="true">›</text></view>
+      </button>
+      <button class="schedule-option schedule-detail-action" data-sheet="time" bindtap="openSheet">
+        <text>{{project.today_only ? '安排时间' : '默认时间'}}</text>
+        <view class="schedule-field-end"><text class="schedule-field-value">{{timeLabel}}</text><text class="schedule-chevron" aria-hidden="true">›</text></view>
+      </button>
+      <button class="schedule-option schedule-detail-action" data-sheet="duration-goal" bindtap="openSheet" disabled="{{saving}}">
+        <text>每日时长目标</text>
+        <view class="schedule-field-end"><text class="schedule-field-value">{{durationGoalLabel || '未设置'}}</text><text class="schedule-chevron" aria-hidden="true">›</text></view>
+      </button>
+      <view class="schedule-option">
+        <view><view>记录微信步数</view><text class="werun-help">打卡时记录累计步数，发布随笔时步数与随笔可见范围一致</text></view>
+        <switch checked="{{trackSteps}}" disabled="{{saving}}" color="#42745d" bindchange="toggleWeRun"/>
+      </view>
+      <button wx:if="{{trackSteps}}" class="schedule-option schedule-detail-action" bindtap="editStepGoal" disabled="{{saving}}">
+        <text>每日步数目标</text>
+        <view class="schedule-field-end"><text class="schedule-field-value">{{project.step_goal ? project.step_goal + ' 步' : '未设置'}}</text><text class="schedule-chevron" aria-hidden="true">›</text></view>
+      </button>
+      <button wx:if="{{trackSteps && !demoMode}}" class="schedule-option schedule-detail-action" bindtap="retryWeRun" disabled="{{saving}}">
+        <text>微信运动授权</text>
+        <view class="schedule-field-end"><text class="schedule-field-value">检查或重新授权</text><text class="schedule-chevron">›</text></view>
+      </button>
+      <view class="schedule-option">
+        <text>默认打卡模式</text>
+        <template is="checkinModes" data="{{label: '默认打卡模式', disabled: saving,
+          timerMode: (project.checkin_mode || project.starter_mode) === 'timer',
+          skipMode: (project.checkin_mode || project.starter_mode) === 'skip'}}"/>
+      </view>
+      <button class="schedule-option schedule-detail-action" data-sheet="icon" bindtap="openSheet">
+        <text>待办图标</text>
+        <view class="schedule-field-end"><view class="schedule-field-icon" aria-hidden="true"><fluent-emoji project color="{{project.color}}" value="{{project.emoji}}"/></view><text class="schedule-chevron" aria-hidden="true">›</text></view>
+      </button>
+    </view>
+    <button wx:if="{{(uidRecord.shareable && uidRecord.uid) || uidRecord.token}}" class="primary-btn project-share" open-type="share" disabled="{{saving}}">
+      <morph-icon class="project-share-icon" name="share" size="{{34}}" animate="{{false}}" aria-hidden="true"/><text>发给微信好友</text>
+    </button>
+    <button wx:if="{{!demoMode && canDeleteProject && project.visibility === 'public'}}" class="schedule-visibility is-destructive" data-action="leave" bindtap="removeProject" disabled="{{saving}}">
+      <image class="schedule-exit-icon" src="./exit-project.svg" mode="aspectFit" aria-hidden="true"/>
+      <text>退出待办</text>
+    </button>
+    <button wx:if="{{!demoMode && (singleMember || membersLabel !== '—')}}" class="schedule-visibility is-destructive" bindtap="removeProject" disabled="{{saving}}">
+      <image wx:if="{{!canDeleteProject}}" class="schedule-exit-icon" src="./exit-project.svg" mode="aspectFit" aria-hidden="true"/>
+      <text>{{canDeleteProject ? '删除待办' : '退出待办'}}</text>
+    </button>
+  </block>
+</view>
+
+<view wx:if="{{sheet}}" class="schedule-sheet-overlay" style="bottom:{{sheetKeyboardHeight}}px; --sheet-keyboard:{{sheetKeyboardHeight}}px">
+  <view class="bottom-sheet-shade" bindtap="closeSheet" catchtouchmove="ignoreSheetTouch"/>
+  <view class="bottom-sheet {{sheetKeyboardHeight ? 'keyboard-open' : ''}}" aria-role="dialog" aria-modal="true" aria-label="{{sheet === 'schedule' ? '重复周期' : sheet === 'time' ? '日程时间' : sheet === 'duration-goal' ? '每日时长目标' : '待办图标'}}">
+    <view class="bottom-sheet-heading">
+      <text>{{sheet === 'schedule' ? '重复周期' : sheet === 'time' ? '日程时间' : sheet === 'duration-goal' ? '每日时长目标' : '待办图标'}}</text>
+      <button class="bottom-sheet-close" bindtap="closeSheet" disabled="{{saving}}" aria-label="关闭"><view class="bottom-sheet-close-mark" aria-hidden="true"/></button>
+    </view>
+    <scroll-view class="bottom-sheet-body {{sheet === 'icon' && !iconLoading && !iconError ? 'schedule-icon-body' : ''}}" scroll-y enhanced show-scrollbar="{{false}}" scroll-into-view="{{sheetScrollTarget}}">
+      <view class="bottom-sheet-content">
+        <block wx:if="{{sheet === 'schedule'}}">
+          <radio-group class="schedule-card" bindchange="selectMode">
+            <label wx:for="{{modes}}" wx:key="id" class="schedule-option">
+              <text>{{item.label}}</text><radio value="{{item.id}}" checked="{{mode === item.id}}" color="#5D6385" disabled="{{saving}}"/>
+            </label>
+          </radio-group>
+          <text wx:if="{{mode === 'weekly'}}" class="schedule-section-label">每周打卡日</text>
+          <view wx:if="{{mode === 'weekly'}}" class="schedule-card weekday-card" aria-label="选择每周打卡日">
+            <button wx:for="{{weekdays}}" wx:key="*this" class="weekday-button {{selectedDays[index + 1] ? 'weekday-active' : ''}}"
+              data-day="{{index + 1}}" bindtap="toggleWeekday" aria-pressed="{{!!selectedDays[index + 1]}}" disabled="{{saving}}">{{item}}</button>
+          </view>
+          <text wx:if="{{mode === 'cycle'}}" class="schedule-section-label">循环规则</text>
+          <view wx:if="{{mode === 'cycle'}}" class="schedule-card">
+            <picker mode="date" value="{{startDate}}" bindchange="setStartDate" disabled="{{saving}}">
+              <view class="schedule-option"><text>开始日期（含）</text><text class="schedule-value">{{startDate}} ›</text></view>
+            </picker>
+            <label class="schedule-option"><text>连续上班</text><input type="number" maxlength="3" value="{{workDays}}" id="schedule-work-days" data-anchor="schedule-work-days" adjust-position="{{false}}" bindfocus="focusSheetField" bindkeyboardheightchange="resizeSheetForKeyboard" confirm-type="done" placeholder="1–365 天" placeholder-class="sheet-placeholder" bindinput="setWorkDays" disabled="{{saving}}"/></label>
+            <label class="schedule-option"><text>连续休息</text><input type="number" maxlength="3" value="{{restDays}}" id="schedule-rest-days" data-anchor="schedule-rest-days" adjust-position="{{false}}" bindfocus="focusSheetField" bindkeyboardheightchange="resizeSheetForKeyboard" confirm-type="done" placeholder="1–365 天" placeholder-class="sheet-placeholder" bindinput="setRestDays" disabled="{{saving}}"/></label>
+          </view>
+          <text class="schedule-help">{{mode === 'once' ? '保存后只安排今天，明天起不再重复。' : '周期调整从今天开始生效。'}}</text>
+        </block>
+        <block wx:elif="{{sheet === 'time'}}">
+          <view class="schedule-card">
+            <picker mode="selector" range="{{planTimeLabels}}" value="{{planTimeIndex}}" bindchange="pickPlanTimeMode" disabled="{{saving}}"><view class="schedule-option"><text>时间类型</text><text class="schedule-value">{{planTimeLabels[planTimeIndex]}} ›</text></view></picker>
+            <picker wx:if="{{planTimeMode === 'deadline'}}" mode="time" value="{{planDeadline}}" bindchange="pickPlanDeadline" disabled="{{saving}}"><view class="schedule-option"><text>截止时间</text><text class="schedule-value">{{planDeadline}} ›</text></view></picker>
+            <block wx:elif="{{planTimeMode === 'range'}}">
+              <picker mode="time" value="{{planStart}}" bindchange="pickPlanStart" disabled="{{saving}}"><view class="schedule-option"><text>开始时间</text><text class="schedule-value">{{planStart}} ›</text></view></picker>
+              <picker mode="time" value="{{planEnd}}" bindchange="pickPlanEnd" disabled="{{saving}}"><view class="schedule-option"><text>结束时间</text><text class="schedule-value">{{planEnd}} ›</text></view></picker>
+            </block>
+          </view>
+          <text class="schedule-help">从今天起，待办会按重复周期显示在「日程」里。时间以北京时间为准。</text>
+        </block>
+        <block wx:elif="{{sheet === 'duration-goal'}}">
+          <view class="schedule-card">
+            <label class="schedule-option">
+              <text>目标分钟数</text>
+              <input type="number" maxlength="4" id="duration-goal-minutes" data-anchor="duration-goal-minutes"
+                value="{{durationGoalDraft}}" placeholder="例如 120" placeholder-class="sheet-placeholder"
+                adjust-position="{{false}}" bindfocus="focusSheetField" bindkeyboardheightchange="resizeSheetForKeyboard"
+                bindinput="setDurationGoal" confirm-type="done" disabled="{{saving}}" aria-label="目标分钟数"/>
+            </label>
+          </view>
+          <text class="schedule-help">当天多次计时会累计。留空保存可关闭目标。</text>
+        </block>
+        <block wx:elif="{{sheet === 'icon'}}">
+          <view wx:if="{{iconLoading}}" class="schedule-loading"><app-loading size="{{32}}" label="正在加载图标…"/></view>
+          <button wx:elif="{{iconError}}" class="schedule-muted-action" bindtap="loadIcon">加载失败，点此重试</button>
+          <block wx:else>
+            <view wx:for="{{iconGroups}}" wx:for-item="group" wx:key="title" class="project-icon-group">
+              <text class="project-icon-group-title">{{group.title}}</text>
+              <template is="projectIconGrid" data="{{options: group.items, emoji: emoji, submitting: saving}}"/>
+            </view>
+          </block>
+        </block>
+      </view>
+    </scroll-view>
+    <view wx:if="{{sheet === 'schedule' || sheet === 'time' || sheet === 'duration-goal' || (sheet === 'icon' && saving)}}" class="bottom-sheet-footer schedule-sheet-footer">
+      <button wx:if="{{sheet === 'schedule'}}" class="schedule-save" bindtap="save" disabled="{{saving}}">{{saving ? '保存中…' : '保存周期'}}</button>
+      <button wx:elif="{{sheet === 'time'}}" class="schedule-save" bindtap="savePlanTime" disabled="{{saving}}">{{saving ? '保存中…' : '保存时间'}}</button>
+      <button wx:elif="{{sheet === 'duration-goal'}}" class="schedule-save" bindtap="saveDurationGoal" disabled="{{saving}}">{{saving ? '保存中…' : '保存目标'}}</button>
+      <app-loading wx:elif="{{saving}}" size="{{28}}" label="正在保存图标"/>
+    </view>
+  </view>
+</view>
+
+<canvas id="inviteCoverCanvas" class="invite-cover-canvas" type="2d" aria-hidden="true"/>

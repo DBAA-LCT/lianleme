@@ -1,0 +1,36 @@
+/* 作者：DBAA-LCT｜plan-manager-content样式 */
+.manager-heading { display: block; font-size:var(--text-title); font-weight: 700; line-height: 1.3; }
+.manager-intro { display: block; margin-top: 16rpx; color: var(--muted); font-size: 26rpx; line-height: 1.7; }
+.manager-header { margin-bottom:24rpx; }
+.manager-title-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12rpx; }
+button.manager-primary { width: auto; min-height:44px; margin: 0; padding: 20rpx 24rpx; border-radius: 22rpx; font-size: 26rpx; line-height: 1.5; font-weight: 550; }
+button.manager-primary { background: var(--ink); color: var(--card); }
+button.manager-create { flex:none; padding:0 22rpx; line-height:44px; white-space:nowrap; }
+button.manager-guide-action { flex:none; padding:0 20rpx; }
+.manager-search { height: 88rpx; padding: 0 24rpx; border: 1rpx solid var(--line); border-radius: 24rpx; background: var(--card); font-size: 28rpx; }
+.manager-section { margin-top: 32rpx; }
+.manager-section-heading { display: flex; justify-content: space-between; margin-bottom: 16rpx; font-size: 28rpx; font-weight: 600; }
+.manager-section-heading text:last-child { color: var(--muted); font-size: 24rpx; font-weight: 400; }
+.manager-project { display:flex; align-items:center; min-height:134rpx; margin-bottom:16rpx; padding-right:16rpx; border:1rpx solid var(--line); border-radius:var(--radius-card); background:var(--card); }
+button.manager-project-main { display:flex; flex:1; align-items:center; gap:16rpx; width:auto; min-width:0; max-width:none; min-height:132rpx; margin:0; padding:18rpx 10rpx 18rpx 20rpx; border-radius:var(--radius-card); background:transparent; text-align:left; line-height:1.2; }
+.manager-icon { display:flex; align-items:center; justify-content:center; flex:none; width:76rpx; height:76rpx; font-size:44rpx; }
+.manager-project-copy { flex: 1; min-width: 0; }
+.manager-project-title-line { display:flex; align-items:center; gap:12rpx; }
+.manager-project-title { display:block; color:var(--ink); font-size:34rpx; font-weight:650; overflow-wrap:anywhere; }
+.manager-project-schedule { display:block; margin-top:8rpx; color:var(--muted); font-size:24rpx; line-height:1.45; }
+.manager-row-control { display:flex; flex:none; align-items:center; justify-content:center; min-width:92rpx; }
+button.manager-row-action { display:flex; align-items:center; justify-content:center; width:auto; min-width:44px; min-height:44px; margin:0; padding:0 8rpx; background:transparent; }
+button.manager-row-action { color:var(--ink); font-size:24rpx; font-weight:600; }
+button.manager-guide-exit { flex:none; padding:0 16rpx; color:var(--danger); }
+.manager-state, .manager-empty { color: var(--muted); font-size: 26rpx; line-height: 1.6; }
+.manager-state { padding: 28rpx 20rpx; border-radius: 24rpx; background: var(--surface); }
+.manager-empty { padding-bottom: 8rpx; }
+button.manager-retry { color: var(--ink); background: var(--surface); font-size: 26rpx; }
+.manager-footer { display: flex; justify-content: space-between; align-items: center; gap: 24rpx; margin-top: 32rpx; color: var(--muted); font-size: 26rpx; }
+.manager-footer button { flex: 1; }
+.manager-panel { padding:24rpx; border:1rpx solid var(--line); border-radius:var(--radius-card); background:var(--card); }
+.manager-panel .manager-project { min-height:108rpx; margin:0; padding:0; border:0; border-top:1rpx solid var(--line); border-radius:0; }
+.manager-panel .manager-project-main { min-height:108rpx; padding-left:0; }
+.manager-event-heading { align-items:center; }
+.manager-event { min-height:44px; padding:16rpx 0; border-top:1rpx solid var(--line); }
+.manager-event-title { display:block; font-weight:600; overflow-wrap:anywhere; }
