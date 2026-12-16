@@ -7,6 +7,11 @@
 
 这款小程序由我独立开发和维护，已在微信上线。截至 2026 年 12 月，约有 **50～60 人**使用过「你练了么」。
 
+<p align="center">
+  <a href="docs/miniprogram.jpg"><img src="docs/miniprogram.jpg" width="172" alt="你练了么微信小程序码"></a><br>
+  微信扫一扫，打开「你练了么」
+</p>
+
 ## 从安排到记录
 
 <table>

@@ -7,6 +7,11 @@ Lianleme is a free habit tracker for WeChat. Plan your day on a 24-hour dial, ch
 
 I built and maintain Lianleme independently. As of December 2026, approximately **50–60 people** have used the live Mini Program on WeChat.
 
+<p align="center">
+  <a href="docs/miniprogram.jpg"><img src="docs/miniprogram.jpg" width="172" alt="Lianleme Mini Program code"></a><br>
+  Scan with WeChat to open Lianleme
+</p>
+
 ## A day in Lianleme
 
 <table>
