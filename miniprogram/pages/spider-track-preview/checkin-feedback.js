@@ -6,6 +6,7 @@ const { beijingTodayKey } = require('../../utils/habit-calendar')
 const { ownTodayCheckin, todayMedia } = require('../../utils/today-posts')
 const { listedAvatar } = require('../../storage/media-cache')
 const { opensNoteAfterCheckin } = require('../../utils/checkin-note-preference')
+const { socialEnabled } = require('../../utils/social-mode')
 const werun = require('../../utils/werun')
 const {
   prepareCheckin,
@@ -176,6 +177,7 @@ function offerNote(page, { skipped, project, repeat, requestDate }, record, sess
   }
   if (
     !repeat &&
+    socialEnabled() &&
     project.visibility === 'friends' &&
     promptFriendProfile(record.user, openNote, session)
   )

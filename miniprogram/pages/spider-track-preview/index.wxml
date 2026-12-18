@@ -107,7 +107,7 @@
       <scroll-view class="queue-list" data-theme-layer="{{themeLayer}}" bindscroll="trackQueueScroll"
         scroll-into-view="{{themeLayer === 'live' ? queueScrollTarget : ''}}"
         scroll-top="{{themeLayer === 'reveal' ? themeTransition.scrollTop : undefined}}" scroll-y="{{true}}" show-scrollbar="{{false}}">
-        <template is="todayQueueRows" data="{{projects, awaitingQueueId, activeId, actionBusy, refreshing, favoriteBusyId, undoing, muscleArt, checkinTimer, timerText}}"/>
+        <template is="todayQueueRows" data="{{projects, awaitingQueueId, activeId, actionBusy, refreshing, favoriteBusyId, undoing, muscleArt, checkinTimer, timerText, socialEnabled}}"/>
         <view wx:if="{{unplannedCount}}" class="queue-filter">
           <button class="project-link queue-filter-toggle" bindtap="toggleUnplanned" aria-expanded="{{showUnplanned}}"
             disabled="{{actionBusy || refreshing || !!favoriteBusyId || undoing}}">
@@ -301,7 +301,7 @@
             <view wx:for="{{feedPosts}}" wx:key="id" id="note-{{item.id}}" class="drawer-note" data-index="{{index}}">
               <moment-post class="drawer-post"
                 post="{{item}}" first="{{index === 0}}" last="{{index === feedPosts.length - 1}}"
-                allow-like="{{item.kind !== 'topic' && (!feedProject.isGuide || !!item.guideUserId)}}"
+                allow-like="{{socialEnabled && item.kind !== 'topic' && (!feedProject.isGuide || !!item.guideUserId)}}"
                 editable="{{item.isTodayMine && !deletingPostId}}" shareable="{{item.isTodayMine && (feedProject.can_share_checkins || feedProject.visibility === 'public') && (item.kind !== 'topic' || (canShareTopicNote && !item.note_private))}}"
                 bindedit="onDrawerEdit" binddeletepost="onDrawerDelete" bindpreview="onDrawerPreview"
                 bindreactionchange="onDrawerReaction" bindmenuopen="closeDrawerMenus"/>
@@ -371,4 +371,14 @@
 </view>
 <checkin-note-sheet wx:if="{{noteEditor}}" id="today-note-sheet" checkin-id="{{noteEditor.id}}" today-project-id="{{noteEditor.projectId}}" guide-user-id="{{noteEditor.guideUserId}}"
   topic-reply="{{noteEditor.topic}}" quick-privacy-menu="{{true}}" bindclose="closeNoteEditor" bindsaved="onNoteSaved"/>
+<view wx:if="{{socialNoticeOpen}}" class="social-notice-overlay">
+  <view class="social-notice-shade" catchtouchmove="ignoreDrawerShadeTouch"/>
+  <view class="social-notice-card" aria-role="dialog" aria-modal="true" aria-label="关于社交功能的调整">
+    <text class="social-notice-eyebrow">说明</text>
+    <text class="social-notice-title">关于社交功能的调整</text>
+    <text class="social-notice-body">由于一些原因，公开待办、邀请待办、好友随笔、待办UID等有社交属性的功能都会离开我们一段时间。你的待办、你的打卡状态、你的随笔，只有你自己可以看到。但是您已经定好的日程和待办都不会被删除，已加入的待办会变为您的私人待办。感谢您的使用。</text>
+    <text class="social-notice-sign">——「你练了么」</text>
+    <button class="primary-btn social-notice-confirm" bindtap="dismissSocialNotice">我知道了</button>
+  </view>
+</view>
 </view>

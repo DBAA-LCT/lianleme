@@ -91,7 +91,7 @@
                       <template is="todayQueueHeading" data="{{activeId: demoProjectId, hasShareableProjects: true}}"/>
                     </view>
                     <view class="guide-static">
-                      <template is="todayQueueRows" data="{{projects: demoProjects, activeId: demoProjectId, checkinTimer: queueTimer, timerText}}"/>
+                      <template is="todayQueueRows" data="{{projects: demoProjects, activeId: demoProjectId, checkinTimer: queueTimer, timerText, socialEnabled}}"/>
                     </view>
                   </view>
 
@@ -101,8 +101,8 @@
                     <template is="planManagerHeader"/>
                   </view>
                   <block wx:if="{{guideStep === 2}}">
-                    <template is="planManagerSearch" data="{{query: managerQuery}}"/>
-                    <button class="guide-sample-uid" bindtap="fillSampleUid">填入示例 UID · A1B2C3D4E5F6</button>
+                    <template is="planManagerSearch" data="{{query: managerQuery, socialEnabled}}"/>
+                    <button wx:if="{{socialEnabled}}" class="guide-sample-uid" bindtap="fillSampleUid">填入示例 UID · A1B2C3D4E5F6</button>
                   </block>
                   <block wx:if="{{guideStep === 2 && managerSearchReady}}">
                     <view class="manager-section manager-panel guide-manager-join" aria-live="polite">

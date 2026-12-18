@@ -3,11 +3,14 @@ const api = require('../../api/request')
 const { beijingTodayKey } = require('../../utils/habit-calendar')
 const { validShareId } = require('../../utils/shared-note')
 const { HOME_TAB_PATH, tabIndexFor, syncPageTab } = require('../../utils/tab-gestures')
+const { socialEnabled } = require('../../utils/social-mode')
 
 const tabIndex = tabIndexFor(HOME_TAB_PATH)
 
 module.exports = {
   openChecklistShare() {
+    // 个人模式隐藏清单分享入口，保留原有实现以便开关打开后恢复。
+    if (!socialEnabled()) return
     const {
       projects: availableProjects,
       selectionDate,
@@ -83,7 +86,7 @@ module.exports = {
       const { id } = await api.request('/me/plan/shares', 'POST', {
         date: checklistShare.date,
         projects,
-        allow_friend_join: true
+        allow_friend_join: socialEnabled()
       })
       if (this.checklistShareAttempt !== attempt) return
       if (!validShareId(id)) throw new Error('无法准备分享')

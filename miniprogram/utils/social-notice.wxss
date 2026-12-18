@@ -1,0 +1,19 @@
+/* 作者：DBAA-LCT｜个人模式公告弹窗样式 */
+.social-notice-overlay { position:fixed; inset:0; z-index:300; display:flex; align-items:center; justify-content:center; padding:0 56rpx; }
+.social-notice-shade { position:absolute; inset:0; background:rgba(28,27,24,.46); animation:social-notice-shade-in .24s ease-out both; }
+.social-notice-card {
+  position:relative; display:flex; flex-direction:column; width:100%; max-width:600rpx;
+  padding:44rpx 40rpx 36rpx; border:1rpx solid var(--line); border-radius:var(--radius-card);
+  background:var(--card); color:var(--ink); box-shadow:0 28rpx 72rpx rgba(24,22,18,.2);
+  animation:social-notice-card-in .28s cubic-bezier(.2,.65,.3,1) both;
+}
+.social-notice-eyebrow { display:block; color:var(--muted); font-size:22rpx; letter-spacing:4rpx; line-height:1.4; }
+.social-notice-title { display:block; margin-top:12rpx; font-size:36rpx; font-weight:700; line-height:1.35; letter-spacing:-.5rpx; }
+.social-notice-body { display:block; margin-top:24rpx; color:var(--ink); font-size:27rpx; line-height:1.8; text-align:justify; }
+.social-notice-sign { display:block; margin-top:20rpx; color:var(--muted); font-size:25rpx; line-height:1.6; text-align:right; }
+.social-notice-confirm { margin-top:36rpx; }
+@keyframes social-notice-shade-in { from { opacity:0; } to { opacity:1; } }
+@keyframes social-notice-card-in { from { opacity:0; transform:translateY(20rpx) scale(.97); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce) {
+  .social-notice-shade,.social-notice-card { animation:none; }
+}

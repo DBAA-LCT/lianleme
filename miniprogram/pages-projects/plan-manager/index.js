@@ -6,6 +6,7 @@ const { scheduleLabel, isPlannedOn, planTimingOn } = require('../../models/sched
 const { PlanTimeMode, planTimeLabel } = require('../../models/plan-item')
 const { beijingTodayKey } = require('../../utils/habit-calendar')
 const { guideProject, readCheckinGuide, saveCheckinGuide, clearGuideRecord } = require('../../utils/checkin-guide')
+const { socialEnabled } = require('../../utils/social-mode')
 
 const demoProjects = [
   { id: 'demo-walk', title: '散步', emoji: '🚶', visibility: 'private', schedule: { mode: 'daily', start_time: '18:00', end_time: '18:30' } },
@@ -24,7 +25,8 @@ Page({
   data: {
     todayMode: false, demoMode: false, loading: true, loadError: false, busyId: '', query: '',
     projects: [], sections: [], noMatches: false, addedCount: 0, personalEvents: [], personalEventsError: false,
-    uidMatchId: '', uidLoading: false, uidError: '', joinSuccess: null, guide: null, guideProject
+    uidMatchId: '', uidLoading: false, uidError: '', joinSuccess: null, guide: null, guideProject,
+    socialEnabled: socialEnabled()
   },
   onLoad(query = {}) {
     if (query.demo === '1') {
@@ -107,7 +109,7 @@ Page({
           timeMode: displayed.timeMode, plannedToday: isPlannedOn(item, today, date, today), timeLabel }
       })
     const sections = this.data.todayMode
-      ? [{ id: 'today', title: '选择今天要做的事', empty: '没有可添加的待办。可以新建待办或输入 UID。', projects: matches.filter(item => !item.plannedToday && (!item.today_only || item.today_only === today)) }]
+      ? [{ id: 'today', title: '选择今天要做的事', empty: socialEnabled() ? '没有可添加的待办。可以新建待办或输入 UID。' : '没有可添加的待办。可以新建待办。', projects: matches.filter(item => !item.plannedToday && (!item.today_only || item.today_only === today)) }]
       : [
           { id: 'scheduled', title: '已安排', empty: '没有已安排的待办。', projects: matches.filter(item => item.timeMode !== PlanTimeMode.UNASSIGNED) },
           { id: 'unscheduled', title: '未安排', empty: '没有待安排的待办。', projects: matches.filter(item => item.timeMode === PlanTimeMode.UNASSIGNED) }
@@ -121,11 +123,12 @@ Page({
     clearTimeout(this.uidTimer)
     this.setData({ query: event.detail.value, uidMatchId: '', uidError: '', uidLoading: false })
     this.showProjects()
-    if (!this.data.demoMode && uidFromQuery(this.data.query)) this.uidTimer = setTimeout(() => this.searchUid(), 320)
+    if (socialEnabled() && !this.data.demoMode && uidFromQuery(this.data.query)) this.uidTimer = setTimeout(() => this.searchUid(), 320)
   },
   async searchUid() {
     clearTimeout(this.uidTimer)
-    if (this.data.demoMode) return
+    // 个人模式不提供通过 UID 加入待办的入口，保留代码供开关恢复。
+    if (this.data.demoMode || !socialEnabled()) return
     const uid = uidFromQuery(this.data.query)
     if (!uid || this.data.uidMatchId || this.uidRequest?.uid === uid || this.data.busyId || this.unloaded) return
     const request = this.uidRequest = { uid }

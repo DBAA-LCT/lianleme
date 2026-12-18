@@ -2,6 +2,7 @@
 @import "../../utils/today-workbench.wxss";
 @import "../../utils/bottom-sheet.wxss";
 @import "../../utils/checkin-visibility.wxss";
+@import "../../utils/social-notice.wxss";
 /* finesse · h5 / daily desk · project card, queue progress and illustrated empty state */
 
 page { background:var(--page-bg); }

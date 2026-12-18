@@ -1,9 +1,11 @@
 // 作者：DBAA-LCT｜新手引导功能列表逻辑
 const { TAB_BY_INDEX } = require('../../utils/tab-layout')
+const { socialEnabled } = require('../../utils/social-mode')
 
 const today = '/pages/spider-track-preview/index'
+const social = socialEnabled()
 const introductions = {
-  projects: '新建自己的待办，或通过 UID 加入已有待办，再为它安排合适的时段。',
+  projects: social ? '新建自己的待办，或通过 UID 加入已有待办，再为它安排合适的时段。' : '新建自己的待办，再为它安排合适的时段。',
   checkin: '做完就打卡，想记录时长就开始计时。今天做不了，也可以标记跳过。',
   steps: '演示使用示例步数，不会申请微信运动授权。正式打卡时记录的是当天截至打卡时的累计步数。',
   notes: '打卡后可以写一条随笔，记下今天的近况或这次打卡的感受。',
@@ -17,7 +19,7 @@ const introductions = {
 const features = [
   { id: 'projects', section: 'profile', title: '管理待办', entry: '待办管理', steps: [
     ['找到入口', '在「我的」点击高亮的「待办管理」。'],
-    ['创建或加入待办', '搜索「喝水」或填入示例 UID 后点「加入」，也可以点「＋ 新建待办」。'],
+    ['创建或加入待办', social ? '搜索「喝水」或填入示例 UID 后点「加入」，也可以点「＋ 新建待办」。' : '搜索「喝水」后点「加入」，也可以点「＋ 新建待办」。'],
     ['安排时间', '打开待办详情，点「默认时间」，选择时段并保存，再返回手册。']
   ], url: '/pages-projects/plan-manager/index', action: '打开待办管理' },
   { id: 'checkin', section: 'today', title: '打卡、计时和跳过', steps: [
@@ -61,11 +63,12 @@ const features = [
     ['打开设置', '在「我的」点击高亮的「设置」。'],
     ['调整显示选项', '切换「减少动画」、统计默认视图或打卡后自动打开随笔。这里的改动仅供练习。']
   ], url: '/pages-account/settings/index', action: '打开设置' }
-].map(feature => ({
+]
+// 个人模式不展示「分享今日清单」练习，避免引导用户寻找已隐藏的入口。
+const available = social ? features : features.filter(feature => feature.id !== 'sharing')
+module.exports = available.map(feature => ({
   ...feature,
   introduction: introductions[feature.id],
   screen: TAB_BY_INDEX.find(tab => tab.id === feature.section).text,
   steps: feature.steps.map(([title, instruction]) => ({ title, instruction }))
 }))
-
-module.exports = features

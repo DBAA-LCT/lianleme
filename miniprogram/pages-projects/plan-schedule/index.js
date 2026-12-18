@@ -9,6 +9,7 @@ const { weekdays, scheduleModes, scheduleLabel, planTimingOn } = require('../../
 const { PlanTimeMode, planTimeOptions, planTimePayload, planTimeLabel } = require('../../models/plan-item')
 const { iconGroups, icons } = require('../../utils/project-icons')
 const { durationLabel } = require('../../utils/duration-goal')
+const { socialEnabled } = require('../../utils/social-mode')
 
 const defaultTiming = ({ schedule, today_only, day_times }) => planTimingOn(
   { schedule, today_only, day_times: today_only ? day_times : undefined }, today_only || beijingTodayKey()
@@ -33,7 +34,7 @@ Page({
   ...sheetKeyboard,
   onShareAppMessage(event) {
     if (event?.from !== 'button') return shareToday()
-    const record = this.data.uidRecord
+    const record = socialEnabled() ? this.data.uidRecord : null
     const credential = record?.uid && record.shareable ? '?uid=' + record.uid : record?.token ? '?token=' + record.token : ''
     const query = credential && record.share_mode ? credential + '&mode=' + encodeURIComponent(record.share_mode) : credential
     return query && !this.data.saving
@@ -63,6 +64,7 @@ Page({
     loadError: false,
     saving: false,
     sheet: '', repeatLabel: '', membersLabel: '', singleMember: false, uidRecord: null, uidLoading: false, uidError: false, uidCopied: false,
+    socialEnabled: socialEnabled(),
     iconGroups, iconRecord: null, iconLoading: false, iconError: false, emoji: '',
     modes: scheduleModes, durationGoalLabel: '', durationGoalDraft: '',
     weekdays,
@@ -100,7 +102,9 @@ Page({
       }
       if (!project) throw new Error('待办不存在')
       if (this.unloaded) return
-      const singleMember = project.visibility === 'private' || (project.member_count === 1 && project.is_project_member !== false)
+      const singleMember = project.visibility === 'private'
+        ? !(project.member_count > 1)
+        : project.member_count === 1 && project.is_project_member !== false
       this.setData({
         trackSteps: require('../../utils/werun').enabled(project),
         project, repeatLabel: project.today_only ? project.today_only + ' · 仅当天' : scheduleLabel(project.schedule),
@@ -115,7 +119,7 @@ Page({
         this.editScheduleOnLoad = false
         this.setData({ sheet: 'schedule', ...scheduleDraft(project.schedule) })
       }
-      if (!this.data.demoMode) this.loadUid()
+      if (!this.data.demoMode && socialEnabled()) this.loadUid()
     } catch (error) {
       if (!this.unloaded) this.setData({ loading: false, loadError: true })
     }
@@ -349,7 +353,7 @@ Page({
     }
   },
   async loadUid() {
-    if (this.data.demoMode) return
+    if (this.data.demoMode || !socialEnabled()) return
     if (this.data.uidLoading) return
     this.setData({ uidLoading: true, uidError: false })
     try {

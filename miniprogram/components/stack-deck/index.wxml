@@ -40,7 +40,7 @@
       <view wx:for="{{[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}}" wx:key="*this" class="checkin-ribbon"/>
     </view>
     <view class="project-card-scene">
-      <view class="project-card-heading {{activeItem.visibility === 'public' ? 'has-public-badge' : ''}}">
+      <view class="project-card-heading {{activeItem.visibility === 'public' && socialEnabled ? 'has-public-badge' : ''}}">
         <view class="project-card-identity">
           <view class="deck-title-copy">
             <view class="project-card-title-line">
@@ -52,7 +52,7 @@
                 <view class="project-card-title-arrow" aria-hidden="true"/>
               </button>
               <text wx:else class="project-card-title">{{activeItem.title}}</text>
-              <text wx:if="{{activeItem.visibility === 'public'}}" class="checkin-public-badge">公开</text>
+              <text wx:if="{{socialEnabled && activeItem.visibility === 'public'}}" class="checkin-public-badge">公开</text>
             </view>
             <text wx:if="{{activeItem.pinned || activeItem.visibility === 'private'}}" class="deck-badge">{{activeItem.pinned ? '固定首位' : '私密'}}</text>
           </view>

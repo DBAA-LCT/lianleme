@@ -6,7 +6,7 @@
   <button wx:elif="{{loadError && !projects.length}}" class="manager-state manager-retry" bindtap="load">加载失败，点此重试</button>
   <block wx:else>
     <button wx:if="{{loadError}}" class="manager-retry" bindtap="load">刷新失败，点此重试</button>
-    <template is="planManagerSearch" data="{{query}}"/>
+    <template is="planManagerSearch" data="{{query, socialEnabled}}"/>
     <view wx:if="{{uidLoading}}" class="manager-state"><app-loading size="{{26}}" label="正在查找待办…"/></view>
     <view wx:elif="{{uidError}}" class="manager-state">{{uidError}}</view>
     <block wx:else>

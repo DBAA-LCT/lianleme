@@ -24,11 +24,11 @@
         <switch checked="{{autoOpenNote}}" color="#24231F" bindchange="changeAutoOpenNote"
           aria-label="打卡后自动打开随笔"/>
       </view>
-      <view wx:if="{{!guideSettings}}" class="settings-row">
+      <view wx:if="{{!guideSettings && socialEnabled}}" class="settings-row">
         <view><text>显示今日话题</text></view>
         <switch checked="{{todayTopicVisible}}" color="#24231F" bindchange="changeTodayTopic" aria-label="显示今日话题"/>
       </view>
-      <button wx:if="{{!guideSettings}}" class="settings-row settings-navigation-row" bindtap="openTopicQuota">
+      <button wx:if="{{!guideSettings && socialEnabled}}" class="settings-row settings-navigation-row" bindtap="openTopicQuota">
         <view><text>自建话题次数</text></view>
         <view class="settings-selection">
           <text wx:if="{{customTopicQuotaLabel}}" class="settings-note">{{customTopicQuotaLabel}}</text>

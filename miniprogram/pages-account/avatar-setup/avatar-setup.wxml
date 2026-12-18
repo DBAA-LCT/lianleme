@@ -2,7 +2,7 @@
 <view class="avatar-setup">
   <text class="page-kicker">你练了么</text>
   <text class="page-title">选一个头像</text>
-  <text class="intro">这个头像会出现在你的公开打卡记录里。</text>
+  <text class="intro">{{socialEnabled ? '这个头像会出现在你的公开打卡记录里。' : '这个头像会显示在你的个人资料和打卡记录里。'}}</text>
 
   <view wx:if="{{loading}}" class="setup-state loading-line">
     <app-loading size="{{40}}" label=""/>

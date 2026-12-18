@@ -1,4 +1,6 @@
 // 作者：DBAA-LCT｜创建待办回归测试
+// 这些用例覆盖分享、组队、话题等社交能力：测试期间打开社交开关，个人模式用例见 test_personal_mode.js。
+require('../miniprogram/config').SOCIAL_ENABLED = true
 const assert = require('node:assert/strict')
 const test = require('node:test')
 const { existsSync } = require('node:fs')

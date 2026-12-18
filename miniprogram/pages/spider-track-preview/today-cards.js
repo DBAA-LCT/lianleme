@@ -21,6 +21,7 @@ const { clockText } = require('../../utils/checkin-timer')
 const { durationGoalProgress } = require('../../utils/duration-goal')
 const { projectTint } = require('../../utils/icon-tint')
 const { prefersReducedMotion } = require('../../utils/motion-preference')
+const { socialEnabled } = require('../../utils/social-mode')
 
 const cardTextures = ['journal', 'cats', 'space']
 const christmasCardStyles = ['pine', 'berry', 'snow', 'ribbons']
@@ -218,7 +219,7 @@ module.exports = {
         showUnplanned,
         unplannedCount: unplannedProjects.length,
         canResumeOutsideTimer: !!this.outsideTimerProject,
-        hasShareableProjects: shareable.length > 0,
+        hasShareableProjects: socialEnabled() && shareable.length > 0,
         christmasProgress,
         activeCard: active ? [active] : [],
         activeId: active?.id || '',

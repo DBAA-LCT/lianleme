@@ -24,6 +24,55 @@
         <view class="release-modules">
           <view class="release-module">
             <view class="release-module-header">
+              <image class="release-module-art" src="./art/news.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">个人模式</text>
+            </view>
+            <view class="release-changes">
+              <view class="release-change">
+                <view class="release-change-title">公开待办、邀请待办、好友随笔、待办 UID 等社交功能暂别一段时间</view>
+                <view class="release-change-detail">新建的待办默认仅自己可见，不再出现在别人的列表里；已加入的待办会变为你的私人待办。已定好的日程、待办和打卡记录都会保留，不会被删除。</view>
+              </view>
+              <view class="release-change">
+                <view class="release-change-title">随笔固定为「仅自己可见」</view>
+                <view class="release-change-detail">写随笔时不再需要选择可见范围，保存后只有自己能看到内容与照片。今日话题、投票和表情回应入口也一并收起。</view>
+              </view>
+              <view class="release-change">
+                <view class="release-change-title">卡片和清单上的「公开」徽标、邀请入口先隐藏</view>
+                <view class="release-change-detail">待办卡片、今日清单、待办详情中的公开标记、邀请链接、待办 UID 搜索和分享今日清单等入口暂时收起，界面更清爽。</view>
+              </view>
+            </view>
+          </view>
+          <view class="release-module">
+            <view class="release-module-header">
+              <image class="release-module-art" src="./art/check.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">打卡分享保留为邀请通道</text>
+            </view>
+            <view class="release-changes">
+              <view class="release-change">
+                <view class="release-change-title">发出去的打卡分享还能邀请朋友加入待办</view>
+                <view class="release-change-detail">分享自己的打卡卡片，朋友打开后就能加入这个待办，和你一起打卡。对方只能看到打卡信息，看不到你的私密随笔和照片。</view>
+              </view>
+              <view class="release-change">
+                <view class="release-change-title">私密待办也能通过打卡分享邀请成员</view>
+                <view class="release-change-detail">朋友加入后，这条待办会出现在对方的今日清单里，彼此看不到对方的私密随笔。</view>
+              </view>
+            </view>
+          </view>
+          <view class="release-module">
+            <view class="release-module-header">
+              <image class="release-module-art" src="./art/news.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">首次进入的说明</text>
+            </view>
+            <view class="release-changes">
+              <view class="release-change">
+                <view class="release-change-title">打开就会看到一份公告</view>
+                <view class="release-change-detail">首次进入会说明社交功能暂别与日程、待办保留情况，点击「我知道了」后不再重复弹出。</view>
+              </view>
+            </view>
+          </view>
+        </view>
+    </block>
+    <block wx:if="{{selected.series === '1.5'}}">
+        <view class="release-modules">
+          <view class="release-module">
+            <view class="release-module-header">
               <image class="release-module-art" src="./art/calendar.svg" mode="aspectFit" aria-hidden="true"/><text class="release-module-title">24 小时日程表盘</text>
               <button class="release-module-entry" data-target="schedule" bindtap="openModule">查看日程<view class="release-module-arrow" aria-hidden="true"></view></button>
             </view>

@@ -3,6 +3,7 @@ const projectApi = require('../../api/project-paths')
 const api = require('../../api/request')
 const { includePlanToday } = require('../../api/schedule')
 const { HOME_TAB_PATH } = require('../../utils/tab-gestures')
+const { socialEnabled, defaultProjectVisibility } = require('../../utils/social-mode')
 const { PlanTimeMode, planTimeOptions, planTimePayload } = require('../../models/plan-item')
 
 const { UNSET_ICON, iconGroups, icons, suggestedEmoji } = require('../../utils/project-icons')
@@ -22,7 +23,7 @@ Page({
     title: '', previewTitle: EMPTY_PREVIEW_TITLE, emoji: UNSET_ICON, color: '#FFFFFF',
     suggestedEmoji, iconGroups, emojiOpen: false,
     submitting: false, checkingProjects: false, projectLoadError: false, existingProject: null, nameError: '', nameFocused: false, submitError: '',
-    fromToday: false, timeIndex: 0, timeMode: PlanTimeMode.ALL_DAY, timeLabels: planTimeOptions.map(option => option.label),
+    fromToday: false, socialEnabled: socialEnabled(), timeIndex: 0, timeMode: PlanTimeMode.ALL_DAY, timeLabels: planTimeOptions.map(option => option.label),
     start: '09:00', end: '10:00', deadline: '18:00'
   },
   onLoad({ from, demo } = {}) {
@@ -44,8 +45,10 @@ Page({
   },
   updateMatch() {
     const title = normalizeTitle(this.data.title)
+    // 个人模式只复用自己同名的私密待办；恢复社交后仍只复用可邀请待办。
     const existingProject = (this.knownProjects || []).find(item =>
-      item.visibility === 'friends' && item.can_invite && normalizeTitle(item.title) === title) || null
+      (socialEnabled() ? item.visibility === 'friends' && item.can_invite : item.visibility === 'private')
+      && normalizeTitle(item.title) === title) || null
     this.setData({ existingProject, previewTitle: title ? title + '了么' : EMPTY_PREVIEW_TITLE })
     return existingProject
   },
@@ -141,7 +144,7 @@ Page({
         this.setData({ submitting: false, submitError: '结束时间需晚于开始时间' })
         return
       }
-      const created = await api.request(projectApi.collection, 'POST', { title, emoji, color, visibility: 'friends',
+      const created = await api.request(projectApi.collection, 'POST', { title, emoji, color, visibility: defaultProjectVisibility('friends'),
         ...(timeMode !== PlanTimeMode.ALL_DAY ? { plan_time: time } : {}) })
       if (this.unloaded) return
       if (this.data.fromToday) {

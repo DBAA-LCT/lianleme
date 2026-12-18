@@ -3,13 +3,15 @@ const api = require('../../api/request')
 const { defaultAvatarFor } = require('../../utils/avatar')
 const { HOME_TAB_PATH } = require('../../utils/tab-gestures')
 const { validShareId, sharedNoteUrl } = require('../../utils/shared-note')
+const { socialEnabled } = require('../../utils/social-mode')
 const app = getApp()
 
 const { shareToday } = require('../../utils/share-today')
 
 Page({
   onShareAppMessage: shareToday,
-  data: { loading: true, error: '', avatarPath: '', defaultAvatar: '', nickname: '', saving: false },
+  data: { loading: true, error: '', avatarPath: '', defaultAvatar: '', nickname: '', saving: false,
+    socialEnabled: socialEnabled() },
   onLoad(query = {}) {
     this.alive = true
     this.returnToEditor = query.returnToEditor === '1'

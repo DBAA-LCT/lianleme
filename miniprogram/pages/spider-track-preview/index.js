@@ -26,6 +26,8 @@ const {
 const { defaultSkipReason } = require('../../utils/skip-reason')
 const latestRelease = require('../../utils/current-release')
 const { shareToday } = require('../../utils/share-today')
+const { socialEnabled } = require('../../utils/social-mode')
+const { shouldShowSocialNotice, markSocialNoticeShown } = require('../../utils/social-notice')
 const themeTransition = require('./theme-transition')
 const checkinRecords = require('./checkin-records')
 const reminderEditor = require('./reminder-editor')
@@ -34,7 +36,7 @@ const todayCards = require('./today-cards')
 const tabIndex = tabIndexFor(HOME_TAB_PATH)
 Page(withSeasonalTheme({
   onShareAppMessage(event) {
-    const shareId = this.data.checklistShare?.shareId
+    const shareId = socialEnabled() ? this.data.checklistShare?.shareId : ''
     if (event?.from !== 'button' || event.target?.id !== 'send-checklist-share' || !shareId
         || this.data.checklistShare.date !== beijingTodayKey()) return shareToday()
     return {
@@ -65,7 +67,7 @@ Page(withSeasonalTheme({
     recordHistoryId: '', noteEditor: null, niumaClockLinkEnabled: true,
     queueScrollTarget: '', awaitingQueueId: '', checkinTimer: null, timerText: '00:00:00',
     showUnplanned: false, unplannedCount: 0,
-    checklistShare: null, hasShareableProjects: false,
+    checklistShare: null, hasShareableProjects: false, socialEnabled: socialEnabled(), socialNoticeOpen: false,
     reminderEditor: null,
     reminderAdding: false,
     cardSwitchMotion: 0, favoriteBusyId: '', actionBusy: false, activeActionId: '', finishingId: ''
@@ -80,12 +82,23 @@ Page(withSeasonalTheme({
   onReady() { syncPageTab(this, tabIndex); this.updateLayout() },
   ...themeTransition,
   ignoreDrawerShadeTouch() {},
+  maybeShowSocialNotice() {
+    if (this.data.socialNoticeOpen) return true
+    if (!shouldShowSocialNotice()) return false
+    this.setData({ socialNoticeOpen: true })
+    return true
+  },
+  dismissSocialNotice() {
+    markSocialNoticeShown()
+    this.setData({ socialNoticeOpen: false })
+  },
   onShow() {
     this.visible = true
     this.syncTimerClock()
     this.scheduleDayRefresh()
     const { globalData } = getApp()
-    if (this.data.christmasSeason && !globalData?.christmasGreetingShown) {
+    const noticeOpen = this.maybeShowSocialNotice()
+    if (!noticeOpen && this.data.christmasSeason && !globalData?.christmasGreetingShown) {
       clearTimeout(this.christmasGreetingTimer)
       this.christmasGreetingTimer = setTimeout(() => this.showChristmasGreeting(), 160)
       this.christmasGreetingTimer?.unref?.()
@@ -314,7 +327,10 @@ Page(withSeasonalTheme({
       this.updateProject(guideProject.id, { reminderChecked: !!guide.reminder })
     }
   },
-  openInviteCode() { return require('../../utils/invite-code').openInviteCode(() => this.load()) },
+  openInviteCode() {
+    if (!socialEnabled()) return
+    return require('../../utils/invite-code').openInviteCode(() => this.load())
+  },
   openProjectInvite(event) {
     const project = this.data.activeCard[0]
     if ((project?.can_manage_uid || project?.can_manage_invite) && project.id === event.detail.id) {
@@ -324,6 +340,7 @@ Page(withSeasonalTheme({
   shareCheckin(event) {
     const project = this.data.activeCard[0]
     const id = event.detail.id
+    // 打卡分享是私密待办的邀请入口，个人模式下保留。
     if ((project?.can_share_checkins || project?.visibility === 'public') && id && id === project.my_checkin?.id) {
       wx.navigateTo({ url: '/pages-projects/share-preview/share-preview?id=' + encodeURIComponent(id) })
     }

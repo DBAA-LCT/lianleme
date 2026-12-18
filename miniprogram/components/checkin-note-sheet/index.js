@@ -7,6 +7,7 @@ const drafts = require('../../storage/note-drafts')
 const { ownTodayCheckin, topicNotePath, topicNoteDraftKey } = require('../../utils/today-posts')
 const { beijingTodayKey } = require('../../utils/habit-calendar')
 const { showsTodayTopic } = require('../../utils/topic-preference')
+const { socialEnabled } = require('../../utils/social-mode')
 const { guideProject, readCheckinGuide, saveCheckinGuide } = require('../../utils/checkin-guide')
 
 Component({
@@ -96,7 +97,7 @@ Component({
       if (this.unloaded || !this.currentSession()) return
       this.pendingDraft = null
       const keepPrivate = this.data.draftConflict && this.data.post.note_private
-      this.setData({ content: draft.content, photos, notePrivate: !!(draft.notePrivate || keepPrivate), draftConflict: false,
+      this.setData({ content: draft.content, photos, notePrivate: !socialEnabled() || !!(draft.notePrivate || keepPrivate), draftConflict: false,
         bodyHeight: this.fitBody(photos.length, 0) })
       this.persistDraft()
       this.setData({ draftNotice: this.photoWarning() || '已恢复上次未保存的草稿' })
@@ -177,7 +178,9 @@ Component({
           const user = app.getProfile ? await app.getProfile() : app.globalData?.user
           this.draftUserId = user?.id
         }
-        const post = await this.readPost()
+        // 个人模式下随笔一律仅自己可见：把旧的好友/公开待办也按私密面板展示，隐藏可见范围切换。
+        const raw = await this.readPost()
+        const post = socialEnabled() ? raw : { ...raw, private_project: true, member_project: false, note_private: true }
         if (this.unloaded || !this.currentSession()) return
         this.baseSignature = drafts.postSignature(post)
         const storedDraft = drafts.readNoteDraft(this.draftUserId, this.draftKey())
@@ -215,7 +218,11 @@ Component({
       }
     },
     setContent(event) { this.setData({ content: event.detail.value }); this.persistDraft() },
-    togglePrivate() { this.setData({ notePrivate: !this.data.notePrivate }); this.persistDraft() },
+    togglePrivate() {
+      if (!socialEnabled()) return
+      this.setData({ notePrivate: !this.data.notePrivate })
+      this.persistDraft()
+    },
     choosePhotos() {
       const remaining = 9 - this.data.photos.length
       if (this.photoPickerOpen || this.data.saving || remaining < 1) return
@@ -297,7 +304,7 @@ Component({
     async save(event) {
       if (this.data.saving || this.data.closing || !this.data.post || this.photoPickerOpen || this.data.draftConflict) return
       const content = event.detail.value
-      const notePrivate = this.data.notePrivate
+      const notePrivate = socialEnabled() ? this.data.notePrivate : true
       this.setData({ saving: true, content })
       this.persistDraft()
       try {

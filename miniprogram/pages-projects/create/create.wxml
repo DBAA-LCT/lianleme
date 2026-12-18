@@ -1,7 +1,7 @@
 <!-- 作者：DBAA-LCT｜创建待办模板 -->
 <import src="../../components/project-icon-grid/grid.wxml"/>
 <view class="page create">
-  <text class="heading">新建待办</text><view class="project-preview"><view class="preview-emoji"><fluent-emoji project color="{{color}}" value="{{emoji}}"/></view><view><text class="preview-title">{{previewTitle}}</text><text class="preview-meta">可以邀请好友一起打卡</text></view></view>
+  <text class="heading">新建待办</text><view class="project-preview"><view class="preview-emoji"><fluent-emoji project color="{{color}}" value="{{emoji}}"/></view><view><text class="preview-title">{{previewTitle}}</text><text class="preview-meta">{{socialEnabled ? '可以邀请好友一起打卡' : '个人待办，仅自己可见'}}</text></view></view>
   <view class="field">
     <text class="label">名字</text>
     <view class="name-input {{nameError ? 'has-error' : ''}}">

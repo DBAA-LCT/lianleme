@@ -1,6 +1,7 @@
 // 作者：DBAA-LCT｜卡片堆叠交互逻辑
 const { TouchGesture } = require('../../utils/tab-gestures')
 const { defaultSkipReason } = require('../../utils/skip-reason')
+const { socialEnabled } = require('../../utils/social-mode')
 
 function orbitPose(angle, count) {
   const radians = angle * Math.PI / 180
@@ -40,7 +41,7 @@ Component({
     error: { type: String, value: '' },
     suspended: { type: Boolean, value: false }
   },
-  data: { cards: [], deckHeight: 0, activeId: '', activeIndex: 0, activeItem: null, skipMode: false, timerMode: false, repeatMenuOpen: false, repeatMode: '', pendingCount: 0, rotationPaused: true, dragX: 0, dragging: false, orbitRadius: 180, orbitAngle: 0, orbitDragAngle: 0 },
+  data: { cards: [], deckHeight: 0, activeId: '', activeIndex: 0, activeItem: null, skipMode: false, timerMode: false, repeatMenuOpen: false, repeatMode: '', pendingCount: 0, rotationPaused: true, dragX: 0, dragging: false, orbitRadius: 180, orbitAngle: 0, orbitDragAngle: 0, socialEnabled: socialEnabled() },
   lifetimes: {
     attached() { this.attached = true; this.armRotation() },
     detached() {

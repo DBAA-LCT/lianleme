@@ -11,7 +11,7 @@
 
 <template name="planManagerSearch">
   <input class="manager-search" value="{{query}}" bindinput="setQuery"
-    bindconfirm="searchUid" placeholder="搜索待办名或 UID" confirm-type="search" aria-label="搜索待办名或 UID"/>
+    bindconfirm="searchUid" placeholder="{{socialEnabled ? '搜索待办名或 UID' : '搜索待办名'}}" confirm-type="search" aria-label="{{socialEnabled ? '搜索待办名或 UID' : '搜索待办名'}}"/>
 </template>
 
 <template name="planManagerSections">

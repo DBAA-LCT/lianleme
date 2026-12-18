@@ -5,6 +5,7 @@ const { elapsedSeconds, clockText } = require('../../utils/checkin-timer')
 const { TAB_ITEMS } = require('../../utils/tab-layout')
 const { projectIconBackground, completedProjectIcon, projectCompletionMotion } = require('../../utils/project-icons')
 const features = require('./features')
+const { socialEnabled } = require('../../utils/social-mode')
 const { statisticsViews } = require('../../utils/statistics-preference')
 
 const demoUser = { id: 'getting-started-demo', nickname: '你 · 示例' }
@@ -128,7 +129,8 @@ Page({
     deviceViewport: null, exerciseRevision: 0,
     navTop: 0, navHeight: 44, navInset: 92,
     featureTitles: features.map(feature => feature.title),
-    screenTabs: TAB_ITEMS, lesson: features[defaultLesson], lessonIndex: defaultLesson
+    screenTabs: TAB_ITEMS, lesson: features[defaultLesson], lessonIndex: defaultLesson,
+    socialEnabled: socialEnabled()
   },
   onLoad(query = {}) {
     const index = features.findIndex(feature => feature.id === query.feature)
@@ -393,7 +395,7 @@ Page({
     const managerQuery = event.detail.value
     const query = managerQuery.trim().toLowerCase()
     const filtered = this.data.managerProjects.filter(item => item.title.toLowerCase().includes(query))
-    const managerSearchReady = !!query && (query === managerSampleUid.toLowerCase() || '喝水'.includes(query))
+    const managerSearchReady = !!query && ('喝水'.includes(query) || (socialEnabled() && query === managerSampleUid.toLowerCase()))
     this.setData({ managerQuery, managerSearchReady, managerSections: demoManagerSections(filtered),
       noMatches: !managerSearchReady && !filtered.length })
   },
@@ -460,6 +462,7 @@ Page({
   },
   closeDemoSheet() { if (this.data.scheduleOpen) this.previousGuideStep() },
   openChecklistShare() {
+    if (!socialEnabled()) return
     if (this.data.lesson.id !== 'sharing') this.showLesson(features.findIndex(item => item.id === 'sharing'))
     this.setData({ lessonComplete: false })
     this.setGuideStep(2)

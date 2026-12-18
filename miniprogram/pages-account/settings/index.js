@@ -5,13 +5,14 @@ const { statisticsViews, statisticsDefaultView, setStatisticsDefaultView } = req
 const { isNiumaClockLinkEnabled, setNiumaClockLinkEnabled } = require('../../utils/niuma-clock-preference')
 const { showsTodayTopic, setShowsTodayTopic } = require('../../utils/topic-preference')
 const { opensNoteAfterCheckin, setOpensNoteAfterCheckin } = require('../../utils/checkin-note-preference')
+const { socialEnabled } = require('../../utils/social-mode')
 
 const { shareToday } = require('../../utils/share-today')
 
 Page({
   onShareAppMessage: shareToday,
   data: { reduceMotion: false, niumaClockLinkEnabled: true, todayTopicVisible: true, customTopicQuotaLabel: '', autoOpenNote: false,
-    canDeleteAccount: false, statisticsViews, statisticsViewIndex: 0 },
+    canDeleteAccount: false, socialEnabled: socialEnabled(), statisticsViews, statisticsViewIndex: 0 },
   onLoad(query = {}) {
     this.demoMode = query.demo === '1'
     if (this.demoMode) {
@@ -44,6 +45,7 @@ Page({
     if (this.data.canDeleteAccount) wx.navigateTo({ url: '/pages-account/account-privacy/account-privacy' })
   },
   async loadTopicQuota() {
+    if (!socialEnabled()) return
     this.setData({ customTopicQuotaLabel: '' })
     try {
       await getApp().ensureLogin()

@@ -12,7 +12,7 @@
       <text class="schedule-project">{{project.title}}</text>
     </view>
     <view class="schedule-card schedule-fields">
-      <view wx:if="{{!demoMode}}" class="schedule-option schedule-uid-row">
+      <view wx:if="{{!demoMode && socialEnabled}}" class="schedule-option schedule-uid-row">
         <text>UID</text>
         <view class="schedule-field-end">
           <button wx:if="{{uidError}}" class="schedule-uid-retry" bindtap="loadUid">重试</button>
@@ -26,7 +26,7 @@
           </button>
         </view>
       </view>
-      <view class="schedule-option">
+      <view wx:if="{{socialEnabled}}" class="schedule-option">
         <text>待办成员</text>
         <text class="schedule-field-value {{membersLabel === '私密' ? 'schedule-private' : ''}}">{{membersLabel}}</text>
       </view>
@@ -46,7 +46,7 @@
         <view class="schedule-field-end"><text class="schedule-field-value">{{durationGoalLabel || '未设置'}}</text><text class="schedule-chevron" aria-hidden="true">›</text></view>
       </button>
       <view class="schedule-option">
-        <view><view>记录微信步数</view><text class="werun-help">打卡时记录累计步数，发布随笔时步数与随笔可见范围一致</text></view>
+        <view><view>记录微信步数</view><text wx:if="{{socialEnabled}}" class="werun-help">打卡时记录累计步数，发布随笔时步数与随笔可见范围一致</text></view>
         <switch checked="{{trackSteps}}" disabled="{{saving}}" color="#42745d" bindchange="toggleWeRun"/>
       </view>
       <button wx:if="{{trackSteps}}" class="schedule-option schedule-detail-action" bindtap="editStepGoal" disabled="{{saving}}">
@@ -68,7 +68,7 @@
         <view class="schedule-field-end"><view class="schedule-field-icon" aria-hidden="true"><fluent-emoji project color="{{project.color}}" value="{{project.emoji}}"/></view><text class="schedule-chevron" aria-hidden="true">›</text></view>
       </button>
     </view>
-    <button wx:if="{{(uidRecord.shareable && uidRecord.uid) || uidRecord.token}}" class="primary-btn project-share" open-type="share" disabled="{{saving}}">
+    <button wx:if="{{socialEnabled && ((uidRecord.shareable && uidRecord.uid) || uidRecord.token)}}" class="primary-btn project-share" open-type="share" disabled="{{saving}}">
       <morph-icon class="project-share-icon" name="share" size="{{34}}" animate="{{false}}" aria-hidden="true"/><text>发给微信好友</text>
     </button>
     <button wx:if="{{!demoMode && canDeleteProject && project.visibility === 'public'}}" class="schedule-visibility is-destructive" data-action="leave" bindtap="removeProject" disabled="{{saving}}">

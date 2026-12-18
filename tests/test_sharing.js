@@ -1,4 +1,6 @@
 // 作者：DBAA-LCT｜分享回归测试
+// 这些用例覆盖分享、组队、话题等社交能力：测试期间打开社交开关，个人模式用例见 test_personal_mode.js。
+require('../miniprogram/config').SOCIAL_ENABLED = true
 const assert = require('node:assert/strict')
 const test = require('node:test')
 const vm = require('node:vm')
@@ -66,6 +68,7 @@ function page(name) {
         return module.exports
       }
       if (name.endsWith('/tab-gestures')) return require('../miniprogram/utils/tab-gestures')
+      if (name.endsWith('/social-mode')) return require('../miniprogram/utils/social-mode')
       if (name.endsWith('/plan-item')) return require('../miniprogram/models/plan-item')
       if (name.endsWith('/shared-note')) return require('../miniprogram/utils/shared-note')
       if (name.endsWith('/share-today')) return { shareToday }
